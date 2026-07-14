@@ -111,4 +111,4 @@ Este proyecto está bajo la licencia **MIT**. Consulta el archivo `LICENSE` para
 
 ## 📬 Contacto
 
-Desarrollado por [tu nombre] como proyecto personal de portafolio. ¿Preguntas o sugerencias? No dudes en contactarme.
+Desarrollado por Juan Fernando Flores Culqui como proyecto personal de portafolio.
