@@ -59,7 +59,7 @@ Sistema web monolítico de facturación y control de inventario, con sincronizac
 
 1. **Clona el repositorio**
    ```bash
-   git clone https://github.com/tu-usuario/tu-repositorio.git
+   git clone https://github.com/JuanfyF/SMTFI.git
    ```
 
 2. **Coloca el proyecto en tu servidor local**
