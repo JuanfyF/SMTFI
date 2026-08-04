@@ -1,18 +1,18 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       
-       include("Conexion.php");    
+
+       include("Conexion.php");
        ###############################################################################
        #Obtener datos de las Etnia                                                   #
        ###############################################################################
        $ListaEtnias='';
- 
+
 
        $SqlEtnias="Select * from etnias ";
        $ResultEtnias=  mysqli_query($conexion, $SqlEtnias);
@@ -20,14 +20,14 @@
        {
            $Etnia=$reg_Etnias['IdEtnia'];
            $NombreEtnia=$reg_Etnias['EtniaDescripcion'];
-           $ListaEtnias.= "<option value='".$Etnia."' >".$NombreEtnia."</option>";
-              
-       }           
-      
+           $ListaEtnias.= "<option value='".htmlspecialchars($Etnia)."' >".htmlspecialchars($NombreEtnia)."</option>";
+
+       }
+
        ###############################################################################################
        #Obtener datos Sexo                                                                           #
        ###############################################################################################
-  
+
        $ListaSexo='';
        $SqlSexo="Select * from sexo ";
        $ResultSexo=  mysqli_query($conexion, $SqlSexo);
@@ -35,9 +35,9 @@
        {
            $Sexo=$reg_Sexo['IdSexo'];
            $NombreSexo=$reg_Sexo['SexoDescripcion'];
-           $ListaSexo.= "<option value='".$Sexo."' >".$NombreSexo."</option>";
-              
-       }     
+           $ListaSexo.= "<option value='".htmlspecialchars($Sexo)."' >".htmlspecialchars($NombreSexo)."</option>";
+
+       }
        // becas
        $ListaBecas='';
        $SqlBecas="Select * from becas ";
@@ -46,9 +46,9 @@
        {
            $beca=$reg_becas['idbeca'];
            $NombreBeca=$reg_becas['descripcionbeca'];
-           $ListaBecas.= "<option value='".$beca."' >".$NombreBeca."</option>";
-              
-       }  
+           $ListaBecas.= "<option value='".htmlspecialchars($beca)."' >".htmlspecialchars($NombreBeca)."</option>";
+
+       }
         // parentesco
        $ListaParentesco='';
        $Sql="Select * from parentesco ";
@@ -57,8 +57,8 @@
        {
            $IdParentesco=$reg['IdParentesco'];
            $DescripcionParentesco=$reg['DescripcionParentesco'];
-           $ListaParentesco.= "<option value='".$IdParentesco."' >".$DescripcionParentesco."</option>";
-              
+           $ListaParentesco.= "<option value='".htmlspecialchars($IdParentesco)."' >".htmlspecialchars($DescripcionParentesco)."</option>";
+
        }
 
    }
@@ -79,15 +79,15 @@
 <body>
 
 <section>
-    <div class='container'>   
-      <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarNuevoAlumno.php'>   
+    <div class='container'>
+      <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarNuevoAlumno.php'>
        <section   style='color:#0080FF; background-color: #FFBF00' ;font-family: Verdana' >
             <h2 align=left>&nbspNUEVO ALUMNO
                <?php echo "<button class='btn btn-primary btn-lg' title='Regresar' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
-               <?php          
+               <?php
                echo "<button id='btn_grabar' class='btn btn-primary btn-lg' title='Grabar' onclick='' type='submit' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none'><span class='glyphicon glyphicon-floppy-save'></span></button>";
                ?>
-               <button class='btn btn-primary btn-lg' title='Limpiar btn-lg' onclick='' type='reset' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none'><span class='glyphicon glyphicon-refresh'></span></button> 
+               <button class='btn btn-primary btn-lg' title='Limpiar btn-lg' onclick='' type='reset' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none'><span class='glyphicon glyphicon-refresh'></span></button>
             </h2>
         </section >
 
@@ -129,13 +129,13 @@
           <div class="form-group col-md-3">
             <label style='color:#0080FF' for="Celular">Celular:</label>
             <input style='color:#0080FF' type='text' class="form-control" id="Celular" name='Celular' required value=''>
-          </div>          
+          </div>
         </div>
          <input type='hidden'  id='IdRepresentante' name='IdRepresentante' value=''>
-         <div class="form-row">      
-          
+         <div class="form-row">
+
           <div class="form-group col-md-2">
-            
+
             <label style='color:#0080FF' for="Representante">Cédula Representante:</label>
             <input style='color:#0080FF' type='text' class="form-control" id="CedulaRepresentante" name='CedulaRepresentante' required value=''>
           </div>
@@ -156,7 +156,7 @@
 
 
           </div>
-        </div>    
+        </div>
 
 
 
@@ -179,7 +179,7 @@
             </select>
           </div>
         </div>
-        
+
 
 
         <div class="form-row">
@@ -207,7 +207,7 @@
                 <option value=''>Seleccionar</option>
                    <?php echo $ListaBecas;?>
             </select>
-          </div>  
+          </div>
           <div class="form-group col-md-6">
             <label style='color:#0080FF' for="Email:">Email:</label>
             <input style='color:#0080FF' type='text' class="form-control" id='PersonaContacto' name='Email' required value=''>
@@ -215,7 +215,7 @@
 
 
 
-         </div>  
+         </div>
     </form>
    </div>
  </section>

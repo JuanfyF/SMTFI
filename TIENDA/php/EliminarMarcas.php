@@ -1,25 +1,26 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        require_once __DIR__ . '/csrf.php';
+        verify_csrf();
+        include("Conexion.php");
         $v_usuario =  $_SESSION['user'];
-        //captura atributos
         $IconoCrear='';
         $IconoModificar='';
         $PermisoCrear='';
         $PermisoModificar='';
         $PermisoEliminar='';
-        $sqlattrib="select * from admusuarios a,admtipousuario b,admpermisosprogramas c
-                    where a.UserName = '$v_usuario' 
-                      and a.IdTipoUsuario = b.IdTipoUsuario
-                      and b.IdTipoUsuario = c.IdTipoUsuario";
-        $rsAttrib= mysqli_query($conexion,$sqlattrib);
-        $reg = mysqli_fetch_assoc($rsAttrib);
+        $stmt = $conexion->prepare("SELECT * FROM admusuarios a, admtipousuario b, admpermisosprogramas c WHERE a.UserName = ? AND a.IdTipoUsuario = b.IdTipoUsuario AND b.IdTipoUsuario = c.IdTipoUsuario");
+        $stmt->bind_param("s", $v_usuario);
+        $stmt->execute();
+        $rsAttrib = $stmt->get_result();
+        $reg = $rsAttrib->fetch_assoc();
+        $stmt->close();
         if($reg['Crear']=='S')
         {
           $PermisoCrear='S';
@@ -43,13 +44,13 @@
           $rsIcono=mysqli_query($conexion,$sqlIconos);
           $regIcono= mysqli_fetch_assoc($rsIcono);
           $IconoEliminar=$regIcono['IconAtributo'];
-        }        
-        
+        }
+
         $sql="SELECT * from systemprofile ";
         $rs       =  mysqli_query($conexion, $sql);
         $registro =  mysqli_fetch_assoc($rs);
         $cobraIva =  $registro['CobraIva'];
-        $ivaActual=  $registro['VigenteIva']; 
+        $ivaActual=  $registro['VigenteIva'];
         $periodoLectivo = $registro['PeriodoLectivoActual'];
       }
 
@@ -61,11 +62,10 @@
     <?php include('head.php'); ?>
 
   </head>
-<!---   <body onload='return inicio(\"\")'>    -->
 <body>
 
 <section>
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'>
       <div class='container'>
         <div class='panel panel-default'>
             <div class="panel-heading" style="font-size: 20px;color:#0080FF;font-weight:bold;">CONSULTA DE MARCAS
@@ -76,7 +76,7 @@
                   }?>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
         <div id='tableContainer' class='tablaContainer'>
             <style>
                 table {
@@ -97,47 +97,49 @@
                 </tr>
             </thead>
             <tbody class='scrollContent'  >
-                <?php 
+                <?php
                     $contador=0;
-                    $StrSql="SELECT * FROM marcas ";                                             
+                    $StrSql="SELECT * FROM marcas ";
                     $ResultSet=  mysqli_query($conexion, $StrSql);
                     while($registro=  mysqli_fetch_array($ResultSet))
                     {
                       $contador++;
                       $v_Estado=$registro['EstadoMarca'];
-                      $SqlEstados="SELECT * FROM admestados WHERE IdEstado='$v_Estado'";
-                      $rsestados= mysqli_query($conexion,$SqlEstados);
-                      $regEstados = mysqli_fetch_assoc($rsestados);
+                      $stmt = $conexion->prepare("SELECT * FROM admestados WHERE IdEstado=?");
+                      $stmt->bind_param("s", $v_Estado);
+                      $stmt->execute();
+                      $rsestados = $stmt->get_result();
+                      $regEstados = $rsestados->fetch_assoc();
+                      $stmt->close();
                       $descEstado = $regEstados['DescripcionEstado'];
-                      echo  
+                      echo
                       "<tr>
-                        <td><center>".$registro['IdMarca']."</center></td>   
-                        <td>".$registro['DescripcionMarca']."</td>  
-                        <td>".$descEstado."</td>";
+                        <td><center>".htmlspecialchars($registro['IdMarca'])."</center></td>
+                        <td>".htmlspecialchars($registro['DescripcionMarca'])."</td>
+                        <td>".htmlspecialchars($descEstado)."</td>";
                       echo "<td><center>";
                       if($PermisoModificar=='S'){
-                        echo "<a href=ModificarMarca.php?IdMarca=".$registro['IdMarca']."><span class='".$IconoModificar."'></span></a>";
+                        echo "<a href=ModificarMarca.php?IdMarca=".htmlspecialchars($registro['IdMarca'])."><span class='".$IconoModificar."'></span></a>";
                       }
                       echo "&nbsp&nbsp";
                       if($PermisoEliminar=='S'){
-                        echo "<a href=EliminarMarca.php?IdMarca=".$registro['IdMarca']."><span class='".$IconoEliminar."'></span></a>";
+                        echo "<a href=EliminarMarca.php?IdMarca=".htmlspecialchars($registro['IdMarca'])."><span class='".$IconoEliminar."'></span></a>";
                       }
                       echo "</td></tr>";
 
                     }
                     if($contador==0)
                     {
-                        echo "<h2>No existen Narcas</h2>";   
+                        echo "<h2>No existen Narcas</h2>";
                     }?>
-                </tbody>               
+                </tbody>
             </table>
               </div>
-          </div>            
-        </div>   
+          </div>
+        </div>
      </div>
  </form>
 </section>
 <p style='font-size:16pt;color:red' id='mi_mensaje' name='mi_mensaje'>  </p>
 </body>
-
 

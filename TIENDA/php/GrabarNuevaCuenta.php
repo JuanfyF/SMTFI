@@ -1,12 +1,14 @@
 <?php
 
-    SESSION_START();
+    session_start();
+    require_once __DIR__ . '/csrf.php';
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
     }
     else
     {
+        verify_csrf();
         include("Conexion.php");
 
         $v_usuarioGraba            = $_SESSION['user'];
@@ -24,33 +26,18 @@
         $CuentaContablePadre    = $Prefijo;
 
 
-        $SqlInsert="insert into conplancuentas values(  '1',
-                                                        '$IdNivel',
-                                                        '$CuentaContable',
-                                                        '$CodigoTipoCuenta',
-                                                        '$Imputable',
-                                                        '$CuentaDetalle',
-                                                        '$DescripcionCuentaContable',
-                                                        '$Anio',
-                                                        '$Saldo',
-                                                         '$Estado',            
-                                                         now(),       
-                                                         '$UsuarioIngreso' ,
-                                                         null,  
-                                                         null,  
-                                                         '$CuentaContablePadre')";  
-                                                       
-echo $SqlInsert; 
+        $SqlInsert="insert into conplancuentas values(1, ?, ?, ?, ?, ?, ?, ?, 0, ?, now(), ?, null, null, ?)";
+        $stmt=$conexion->prepare($SqlInsert);
+        $stmt->bind_param("sssssssssss", $IdNivel, $CuentaContable, $CodigoTipoCuenta, $Imputable, $CuentaDetalle, $DescripcionCuentaContable, $Anio, $Estado, $UsuarioIngreso, $CuentaContablePadre);
 
-
-            if ($conexion->query($SqlInsert)==TRUE)
+            if ($stmt->execute()==TRUE)
             {
                header('Location:Mensajes.php?mensaje=Cuenta Contable grabada exitosamente&Destino=ConsultaPlanCuentas.php' );
             }
             else
             {
-                echo "Error: ".$SqlInsertUsuario."<br>".$conexion->error;
+                echo "Error: ".$SqlInsert."<br>".$stmt->error;
             }
+            $stmt->close();
             $conexion->close();
         }
-       

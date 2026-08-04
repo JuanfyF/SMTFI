@@ -2,7 +2,7 @@
     include("Conexion.php");
 
 
-    $CodigoHtml= " 
+    $CodigoHtml= "
     <!DOCTYPE html>
             <html lang='es'>
                     <head>

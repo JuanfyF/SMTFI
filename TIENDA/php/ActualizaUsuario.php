@@ -1,6 +1,6 @@
 <?php
 
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
@@ -14,7 +14,7 @@
         $v_UserName=$_POST['Usuario'];
         $v_CedulaUsuario=$_POST['Cedula'];
         $v_NombresUsuario= $_POST['Nombres'];
-        $v_ApellidosUsuario= $_POST['Apellidos']; 
+        $v_ApellidosUsuario= $_POST['Apellidos'];
         $v_Password=$_POST['Clave'];
         $v_EmailUsuario=$_POST['email'];
         $v_IdArea=$_POST['cc'];
@@ -26,31 +26,17 @@
         $v_EstadoUsuario=$_POST['Estado'];
 
 
-        $SqlUpdateUsuarios="update admusuarios set  CedulaUsuario    ='$v_CedulaUsuario',
-                                                    NombresUsuario   ='$v_NombresUsuario',
-                                                    ApellidosUsuario ='$v_ApellidosUsuario',
-                                                    Password         ='$v_Password',
-                                                    EmailUsuario     ='$v_EmailUsuario',
-                                                    IdArea           =$v_IdArea,
-                                                    IdTipoUsuario    =$v_IdTipoUsuario,
-                                                    Telefonos        ='$v_Telefonos',
-                                                    Direccion        ='$v_Direccion',
-                                                    FechaNacimiento  ='$v_FechaNacimiento',
-                                                    LugarNacimiento  ='$v_LugarNacimiento',
-                                                    EstadoUsuario    ='$v_EstadoUsuario',
-                                                    aud_usuario_proc ='$v_usuarioGraba',
-                                                    aud_fecha_proc   =now() 
-                                        where IdUsuario = $v_IdUsuario ";
+        $stmt=$conexion->prepare("update admusuarios set CedulaUsuario=?,NombresUsuario=?,ApellidosUsuario=?,Password=?,EmailUsuario=?,IdArea=?,IdTipoUsuario=?,Telefonos=?,Direccion=?,FechaNacimiento=?,LugarNacimiento=?,EstadoUsuario=?,aud_usuario_proc=?,aud_fecha_proc=now() where IdUsuario=?");
+        $stmt->bind_param("ssssssiisssssi",$v_CedulaUsuario,$v_NombresUsuario,$v_ApellidosUsuario,$v_Password,$v_EmailUsuario,$v_IdArea,$v_IdTipoUsuario,$v_Telefonos,$v_Direccion,$v_FechaNacimiento,$v_LugarNacimiento,$v_EstadoUsuario,$v_usuarioGraba,$v_IdUsuario);
 
-            if ($conexion->query($SqlUpdateUsuarios)==TRUE)
-            {    
+            if ($stmt->execute())
+            {
                  header('Location:Mensajes.php?mensaje=Usuario grabado exitosamente&Destino=ConsultaUsuarios.php' );
             }
             else
             {
-                echo "Error: ".$SqlUpdateUsuarios."<br>".$conexion->error;
+                echo "Error: ".$conexion->error;
             }
-            
+
             $conexion->close();
         }
-       

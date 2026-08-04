@@ -1,12 +1,12 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $v_usuario =  $_SESSION['user'];
         //captura atributos
         $IconoCrear='';
@@ -15,7 +15,7 @@
         $PermisoModificar='';
         $PermisoEliminar='';
         $sqlattrib="select * from admusuarios a,admtipousuario b,admpermisosprogramas c
-                    where a.UserName = '$v_usuario' 
+                    where a.UserName = '$v_usuario'
                       and a.IdTipoUsuario = b.IdTipoUsuario
                       and b.IdTipoUsuario = c.IdTipoUsuario";
         $rsAttrib= mysqli_query($conexion,$sqlattrib);
@@ -43,13 +43,13 @@
           $rsIcono=mysqli_query($conexion,$sqlIconos);
           $regIcono= mysqli_fetch_assoc($rsIcono);
           $IconoEliminar=$regIcono['IconAtributo'];
-        }        
-        
+        }
+
         $sql="SELECT * from systemprofile ";
         $rs       =  mysqli_query($conexion, $sql);
         $registro =  mysqli_fetch_assoc($rs);
         $cobraIva =  $registro['CobraIva'];
-        $ivaActual=  $registro['VigenteIva']; 
+        $ivaActual=  $registro['VigenteIva'];
         $periodoLectivo = $registro['PeriodoLectivoActual'];
       }
 
@@ -76,7 +76,7 @@
 <body>
 
 <section>
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'>
       <div class='container'>
         <div class='panel panel-default'>
             <div class="panel-heading" style="font-size: 20px;color:#0080FF;font-weight:bold;">CONSULTA DE IMPUESTOS
@@ -87,7 +87,7 @@
                   }?>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
         <div id='tableContainer' class='tablaContainer'>
             <style>
                 table {
@@ -103,16 +103,16 @@
                 <tr >
                     <th bgcolor='#FFBF00' style='color: #0080FF'><b><center>Id Porcentaje</center></b></th>
                     <th bgcolor='#FFBF00' style='color: #0080FF'><b><center>%Retener</center></b></th>
-                    <th bgcolor='#FFBF00' style='color: #0080FF'><b><center>Codigo SRI</center></b></th>                    
+                    <th bgcolor='#FFBF00' style='color: #0080FF'><b><center>Codigo SRI</center></b></th>
                     <th bgcolor='#FFBF00' style='color: #0080FF'><b><center>Descripción</center></b></th>
                     <th bgcolor='#FFBF00' style='color: #0080FF'><b><center>Estado</center></b></th>
                     <th bgcolor='#FFBF00' style='color: #0080FF'><b><center>Acciones</center></b></th>
                 </tr>
             </thead>
             <tbody class='scrollContent'  >
-                <?php 
+                <?php
                     $contador=0;
-                    $StrSql="SELECT * FROM porcentajesRetenciones ";                                             
+                    $StrSql="SELECT * FROM porcentajesRetenciones ";
                     $ResultSet=  mysqli_query($conexion, $StrSql);
                     while($registro=  mysqli_fetch_array($ResultSet))
                     {
@@ -122,33 +122,33 @@
                       $rsestados= mysqli_query($conexion,$SqlEstados);
                       $regEstados = mysqli_fetch_assoc($rsestados);
                       $descEstado = $regEstados['DescripcionEstado'];
-                      echo  
+                      echo
                       "<tr>
-                        <td><center>".$registro['IdPorcentaje']."</center></td>  
-                        <td><center>".$registro['ValorPorcentaje']."</center></td>  
-                        <td><center>".$registro['CodigoSRI']."</center></td>  
-                        <td><center>".$registro['Descripcion']."</center></td>  
-                        <td>".$descEstado."</td>";
+                        <td><center>".htmlspecialchars($registro['IdPorcentaje'], ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td><center>".htmlspecialchars($registro['ValorPorcentaje'], ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td><center>".htmlspecialchars($registro['CodigoSRI'], ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td><center>".htmlspecialchars($registro['Descripcion'], ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td>".htmlspecialchars($descEstado, ENT_QUOTES, 'UTF-8')."</td>";
                       echo "<td><center>";
                       if($PermisoModificar=='S'){
-                        echo "<a href=ModificarImpuesto.php?IdPorcentaje=".$registro['IdPorcentaje']."><span class='".$IconoModificar."'></span></a>";
+                        echo "<a href=ModificarImpuesto.php?IdPorcentaje=".htmlspecialchars($registro['IdPorcentaje'], ENT_QUOTES, 'UTF-8')."><span class='".$IconoModificar."'></span></a>";
                       }
                       echo "&nbsp&nbsp";
                       if($PermisoEliminar=='S'){
-                        echo "<a href=ModificarImpuesto.php?IdPorcentaje=".$registro['IdPorcentaje']."><span class='".$IconoEliminar."'></span></a>";
+                        echo "<a href=ModificarImpuesto.php?IdPorcentaje=".htmlspecialchars($registro['IdPorcentaje'], ENT_QUOTES, 'UTF-8')."><span class='".$IconoEliminar."'></span></a>";
                       }
                       echo "</td></tr>";
 
                     }
                     if($contador==0)
                     {
-                        echo "<h2>No existen Porcentajes Retenciones</h2>";   
+                        echo "<h2>No existen Porcentajes Retenciones</h2>";
                     }?>
-                </tbody>               
+                </tbody>
             </table>
               </div>
-          </div>            
-        </div>   
+          </div>
+        </div>
      </div>
  </form>
 </section>

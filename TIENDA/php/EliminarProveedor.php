@@ -1,34 +1,31 @@
 <?php
 
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
     }
     else
     {
+        require_once __DIR__ . '/csrf.php';
+        verify_csrf();
         include("Conexion.php");
-       $rs        = mysqli_query($conexion,$sql);
-       $reg       = mysqli_fetch_assoc($rs);
        $IdProveedor   = $_REQUEST['IdProveedor'];
 
        $v_usuarioGraba         =   $_SESSION['user'];
 
-        $SqlUpdate="update proveedores set  EstadoProveedor = 'X',
-                                            aud_usuario_proc        =       '$v_usuarioGraba',
-                                            aud_fecha_proc          =        now()
-                                where IdProveedor = $IdProveedor ";
+        $stmt = $conexion->prepare("UPDATE proveedores SET EstadoProveedor = 'X', aud_usuario_proc = ?, aud_fecha_proc = now() WHERE IdProveedor = ?");
+        $stmt->bind_param("si", $v_usuarioGraba, $IdProveedor);
 
-
-
-            if ($conexion->query($SqlUpdate)==TRUE)
+            if ($stmt->execute())
             {
               header('Location:Mensajes.php?mensaje=Proveedor eliminado exitosamente&Destino=ConsultaProveedores.php' );
             }
             else
             {
-                echo "Error: ".$SqlUpdate."<br>".$conexion->error;
+                echo "Error: ".$stmt->error;
             }
+            $stmt->close();
             $conexion->close();
         }
-       
+

@@ -1,5 +1,5 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
@@ -7,7 +7,7 @@
     else
     {
         $v_usuario=$_SESSION['user'];
-        include("Conexion.php");  
+        include("Conexion.php");
         $xFechaInicio = $_POST['FechaInicio'];
         $xFechaFin    = $_POST['FechaFin'];
 
@@ -18,11 +18,11 @@
         $xRucEmpresa      = $regProfile['RUC'];
         $xNombreEmpresa   = $regProfile['NombreEmpresa'];
         $xDireccionEmpresa= $regProfile['Direccion'];
-        $xTelefonoEmpresa = $regProfile['Telefonos'];       
+        $xTelefonoEmpresa = $regProfile['Telefonos'];
 
 
         $CodigoHtml="";
-        $CodigoHtml.="            
+        $CodigoHtml.="
         <!DOCTYPE html>
         <html>
             <head>
@@ -39,7 +39,7 @@
                       @page { margin: 180px 50px; }
                               #header { position: fixed; left: 0px; top: -200px; right: 0px;
                                height: 200px; text-align: center; }
-                              #footer { position: fixed; left: 0px; bottom: -180px; right: 0px; 
+                              #footer { position: fixed; left: 0px; bottom: -180px; right: 0px;
                                height: 50px; text-align: center;}
                       #footer .page:after { content: counter(page, upper-arial); }
                       table {
@@ -48,7 +48,7 @@
                             width: 100%;
                             font-size: 12px;
                             }
-                    </style>       
+                    </style>
             </head>
             <body>
                 <style>
@@ -91,33 +91,39 @@
                      $xSubTotalxCliente=0;
                      $xTotalDescuentoxCliente=0;
                      $xTotalImpuestoxCliente=0;
-                     $xTotalxCliente=0;                     
+                     $xTotalxCliente=0;
                      #----- Detalle Reporte --------------------------------
                      #----Primer imprimimos el nombre del colegio ----------
-                     $strSQlColegio="SELECT movta.IdEmpresa as IdEmpresa,colegios.DescripcionColegio 
+                     $strSQlColegio="SELECT movta.IdEmpresa as IdEmpresa,colegios.DescripcionColegio
                                        FROM movta, movref, colegios, referencias
-                                      WHERE Fecha >='$xFechaInicio' AND Fecha <='$xFechaFin' 
-                                        AND movta.idmov = movref.idmov 
-                                        AND movta.idempresa = colegios.idcolegio 
+                                      WHERE Fecha >=? AND Fecha <=?
+                                        AND movta.idmov = movref.idmov
+                                        AND movta.idempresa = colegios.idcolegio
                                         AND movref.IdReferencia = referencias.IdReferencia
                                    GROUP BY 1 ";
 
 
-                              $rs =  mysqli_query($conexion,$strSQlColegio);
-                              while ($reg= mysqli_fetch_array($rs) ) 
+                              $stmtColegio = $conexion->prepare($strSQlColegio);
+                              $stmtColegio->bind_param("ss", $xFechaInicio, $xFechaFin);
+                              $stmtColegio->execute();
+                              $rs = $stmtColegio->get_result();
+                              while ($reg= mysqli_fetch_array($rs) )
                               {
                                 $CodigoHtml.="<tr><td colspan='7'>".$reg['DescripcionColegio']."</td></tr>";
-                                $strSQlDetalle="SELECT DescripcionReferencia,SUM(movref.Cantidad) as Cantidad, 
-                                                    SUM(movref.TotalBruto) AS Subtotal, 
-                                                    SUM(movref.Descuento) AS Descuento, SUM(movref.ValorImpto) AS Impuesto, 
+                                $strSQlDetalle="SELECT DescripcionReferencia,SUM(movref.Cantidad) as Cantidad,
+                                                    SUM(movref.TotalBruto) AS Subtotal,
+                                                    SUM(movref.Descuento) AS Descuento, SUM(movref.ValorImpto) AS Impuesto,
                                                     IFNULL(SUM(movref.TotalLinea),0) AS Total FROM movta, movref, referencias
-                                            WHERE   Fecha >='$xFechaInicio' AND Fecha <='$xFechaFin' 
-                                            AND     movta.IdMov = movref.IdMov 
-                                            AND     movta.IdEmpresa = ".$reg['IdEmpresa']." 
+                                            WHERE   Fecha >=? AND Fecha <=?
+                                            AND     movta.IdMov = movref.IdMov
+                                            AND     movta.IdEmpresa = ?
                                             AND     movref.IdReferencia = referencias.IdReferencia
                                             GROUP BY 1 ORDER BY 2 ";
-                                $rsDetalle =  mysqli_query($conexion,$strSQlDetalle);
-                                while ($regDetalle= mysqli_fetch_array($rsDetalle) ) 
+                                $stmtDetalle = $conexion->prepare($strSQlDetalle);
+                                $stmtDetalle->bind_param("ssi", $xFechaInicio, $xFechaFin, $reg['IdEmpresa']);
+                                $stmtDetalle->execute();
+                                $rsDetalle = $stmtDetalle->get_result();
+                                while ($regDetalle= mysqli_fetch_array($rsDetalle) )
                                 {
                                     $CodigoHtml.="<tr>
                                       <td colspan='2'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;".utf8_encode($regDetalle['DescripcionReferencia'])."</td>
@@ -131,7 +137,7 @@
                                       $xSubTotalxCliente=$xSubTotalxCliente+$regDetalle['Subtotal'];
                                       $xTotalDescuentoxCliente=$xTotalDescuentoxCliente+$regDetalle['Descuento'];
                                       $xTotalImpuestoxCliente=$xTotalImpuestoxCliente+$regDetalle['Impuesto'];
-                                      $xTotalxCliente=$xTotalxCliente + $regDetalle['Total'];      
+                                      $xTotalxCliente=$xTotalxCliente + $regDetalle['Total'];
 
                                       $xCantidades=$xCantidades+$regDetalle['Cantidad'];
                                       $xSubtotal=$xSubtotal+$regDetalle['Subtotal'];
@@ -140,7 +146,7 @@
                                       $xTotal=$xTotal+$regDetalle['Total'];
                                 }
 
-                              
+
                               $CodigoHtml.="<tr><td></td></tr>";
                               $CodigoHtml.="<tr><td></td></tr>";
                               $CodigoHtml.="<tr><td colspan='2'>Total ".$reg['DescripcionColegio']."</td>
@@ -153,12 +159,12 @@
                                       $xSubTotalxCliente=0;
                                       $xTotalDescuentoxCliente=0;
                                       $xTotalImpuestoxCliente=0;
-                                      $xTotalxCliente=0;    
+                                      $xTotalxCliente=0;
                                       $CodigoHtml.="<tr><td></td></tr>";
                                       $CodigoHtml.="<tr><td></td></tr>";
                                       $CodigoHtml.="<tr><td></td></tr>";
                                       $CodigoHtml.="<tr><td></td></tr>";
-                                      $CodigoHtml.="<tr><td></td></tr>";                                        
+                                      $CodigoHtml.="<tr><td></td></tr>";
                               }
 
                               $CodigoHtml.="<tr><td></td></tr>";
@@ -178,9 +184,9 @@
 
                             $CodigoHtml.="</table>";
                             $CodigoHtml.="<br>";
-                  $CodigoHtml.="</div>";                         
+                  $CodigoHtml.="</div>";
                   $CodigoHtml.="</body>";
-                  $CodigoHtml.="</html>";   
+                  $CodigoHtml.="</html>";
 
 
 }
@@ -188,7 +194,7 @@
     require_once("dompdf/autoload.inc.php");
     use Dompdf\Dompdf;
     $documentopdf= new DOMPDF();
-    $documentopdf->set_option('defaultFont', 'Arial'); 
+    $documentopdf->set_option('defaultFont', 'Arial');
     $documentopdf->setPaper('A4','PORTRAIT');
     //$documentopdf->loadHtml($purocodigo);
     $documentopdf->loadHtml(ob_get_clean());
@@ -197,7 +203,7 @@
         //  ini_set("memory_limit","128M");
           $documentopdf->render();
        //   $documentopdf->stream("Li.pdf",array("Attachment"=>0));
-    $documentopdf->stream("ReporteVentasxClientes_".$xFechaInicio."_".$xFechaFin.".pdf",array("Attachment"=>false)); 
+    $documentopdf->stream("ReporteVentasxClientes_".$xFechaInicio."_".$xFechaFin.".pdf",array("Attachment"=>false));
 
 
-   
+

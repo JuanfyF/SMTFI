@@ -1,15 +1,15 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       
-       include("Conexion.php");   
+
+       include("Conexion.php");
        #----- cajero a cuadrar -----------------
-       $ListaAsignacion; 
+       $ListaAsignacion;
        $SqlControlCaja="select a.IdAsignacion as IdAsignacion, a.IdCaja as Caja,a.IdTurno as Turno,a.IdCajero as Cajero, ".
        					" concat(b.ApellidosUsuario,' ',b.NombresUsuario) as NombreCajero, c.DescripcionCaja as NombreCaja " .
        					" from controlcaja a, admusuarios b, cajas c ".
@@ -21,7 +21,7 @@
        {
        	  $IdAsignacion = $regControlCaja['IdAsignacion'];
        	  $Descripcion =  $regControlCaja['NombreCaja'].' '.$regControlCaja['NombreCajero'];
-       	  $ListaAsignacion.="<option value='".$IdAsignacion."'>".$Descripcion."</option>";
+       	  $ListaAsignacion.="<option value='".htmlspecialchars($IdAsignacion)."'>".htmlspecialchars($Descripcion)."</option>";
        }
 
        $ListaUsuario='';
@@ -31,8 +31,8 @@
        {
            $IdUsuario=$regUsuario['IdUsuario'];
            $NombreUsuario=$regUsuario['ApellidosUsuario'].' '.$regUsuario['NombresUsuario'];
-           $ListaUsuario.="<option value='".$IdUsuario."'>".$NombreUsuario."</option>";
-       }    
+           $ListaUsuario.="<option value='".htmlspecialchars($IdUsuario)."'>".htmlspecialchars($NombreUsuario)."</option>";
+       }
        $ListaCajas='';
        $SqlCajas="Select * from cajas where EstadoCaja='A'";
        $rs=  mysqli_query($conexion, $SqlCajas);
@@ -40,8 +40,8 @@
        {
            $IdCaja=$regCajas['IdCaja'];
            $DescCaja=$regCajas['DescripcionCaja'];
-           $ListaCajas.="<option value='".$IdCaja."'>".$DescCaja."</option>";
-       } 
+           $ListaCajas.="<option value='".htmlspecialchars($IdCaja)."'>".htmlspecialchars($DescCaja)."</option>";
+       }
        $ListaTurnos='';
        $SqlTurnos="Select * from turnos where EstadoTurno='A'";
        $rs=  mysqli_query($conexion, $SqlTurnos);
@@ -49,8 +49,8 @@
        {
            $IdTurno=$regTurnos['IdTurno'];
            $DescTurno=$regTurnos['HoraInicio'].'-'.$regTurnos['HoraFin'];
-           $ListaTurnos.="<option value='".$IdTurno."'>".$DescTurno."</option>";
-       } 
+           $ListaTurnos.="<option value='".htmlspecialchars($IdTurno)."'>".htmlspecialchars($DescTurno)."</option>";
+       }
 
        $ListaEstados='';
        $SqlEstados="SELECT * FROM admestados ";
@@ -61,17 +61,17 @@
            $IdEstado=$regEstados['IdEstado'];
            $DescripcionEstado=$regEstados['DescripcionEstado'];
            $ListaEstados.=
-              "<option value='".$IdEstado."'>".$DescripcionEstado."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdEstado)."'>".htmlspecialchars($DescripcionEstado)."</option>";
+       }
 
        $SqlSistema="SELECT * FROM systemprofile ";
        $rsSistema= mysqli_query($conexion,$SqlSistema);
        $regSistema=  mysqli_fetch_assoc($rsSistema);
        $xDenominacion= $regSistema['DenominacionMonedas'];
 
-     } 
+     }
  ?>
-       
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -89,7 +89,7 @@
 <!---   <body onload='return inicio(\"\")'>    -->
 <body onload="confirmaDenominacion();">
 <section>
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarCuadre.php'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarCuadre.php'>
       <div class='container'>
         <div class='panel panel-default'>
             <?php echo"<div class='panel-heading' style='font-size: 20px;color:#0080FF;font-weight:bold;'>Cierre de Cajas
@@ -97,10 +97,10 @@
 <button class='btn btn-primary btn-sm' title='Regresar' style='font-size:18px;color:#0080FF;background-color:    #FFBF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'> </button>
 ";?>
             <?php echo"<button class='btn btn-primary btn-sm' title='Grabar' style='font-size:16px;color:#0080FF;background-color:    #FFBF00;border:none' type='submit'> <span class='glyphicon glyphicon-floppy-disk'></span> </button>";?>
-              <button class='btn btn-primary btn-sm' title='Limpiar' style='font-size:16px;color:#0080FF;background-color:#FFBF00;border:none' type='button'><span class='glyphicon glyphicon-refresh'></span> </button>                 
+              <button class='btn btn-primary btn-sm' title='Limpiar' style='font-size:16px;color:#0080FF;background-color:#FFBF00;border:none' type='button'><span class='glyphicon glyphicon-refresh'></span> </button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:75%; float:left; display:block;"> 
+              <div class="panel-body" style="width:75%; float:left; display:block;">
                 <div class="form-row">
                   <div class="form-group col-md-6">
                   	<input type='hidden' id='Denominaciones' value='<?php echo $xDenominacion;?>'>
@@ -110,7 +110,7 @@
                         <?php
                            echo $ListaAsignacion;
                          ?>
-                    </select> 
+                    </select>
                   </div>
                   <div class="form-group col-md-6">
                     <label style='color:#0080FF' for="">Valor Ventas Efectivo:</label>
@@ -165,18 +165,18 @@
                   <div class="form-group col-md-6">
                     <label style='color:#0080FF' for="">Total:</label>
                     <input style='color:#0080FF' type="number" class="form-control" id="Total" name="Total" readonly="yes" placeholder="Cantidad Vales" >
-                  </div>                  
-                </div>                
-              </div>            
-          </div>   
+                  </div>
+                </div>
+              </div>
+          </div>
           <!----Detalle de monedas--->
         <div class='panel panel-default'>
-            <div class='panel-heading' style='font-size: 20px;color:#0080FF;font-weight:bold;'>Denominaciones de Billetes y Monedas</div>   
+            <div class='panel-heading' style='font-size: 20px;color:#0080FF;font-weight:bold;'>Denominaciones de Billetes y Monedas</div>
         </div>
         <div class="panel-body">
-            <div class="panel-body" style="width:75%; float:left; display:block;"> 
+            <div class="panel-body" style="width:75%; float:left; display:block;">
              <div class="form-row">Billetes</div>
-              <div class="form-row">   
+              <div class="form-row">
                 <div class="form-group col-md-2">
                     <label style='color:#0080FF' for="">100</label>
                     <input style='color:#0080FF' type="number" class="form-control" id="Cantidad100" name="Cantidad100" placeholder="Cantidad Billetes 100" >
@@ -188,22 +188,22 @@
                 <div class="form-group col-md-2">
                     <label style='color:#0080FF' for="">20</label>
                     <input style='color:#0080FF' type="number" class="form-control" id="Cantidad20" name="Cantidad20" placeholder="Cantidad Billetes 20" >
-                </div>     
+                </div>
                 <div class="form-group col-md-2">
                     <label style='color:#0080FF' for="">10</label>
                     <input style='color:#0080FF' type="number" class="form-control" id="Cantidad10" name="Cantidad10" placeholder="Cantidad Billetes 10" >
-                </div>     
+                </div>
                 <div class="form-group col-md-2">
                     <label style='color:#0080FF' for="">5</label>
                     <input style='color:#0080FF' type="number" class="form-control" id="Cantidad5" name="Cantidad5" placeholder="Cantidad Billetes 5" >
-                </div>   
+                </div>
                 <div class="form-group col-md-2">
                     <label style='color:#0080FF' for="">1</label>
                     <input style='color:#0080FF' type="number" class="form-control" id="Cantidad1" name="Cantidad1" placeholder="Cantidad Billetes 1" >
-                </div>                                                                           
-              </div> 
-              <div class="form-row">Monedas</div> 
-              <div class="form-row">   
+                </div>
+              </div>
+              <div class="form-row">Monedas</div>
+              <div class="form-row">
                 <div class="form-group col-md-2">
                     <label style='color:#0080FF' for="">$1</label>
                     <input style='color:#0080FF' type="number" class="form-control" id="Monedas1" name="Monedas1" placeholder="Cantidad Monedas $1" >
@@ -215,25 +215,25 @@
                 <div class="form-group col-md-2">
                     <label style='color:#0080FF' for="">$0.25</label>
                     <input style='color:#0080FF' type="number" class="form-control" id="Monedas025" name="Monedas025" placeholder="Cantidad Monedas $0.25" >
-                </div>     
+                </div>
                 <div class="form-group col-md-2">
                     <label style='color:#0080FF' for="">$0.10</label>
                     <input style='color:#0080FF' type="number" class="form-control" id="Monedas010" name="Monedas010" placeholder="Cantidad Monedas $0.10" >
-                </div>        
+                </div>
                 <div class="form-group col-md-2">
                     <label style='color:#0080FF' for="">$0.05</label>
                     <input style='color:#0080FF' type="number" class="form-control" id="Monedas005" name="Monedas005" placeholder="Cantidad Monedas $0.05" >
-                </div>   
+                </div>
                 <div class="form-group col-md-2">
                     <label style='color:#0080FF' for="">$0.01</label>
                     <input style='color:#0080FF' type="number" class="form-control" id="Monedas001" name="Monedas001" placeholder="Cantidad Monedas 0.01" >
-                </div>                                                                           
-              </div>               
+                </div>
+              </div>
             </div>
-        </div> 
-        <!----Fin detalle monedas --->                   
         </div>
-  
+        <!----Fin detalle monedas --->
+        </div>
+
  </form>
 </section>
 
@@ -255,7 +255,7 @@ function CalculaTotal()
    var Total=parseFloat(TotalEfectivo)+parseFloat(TotalCheques)+parseFloat(TotalTC)+parseFloat(TotalCredito)+parseFloat(TotalVales)+parseFloat(Base);
   //alert(Total);
   document.getElementById('Total').value=Total;
-   
+
 }
 
 function CuantasEfectivo(){
@@ -283,11 +283,11 @@ function CuantasEfectivo(){
             }
       }
    }
-         
+
 function confirmaDenominacion() {
     if(document.getElementById('Denominaciones').value=='N')
     {
-      
+
     	 document.getElementById('Cantidad100').disabled=true;
     	 document.getElementById('Cantidad50').disabled=true;
     	 document.getElementById('Cantidad20').disabled=true;
@@ -304,5 +304,5 @@ function confirmaDenominacion() {
   }
 
 
-  
+
    </script>

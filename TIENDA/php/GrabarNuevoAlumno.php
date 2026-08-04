@@ -1,6 +1,7 @@
 <?php
 
-    SESSION_START();
+    session_start();
+    require_once __DIR__ . '/csrf.php';
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
@@ -8,8 +9,9 @@
     else
     {
 
+            verify_csrf();
             include("Conexion.php");
- 
+
             $v_usuario                  = $_SESSION["user"];
             $v_Cedula                   = $_POST['Cedula'];
             $v_Apellidos                = $_POST['Apellidos'];
@@ -29,42 +31,25 @@
             $v_foto                     = '';
             $v_Enfermedad               = $_POST['Enfermedad'];
             $v_beca                     = $_POST["beca"];
-            
-            
-            
 
-            $SqlInsertAlumnos="insert into alumnos values(0,'$v_Cedula', 
-                    '$v_Apellidos',
-                    '$v_Nombres',
-                    '$v_LugarNacimiento', 
-                    '$v_FechaNacimiento', 
-                     $v_IdRepresentante,
-                     $v_IdParentesco,
-                    '$v_Sexo',
-                    '$v_Direccion', 
-                    '$v_Telefono',  
-                    '$v_TelefonoMovil',
-                    '$v_PersonaContacto', 
-                    '$v_PersonaContactoTelefono', 
-                    '$v_Email',
-                    '$v_foto',
-                     $v_Etnia,
-                     $v_beca,
-                    '$v_Enfermedad',
-                    '$v_usuario',
-                     now(),
-                    'A')" ;
-                 
 
-            if ($conexion->query($SqlInsertAlumnos)==TRUE)
-            {    
+
+
+            $SqlInsertAlumnos="insert into alumnos values(0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now(), 'A')";
+            $stmt=$conexion->prepare($SqlInsertAlumnos);
+            $stmt->bind_param("sssssiissssssssisis", $v_Cedula, $v_Apellidos, $v_Nombres, $v_LugarNacimiento, $v_FechaNacimiento, $v_IdRepresentante, $v_IdParentesco, $v_Sexo, $v_Direccion, $v_Telefono, $v_TelefonoMovil, $v_PersonaContacto, $v_PersonaContactoTelefono, $v_Email, $v_foto, $v_Etnia, $v_beca, $v_Enfermedad, $v_usuario);
+
+
+            if ($stmt->execute()==TRUE)
+            {
                  header('Location:Mensajes.php?mensaje=Alumno grabado exitosamente&Destino=../inicio/menu.php' );
             }
             else
             {
-                echo "Error: ".$SqlInsertAlumnos."<br>".$conexion->error; echo 'represen ' .$v_IdRepresentante;
+                echo "Error: ".$SqlInsertAlumnos."<br>".$stmt->error; echo 'represen ' .$v_IdRepresentante;
             }
-            
+
+            $stmt->close();
+
             $conexion->close();
         }
-       

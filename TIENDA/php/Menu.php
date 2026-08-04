@@ -8,60 +8,53 @@
   $user=$_SESSION['user'];
   require 'conexion.php';
 
-  /*
-  $RegTickes=mysqli_query($conexion, "select * from tickets where IdEstado='U'");
-  $RegCentroCostos=mysqli_query($conexion, "select * from centrocosto");
-  $RegTicketsSol=mysqli_query($conexion, "select * from tickets where IdEstado='F' and IdUsuario='".$user."'");
-    
-  $RegClientes=mysqli_query($conexion, "select * from usuarios where IdTipoUsuario= 'U'" );
-  */
   $StrSql2 = "SELECT * FROM configuracion_basica ";
   $ResultSet2=mysqli_query($conexion,$StrSql2);
   $registro2=  mysqli_fetch_assoc($ResultSet2);
   $NombreEmpresa= $registro2['DescripcionEmpresa'];
   $NombreLargo=$registro2['NombreLargo'];
   $NombreCorto=$registro2['NombreCorto'];
-  
-  
-  //Obtengo los datos del Usuario
-  $StrSql3 = "SELECT * FROM usuarios WHERE idUsuario = '$user' ";
-  $ResultSet3=mysqli_query($conexion,$StrSql3);
-  $fila = mysqli_fetch_assoc($ResultSet3);
+
+
+  $stmt = $conexion->prepare("SELECT * FROM usuarios WHERE idUsuario = ?");
+  $stmt->bind_param("s", $user);
+  $stmt->execute();
+  $ResultSet3 = $stmt->get_result();
+  $fila = $stmt->get_result()->fetch_assoc();
+  $stmt->close();
   $v_UsuarioSistema=$fila['IdUsuario'];
   $v_NombreUsuario=$fila['UsuarioApellidos'].' '.$fila['UsuarioNombres'];
   $v_TipoUsuario=$fila['IdTipoUsuario'];
 
-  
-  $StrSql4="SELECT * FROM TipoUsuarios where IdTipoUsuario='".$v_TipoUsuario."'";
- 
-  $ResultSet4=mysqli_query($conexion,$StrSql4);
-  $filaTipoUsuario=  mysqli_fetch_assoc($ResultSet4);
+
+  $stmt = $conexion->prepare("SELECT * FROM TipoUsuarios where IdTipoUsuario=?");
+  $stmt->bind_param("s", $v_TipoUsuario);
+  $stmt->execute();
+  $ResultSet4 = $stmt->get_result();
+  $filaTipoUsuario = $ResultSet4->fetch_assoc();
+  $stmt->close();
   $v_DescripcionTipoUsuario=$filaTipoUsuario['DescripcionTipoUsuario'];
- 
+
   $_Html = "";
   // Obtengo los Programas Autorizados para el usuario logoneado
   $StrSql5="SELECT * FROM adm_menu WHERE padre_hijo = 'P' AND estado = 'A' ";
   $ResultSet5=mysqli_query($conexion,$StrSql5);
-  
+
   while ($registro3=  mysqli_fetch_array($ResultSet5))
   {
      $v_MenuPadre=$registro3['idMenuItem'];
      $v_MenuNombre=$registro3['desc_menu'];
-     $_Html=$_Html."<li class='treeview'> 
+     $_Html=$_Html."<li class='treeview'>
                   <a href=''>
                     <i class='fa fa-book'></i> <span>$v_MenuNombre</span>
                     <span class='pull-right-container'> <i class='fa fa-angle-left pull-right'></i> </span>
-                  </a> 
+                  </a>
                   <ul class='treeview-menu'>";
-        
-            $StrSql6="select a.desc_menu as nombreprograma,a.programa as rutapro 
-                        FROM adm_menu a,adm_permisos_programas b 
-                        where b.IdTipoUsuario=  '".$v_TipoUsuario."'"
-                   . " and a.idMenuItem = b.idprograma  ".
-                    " and a.menupadre=".$v_MenuPadre.
-                    " and a.estado = 'A';
-        
-            $ResultSet6=mysqli_query($conexion,$StrSql6); 
+
+            $stmt = $conexion->prepare("select a.desc_menu as nombreprograma,a.programa as rutapro FROM adm_menu a,adm_permisos_programas b where b.IdTipoUsuario= ? and a.idMenuItem = b.idprograma and a.menupadre=? and a.estado = 'A'");
+            $stmt->bind_param("si", $v_TipoUsuario, $v_MenuPadre);
+            $stmt->execute();
+            $ResultSet6=$stmt->get_result();
             while($registroHijos= mysqli_fetch_array($ResultSet6))
             {
                 $v_NombreModulo = $registroHijos['nombreprograma'];
@@ -69,18 +62,18 @@
                 $_Html=$_Html."<li class='active' onclick='set_cookie(\"cookie_id_program\",\"$v_NombreModulo\")'><a href='$v_RutaPrograma'>
                         <i class='fa fa-circle-o'></i> $v_NombreModulo </a></li>
                       ";
-            }     
+            }
             $_Html=$_Html."
                     </ul>
                     </li>
                       ";
     }
-  
+
   $CodigoHtml = "
   <!DOCTYPE html>
   <html>
   <head>
-    
+
     <script type='text/javascript' src='../js/funciones.js'>          </script>
     <meta charset='utf-8'>
     <meta http-equiv='X-UA-Compatible' content='IE=edge'>
@@ -118,7 +111,7 @@
         <!-- Header Navbar: style can be found in header.less -->
 
         <nav class='navbar navbar-static-top'>
-          <a href='#' class='sidebar-toggle' data-toggle='offcanvas' role='button' title='Menu'> </a>      
+          <a href='#' class='sidebar-toggle' data-toggle='offcanvas' role='button' title='Menu'> </a>
          <CENTER> <h4 style='color:rgba(255,255,255,1);'> $NombreEmpresa </h4> </CENTER>
         </nav>
       </header>
@@ -135,7 +128,7 @@
               </p>
             </div>
           </div>
-          
+
           <!-- /.search form -->
           <!-- sidebar menu: : style can be found in sidebar.less -->
           <ul class='sidebar-menu'>
@@ -146,7 +139,7 @@
                 <i class='fa fa-power-off'></i> <span>Salir del Sistema</span>
               </a>
             </li>
-          
+
           </ul>
         </section>
         <!-- /.sidebar -->
@@ -215,12 +208,12 @@
           <!-- /.row -->
           <!-- Main row -->
           <div class='row'>
-          	<center>      <img src='../img/' width=35%> </center>  
+          	<center>      <img src='../img/' width=35%> </center>
                 <br>
-                <center>Bienvenido :".$v_NombreUsuario." 
+                <center>Bienvenido :".$v_NombreUsuario."
           </div>
-    	  
-                      
+
+
           <!-- /.row (main row) -->
 
         </section>
@@ -232,7 +225,7 @@
         <div class='pull-right hidden-xs'>
           <b>Version</b> 1.0
         </div>
-        <strong>Desarrollado por  <a href='#'>Alumnos de 6to c </a></strong> - si Todos los derechos son reservados &copy; 
+        <strong>Desarrollado por  <a href='#'>Alumnos de 6to c </a></strong> - si Todos los derechos son reservados &copy;
       </footer>
 
     </div>
@@ -255,7 +248,7 @@
     <script src='../js/jquery-jvectormap-world-mill-en.js'></script>
     <!-- jQuery Knob Chart -->
     <script src='../js/jquery.knob.js'></script>
-    
+
 
     <script src='../js/app.min.js'></script>
 <p style='font-size:16pt;color:red' id='mi_mensaje' name='mi_mensaje'>  </p>

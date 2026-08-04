@@ -1,21 +1,21 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $v_numCedula='';
         $v_nombres='';
         $v_valor='';
-        
+
         $sql="SELECT * from systemprofile ";
         $rs       =  mysqli_query($conexion, $sql);
         $registro =  mysqli_fetch_assoc($rs);
         $cobraIva =  $registro['CobraIva'];
-        $ivaActual=  $registro['VigenteIva']; 
+        $ivaActual=  $registro['VigenteIva'];
         $periodoLectivo = $registro['PeriodoLectivoActual'];
 
        $ListaColegio='';
@@ -26,13 +26,13 @@
            $IdColegio=$reg_Colegios['IdColegio'];
            $DescColegio=$reg_Colegios['DescripcionColegio'];
            $ListaColegio.=
-              "<option value='".$IdColegio."'>".$DescColegio."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdColegio, ENT_QUOTES, 'UTF-8')."'>".htmlspecialchars($DescColegio, ENT_QUOTES, 'UTF-8')."</option>";
+       }
 
 
       }
-      header('Content-Type: text/html; charset=UTF-8');  
-  
+      header('Content-Type: text/html; charset=UTF-8');
+
 ?>
 <!DOCTYPE html>
 <html>
@@ -46,7 +46,7 @@
 
 <section>
 
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'  action='ImprimirReporteVentas.php'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'  action='ImprimirReporteVentas.php'>
       <div class='container'>
         <div class='panel panel-default'>
                     <?php include('headmsg.php'); ?>
@@ -55,7 +55,7 @@
               <button type="submit" class="btn btn-primary btn-sm" title='Imprimir' action='ImprimirReporteVentas.php' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-print'></span></button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
                   <div class="form-row"  >
                     <div class="form-group col-md-5">
                       <label style='color:#0080FF' for='inicio' class=''>Fecha Inicio: </label>
@@ -64,15 +64,15 @@
                     <div class="form-group col-md-5">
                       <label style='color:#0080FF' for='fin' class=''>Fecha Fin: </label>
                       <input style='color:#0080FF' type="date" onkeypress="return pulsar(event)" class="form-control" id="FechaFin" name='FechaFin' required="yes">
-                    </div>   
+                    </div>
                     <div class="form-group col-md-1">
                        <label style='color:#FFFFFF' for="f_buscar">Bus</label>
                        <button style='color:#0080FF' id='btnBuscar' name='btnBuscar' class='btn btn-primary btn-md' title='' onClick="buscarVentas();" type='button'> <span class='glyphicon glyphicon-search' ></span> </button>
-                    </div>                           
-               </div>          
-          </div>              
-       </div>            
-    </div>   
+                    </div>
+               </div>
+          </div>
+       </div>
+    </div>
   </div>
   <div class="container">
     <div class='panel panel-default'>
@@ -84,7 +84,7 @@
                            border-collapse: collapse;
                            width: 80%;
                            font-size: 12px;}
-            </style>   
+            </style>
 
 
             <thead class='fixedHeader' >
@@ -99,7 +99,7 @@
             </thead>
             <tbody id='respuesta'>
             </tbody>
-        </table>    
+        </table>
      </div>
   </div>
 </div>
@@ -167,7 +167,7 @@
                     $('#respuesta').append(html);
                   }
 
-                    
+
                 })
                 .done(function() {
                   console.log("success");
@@ -178,10 +178,10 @@
                 .always(function() {
                   console.log("complete");
                 });
-                        
+
     }
 
-  
+
     $(document).ready(function() {
         $('#btnBuscar').click((setearTabla));
 

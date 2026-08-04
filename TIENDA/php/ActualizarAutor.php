@@ -1,6 +1,6 @@
 <?php
 
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
@@ -14,22 +14,16 @@
        $Estado         = $_POST['EstadoAutor'];
        $v_usuarioGraba = $_SESSION['user'];
 
-        $SqlUpdate="update autores set DescripcionAutor                    =       '$DescAutor',
-                                            EstadoAutor         =       '$Estado',
-                                            aud_usuario_proc        =       '$v_usuarioGraba',
-                                            aud_fecha_proc          =        now()
-                                where IdAutor = $IdAutor ";
+        $stmt=$conexion->prepare("update autores set DescripcionAutor=?,EstadoAutor=?,aud_usuario_proc=?,aud_fecha_proc=now() where IdAutor=?");
+        $stmt->bind_param("sssi",$DescAutor,$Estado,$v_usuarioGraba,$IdAutor);
 
-
-
-            if ($conexion->query($SqlUpdate)==TRUE)
+            if ($stmt->execute())
             {
               header('Location:Mensajes.php?mensaje=Autor actualizado exitosamente&Destino=ConsultaAutores.php' );
             }
             else
             {
-                echo "Error: ".$SqlUpdate."<br>".$conexion->error;
+                echo "Error: ".$conexion->error;
             }
             $conexion->close();
         }
-       

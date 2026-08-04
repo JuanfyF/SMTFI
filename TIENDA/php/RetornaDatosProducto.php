@@ -1,32 +1,36 @@
-
-
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       include("Conexion.php");  
+       include("Conexion.php");
         $_usuario=$_SESSION['user'];
         $v_criterio= $_POST['Codigo'];
         $xIdAlmacen = $_SESSION['idalmacen'];
-        $sql   ="select referencias.IdReferencia, CodigoBarra,DescripcionReferencia,Pvp,CargaIva,Iva,pvpfinal from referencias,systemprofile,stock where referencias.IdReferencia='$v_criterio'".
+        $sql   ="select referencias.IdReferencia, CodigoBarra,DescripcionReferencia,Pvp,CargaIva,Iva,pvpfinal from referencias,systemprofile,stock where referencias.IdReferencia=?".
                 " and referencias.idreferencia = stock.idreferencia ".
-                "   and systemprofile.idempresa= $xIdAlmacen".
+                "   and systemprofile.idempresa= ?".
                 "   and stock.idalmacen = systemprofile.idempresa ";
 
-        $rs       =  mysqli_query($conexion, $sql);
-        $registro =  mysqli_fetch_assoc($rs); 
+        $stmt = $conexion->prepare($sql);
+        $stmt->bind_param("si", $v_criterio, $xIdAlmacen);
+        $stmt->execute();
+        $rs = $stmt->get_result();
+        $registro =  mysqli_fetch_assoc($rs);
         if($registro['IdReferencia']==null)
         {
-            $sql         = "select referencias.IdReferencia, CodigoBarra,DescripcionReferencia,Pvp,CargaIva,Iva,pvpfinal from referencias,systemprofile,stock where CodigoBarra='$v_criterio'".
+            $sql2   ="select referencias.IdReferencia, CodigoBarra,DescripcionReferencia,Pvp,CargaIva,Iva,pvpfinal from referencias,systemprofile,stock where CodigoBarra=?".
                 " and referencias.idreferencia = stock.idreferencia ".
-                "   and systemprofile.idempresa= $xIdAlmacen".
+                "   and systemprofile.idempresa= ?".
                 "   and stock.idalmacen = systemprofile.idempresa ";
-            $rs2         =  mysqli_query($conexion, $sql);
-            $registro2   =  mysqli_fetch_assoc($rs2); 
+            $stmt2 = $conexion->prepare($sql2);
+            $stmt2->bind_param("si", $v_criterio, $xIdAlmacen);
+            $stmt2->execute();
+            $rs2 = $stmt2->get_result();
+            $registro2   =  mysqli_fetch_assoc($rs2);
             if($registro2['IdReferencia']==null)
             {
                 echo 0;
@@ -41,8 +45,6 @@
             echo implode("_;_", $registro);
 
         }
-        
- 
-  }
-      
 
+
+  }

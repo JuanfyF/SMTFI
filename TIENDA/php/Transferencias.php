@@ -1,52 +1,55 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $v_numCedula='';
         $v_nombres='';
         $v_valor='';
         $xIdAlmacen = $_SESSION['idalmacen'];
-        #--------datos del local ----------------------------------------
-        $sql="SELECT * from systemprofile where IdEmpresa = $xIdAlmacen";
-        $rs       =  mysqli_query($conexion, $sql);
-        $registro =  mysqli_fetch_assoc($rs);
-        #--------datos del la bodega ----------------------------------------
-        $sql="SELECT * from almacenes where IdAlmacen = $xIdAlmacen";
-        $rsAlmacen       =  mysqli_query($conexion, $sql);
-        $regAlmacen =  mysqli_fetch_assoc($rsAlmacen);      
-        $xIdBodega = $regAlmacen['IdBodega'];  
-        #---------transferencias pendientes de mi almacen----------------------
+        $stmt = $conexion->prepare("SELECT * FROM systemprofile WHERE IdEmpresa = ?");
+        $stmt->bind_param("i", $xIdAlmacen);
+        $stmt->execute();
+        $rs = $stmt->get_result();
+        $registro = $rs->fetch_assoc();
+        $stmt->close();
+        $stmt = $conexion->prepare("SELECT * FROM almacenes WHERE IdAlmacen = ?");
+        $stmt->bind_param("i", $xIdAlmacen);
+        $stmt->execute();
+        $rsAlmacen = $stmt->get_result();
+        $regAlmacen = $rsAlmacen->fetch_assoc();
+        $stmt->close();
+        $xIdBodega = $regAlmacen['IdBodega'];
         $ListaTransferencias='';
-        $sqlTransferencias="select * from movimientosinventarios,almacenes ".
-                           " where movimientosinventarios.IdAlmacen= $xIdAlmacen ".
-                           "   and movimientosinventarios.IdCodigoTraslado = 'TE'".
-                           "   and movimientosinventarios.EstadoMovimiento = 'P'".
-                           "   and movimientosinventarios.IdBodegaOrigen=almacenes.IdAlmacen";
-        $rsTrans = mysqli_query($conexion,$sqlTransferencias);
+        $stmt = $conexion->prepare("select * from movimientosinventarios,almacenes where movimientosinventarios.IdAlmacen= ? and movimientosinventarios.IdCodigoTraslado = 'TE' and movimientosinventarios.EstadoMovimiento = 'P' and movimientosinventarios.IdBodegaOrigen=almacenes.IdAlmacen");
+        $stmt->bind_param("i", $xIdAlmacen);
+        $stmt->execute();
+        $rsTrans = $stmt->get_result();
         while($regTrans = mysqli_fetch_array($rsTrans))
         {
-           $ListaTransferencias.="<option value='".$regTrans['IdMovInventario']."'>".$regTrans['IdMovInventario'].'-'.$regTrans['DescripcionAlmacen']."</option>";
+           $ListaTransferencias.="<option value='".htmlspecialchars($regTrans['IdMovInventario'])."'>".htmlspecialchars($regTrans['IdMovInventario'].'-'.$regTrans['DescripcionAlmacen'])."</option>";
         }
 
        #---------Bodegas de Origen  ---------#
        $ListaB0='';
        $ListaBD='';
-       $SqlBodegas="Select * from almacenes where IdAlmacen=$xIdAlmacen ";       
-       $rsBO=  mysqli_query($conexion, $SqlBodegas);
+       $stmt = $conexion->prepare("Select * from almacenes where IdAlmacen=?");
+       $stmt->bind_param("i", $xIdAlmacen);
+       $stmt->execute();
+       $rsBO = $stmt->get_result();
        while($rBO=  mysqli_fetch_array($rsBO))
        {
            $IdBodega=$rBO['IdAlmacen'];
            $DescBodega=$rBO['DescripcionAlmacen'];
-       }  
+       }
 
 
        #---------Bodegas de Origen y Destino ---------#
-/*       $SqlBodegas="Select * from bodegas where EstadoBodega='A' ";       
+/*       $SqlBodegas="Select * from bodegas where EstadoBodega='A' ";
        $ResultBodegas=  mysqli_query($conexion, $SqlBodegas);
        while($reg_Bodegas=  mysqli_fetch_array($ResultBodegas))
        {
@@ -54,11 +57,11 @@
            $DescBodega=$reg_Bodegas['DescripcionBodega'];
            $ListaBodegas.=
               "<option value='".$IdBodega."'>".$DescBodega."</option>";
-       }  
+       }
 */
 
       }
-  
+
 ?>
 <!DOCTYPE html>
 <html>
@@ -76,7 +79,7 @@
     <style type="text/css">
         .sinborde   { border: 0;   }
         body,select { font-family: arial, 'Times New Roman',Times, serif;
-                      font-size: 12px;} 
+                      font-size: 12px;}
 
     </style>
     <link href="https://fonts.googleapis.com/css?family=Poppins" rel="stylesheet"> -->
@@ -88,16 +91,16 @@
 
 <section>
 
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action="GrabarTrasladoEntrada.php" >  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action="GrabarTrasladoEntrada.php" >
       <div class='container'>
         <div class='panel panel-default'>
             <div class="panel-heading" style="font-size:20px;color:#0080FF;font-weight:bold;">Transferencias de Entrada
               <?php echo "<button class='btn btn-primary btn-sm' title='Regresar' style='font-size:12px;color:#0080FF;background-color:    #FFFF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
               <button type="submit" class="btn btn-primary btn-sm" title='Grabar' onClick='trampa();' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-floppy-save'></span></button>
-              <button class='btn btn-primary btn-sm' title='Limpiar btn-sm' onclick='' type='reset' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-refresh'></span></button> 
+              <button class='btn btn-primary btn-sm' title='Limpiar btn-sm' onclick='' type='reset' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-refresh'></span></button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
                   <div class="form-row"  >
                       <input type='hidden' id='NumeroFilas' name='NumeroFilas' value='0'/>
                       <div class="form-group col-md-3">
@@ -107,7 +110,7 @@
                             <?php
                                echo $ListaTransferencias;
                              ?>
-                        </select> 
+                        </select>
                       </div>
                        <div class="form-group col-md-2">
                           <label style='color:#0080FF'  for="f_apellidos">Fecha Transf:</label>
@@ -116,20 +119,20 @@
                        <div class="form-group col-md-3">
                           <label style='color:#0080FF'  for="BodegaOrigen">Bodega Origen:</label>
                           <input style='color:#0080FF' type="text" class="form-control" id="BodegaOrigen" name='BodegaOrigen'  readonly >
-                      </div>   
+                      </div>
                        <div class="form-group col-md-3">
                           <label style='color:#0080FF'  for="BodegaDestino">Bodega Destino:</label>
                           <input style='color:#0080FF' type="text" class="form-control" id="BodegaDestino" name='BodegaDestino'  readonly >
-                      </div>                        
-                                    
+                      </div>
+
  				 </div>
 
 
-              </div>        
+              </div>
 
-             </div>              
-          </div>            
-        </div>   
+             </div>
+          </div>
+        </div>
      </div>
 
   <div class="container">
@@ -137,13 +140,13 @@
       <div class="panel-heading" style="font-size: 12px;color:#0080FF;font-weight:bold;" >Detalle de Items</div>
        <div class="panel-body" style="width:100%; display:block;">
 
- 
+
            <table class='table table-bordered table-hover' id='tabla1'>
               <style> table {font-family: arial, 'Times New Roman', Times, serif;
                            border-collapse: collapse;
                            width: 80%;
                            font-size: 12px;}
-            </style>   
+            </style>
             <?php
                $iconoEliminar = 'glyphicon glyphicon-trash';
                $codigoHtml= "<span class='".$iconoEliminar."'></span>";
@@ -160,7 +163,7 @@
 
 
             </tbody>
-        </table>    
+        </table>
      </div>
   </div>
 </div>
@@ -176,10 +179,10 @@
 
 
 
-function pulsar(e) { 
-  tecla = (document.all) ? e.keyCode :e.which; 
-  return (tecla!=13); 
-} 
+function pulsar(e) {
+  tecla = (document.all) ? e.keyCode :e.which;
+  return (tecla!=13);
+}
 
 var i=0;
 
@@ -219,7 +222,7 @@ function buscarMov()
                          $('#respuesta').append(html);
                          $('#NumeroFilas').val(i);
                    }
-                  }                  
+                  }
                 })
                 .done(function() {
                   console.log("success");
@@ -229,8 +232,8 @@ function buscarMov()
                 })
                 .always(function() {
                   console.log("complete");
-                });                        
-      
+                });
+
     }
 
 
@@ -255,11 +258,11 @@ function retornaFecAlm()
                    DatosString  =  data;
                    DatosArray   =  DatosString.split('_;_');
                    $('#Fecha').val(DatosArray[0]);
-                   $('#BodegaDestino').val(DatosArray[1]);   
-                   $('#BodegaOrigen').val(DatosArray[1]);     
-               
-             
-                  }                  
+                   $('#BodegaDestino').val(DatosArray[1]);
+                   $('#BodegaOrigen').val(DatosArray[1]);
+
+
+                  }
                 })
                 .done(function() {
                   console.log("success");
@@ -271,14 +274,13 @@ function retornaFecAlm()
                 })
                 .always(function() {
                   console.log("complete");
-                });                        
-      
+                });
+
     }
 
 
 
 
 </script>
-</html> 
+</html>
 
-   

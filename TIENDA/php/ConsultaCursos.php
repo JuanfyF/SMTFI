@@ -1,18 +1,18 @@
 ﻿<?php
-    SESSION_START();
-    
+    session_start();
+
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
     }
     else
     {
-       include("Conexion.php");  
+       include("Conexion.php");
        $_usuario=$_SESSION['user'];
     }
 ?>
 <!DOCTYPE html>
-<html lang='es'>            
+<html lang='es'>
     <head>
         <title> SISTEMA ACADEMICO </title>
         <script type='text/javascript' src='../js/funciones.js'>                    </script>
@@ -24,11 +24,11 @@
         <link rel='stylesheet' href='../css/bootstrap.min.css'>
         <link rel='stylesheet' href='../js/alertifyjs/css/alertify.css' />
     </head>
-    <body>   
+    <body>
     <section   style='color:#0080FF; background-color: #FFBF00'>
         <center><h2>CONSULTA DE CURSOS
            <?php echo "<button class='btn btn-primary btn-lg' title='Regresar' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
-           <?php          
+           <?php
            echo "<button class='btn btn-primary btn-lg' title='Nuevo' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none' onclick='window.location=\"NuevoCurso.php\"' type='reset' ><span class='glyphicon glyphicon-file'></span></button> ";
            ?>
         </h2></center>
@@ -58,7 +58,7 @@
                 </tr>
             </thead>
             <tbody class='scrollContent'>
-              <?php 
+              <?php
                 $contador=0;
                 $StrSql="SELECT a.IdCurso as CodigoCurso,b.NivelDescripcion as Curso, ".
                              "  a.IdParalelo as paralelo,c.DescripcionFormacion as Formacion,".
@@ -74,23 +74,23 @@
                 {
                   $contador++;
                   echo "<tr>
-                    <td><center>".$registro['CodigoCurso']."</center></td>
-                    <td>".$registro['Curso']."</td>
-                    <td>".$registro['paralelo']."</td>
-                    <td>".$registro['Formacion']."</td>
-                    <td>".$registro['Inicio']."-".$registro['Fin']."</td>   
-                    <td><center><a href='ModificarCurso.php?IdCurso=".$registro['CodigoCurso']."'><img src='../img/usuarios.png'></a></center></td>                   
+                    <td><center>".htmlspecialchars($registro['CodigoCurso'], ENT_QUOTES, 'UTF-8')."</center></td>
+                    <td>".htmlspecialchars($registro['Curso'], ENT_QUOTES, 'UTF-8')."</td>
+                    <td>".htmlspecialchars($registro['paralelo'], ENT_QUOTES, 'UTF-8')."</td>
+                    <td>".htmlspecialchars($registro['Formacion'], ENT_QUOTES, 'UTF-8')."</td>
+                    <td>".htmlspecialchars($registro['Inicio'], ENT_QUOTES, 'UTF-8')."-".htmlspecialchars($registro['Fin'], ENT_QUOTES, 'UTF-8')."</td>
+                    <td><center><a href='ModificarCurso.php?IdCurso=".htmlspecialchars($registro['CodigoCurso'], ENT_QUOTES, 'UTF-8')."'><img src='../img/usuarios.png'></a></center></td>
                   </tr>";
                 }
                 if($contador==0)
                 {
-                    echo "<h2>No existen cursos</h2>";   
+                    echo "<h2>No existen cursos</h2>";
                 }
                 echo "</tbody>";
                 ?>
             </table>
            </div>
-           </section>    
+           </section>
         <p style='font-size:16pt;color:red' id='mi_mensaje' name='mi_mensaje'>  </p>
     </body>
 </html>

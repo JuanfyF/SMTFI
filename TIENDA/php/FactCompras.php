@@ -1,59 +1,59 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $v_numCedula='';
         $v_nombres='';
         $v_valor='';
-        
+
         $sql="SELECT * from systemprofile ";
         $rs       =  mysqli_query($conexion, $sql);
         $registro =  mysqli_fetch_assoc($rs);
         $cobraIva =  $registro['CobraIva'];
-        $ivaActual=  $registro['VigenteIva']; 
+        $ivaActual=  $registro['VigenteIva'];
         $periodoLectivo = $registro['PeriodoLectivoActual'];
 
        #---------Carga Proveedores ---------#
-       $SqlProveedores="Select * from proveedores where EstadoProveedor='A'";       
+       $SqlProveedores="Select * from proveedores where EstadoProveedor='A'";
        $ResultProveedores=  mysqli_query($conexion, $SqlProveedores);
        while($reg_Proveedores=  mysqli_fetch_array($ResultProveedores))
        {
            $IdProveedor=$reg_Proveedores['IdProveedor'];
            $DescProveedor=$reg_Proveedores['DescripcionProveedor'];
            $ListaProveedores.=
-              "<option value='".$IdProveedor."'>".$DescProveedor."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdProveedor)."'>".htmlspecialchars($DescProveedor)."</option>";
+       }
        #---------Carga Forma de Pago Proveedores ---------#
        $ListaFormaPagoProveedores='';
-       $SqlFormaPagoProveedores="Select * from formapagoproveedores where EstadoFormaPago='A'";    
+       $SqlFormaPagoProveedores="Select * from formapagoproveedores where EstadoFormaPago='A'";
        $ResultFormaPagoProveedores=  mysqli_query($conexion, $SqlFormaPagoProveedores);
        while($reg_FormaPagoProveedores=  mysqli_fetch_array($ResultFormaPagoProveedores))
        {
            $IdFormaPagoProveedor=$reg_FormaPagoProveedores['IdFormaPagoProveedor'];
            $DescFormaPagoProveedor=$reg_FormaPagoProveedores['DescripcionFormaPago'];
            $ListaFormaPagoProveedores.=
-              "<option value='".$IdFormaPagoProveedor."'>".$DescFormaPagoProveedor."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdFormaPagoProveedor)."'>".htmlspecialchars($DescFormaPagoProveedor)."</option>";
+       }
        #---------Carga Forma de Pago Proveedores ---------#
        $ListaEstadoFinanciero='';
-       $SqlEstados="Select * from estadofinancierofacturaproveedor where Estado='A'";       
+       $SqlEstados="Select * from estadofinancierofacturaproveedor where Estado='A'";
        $ResultEstados=  mysqli_query($conexion, $SqlEstados);
        while($reg_Estados=  mysqli_fetch_array($ResultEstados))
        {
            $IdEstado=$reg_Estados['IdEstadoFinanciero'];
            $DescEstadoFinanciero=$reg_Estados['DescripcionEstadoFinanciero'];
            $ListaEstadoFinanciero.=
-              "<option value='".$IdEstado."'>".$DescEstadoFinanciero."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdEstado)."'>".htmlspecialchars($DescEstadoFinanciero)."</option>";
+       }
 
 
       }
-  
+
 ?>
 <!DOCTYPE html>
 <html>
@@ -71,7 +71,7 @@
     <style type="text/css">
         .sinborde   { border: 0;   }
         body,select { font-family: arial, 'Times New Roman',Times, serif;
-                      font-size: 12px;} 
+                      font-size: 12px;}
 
     </style>
     <link href="https://fonts.googleapis.com/css?family=Poppins" rel="stylesheet">
@@ -83,23 +83,23 @@
 
 <section>
 
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action="GrabarFacturaProveedor.php" >  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action="GrabarFacturaProveedor.php" >
       <div class='container'>
         <div class='panel panel-default'>
             <div class="panel-heading" style="font-size: 20px;color:#0080FF;font-weight:bold;">INGRESO DE COMPRAS
               <?php echo "<button class='btn btn-primary btn-sm' title='Regresar' style='font-size:12px;color:#0080FF;background-color:    #FFFF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
               <button type="submit" class="btn btn-primary btn-sm" title='Grabar' onClick='trampa();' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-floppy-save'></span></button>
-              <button class='btn btn-primary btn-sm' title='Limpiar btn-sm' onclick='' type='reset' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-refresh'></span></button> 
+              <button class='btn btn-primary btn-sm' title='Limpiar btn-sm' onclick='' type='reset' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-refresh'></span></button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:75%; float:left; display:block;"> 
+              <div class="panel-body" style="width:75%; float:left; display:block;">
                   <div class="form-row"  >
                       <input type='hidden' id='IdProveedor' name='IdProveedor' value=''>
                       <input type='hidden' id='NumeroFilas' name='NumeroFilas' value='0'/>
 
                       <input type='hidden' id='Email' name='Email' >
                       <input type='hidden' id='Direccion' name='Direccion' >
-                      <input type='hidden' id='ivaActual' name='ivaActual' value='<?php echo $ivaActual;?>' >
+                      <input type='hidden' id='ivaActual' name='ivaActual' value='<?php echo htmlspecialchars($ivaActual, ENT_QUOTES, 'UTF-8');?>' >
                       <div class="form-group col-md-3">
                           <label style='color:#0080FF' for="proveedor">RUC Proveedor:</label>
                           <input style='color:#0080FF' type="text" onkeypress="return pulsar(event)" class="form-control" id="RucProveedor" name='RucProveedor' placeholder="Cédula o RUC" required="yes">
@@ -115,11 +115,11 @@
                       <div class="form-group col-md-3">
                               <label style='color:#0080FF'  for="f_apellidos">Fecha Factura: </label>
                               <input style='color:#0080FF' type="date" onkeypress="return pulsar(event)" class="form-control" id="FecFactura" name='FecFactura' required="yes">
-                      </div>    
-                 </div>            
+                      </div>
+                 </div>
 
                   <div class="form-row"  >
-  
+
                       <div class="form-group col-md-3">
                         <label style='color:#0080FF'  for="f_apellidos">Forma Pago:</label>
                         <select style='color:#0080FF' id='IdFormaPagoProveedor' name='IdFormaPagoProveedor' class="form-control" required="yes" onkeypress="return pulsar(event)">
@@ -127,7 +127,7 @@
                             <?php
                                echo $ListaFormaPagoProveedores;
                              ?>
-                        </select> 
+                        </select>
                       </div>
                       <div class="form-group col-md-3">
                         <label style='color:#0080FF'  for="f_apellidos">Estado Factura:</label>
@@ -136,22 +136,22 @@
                             <?php
                                echo $ListaEstadoFinanciero;
                              ?>
-                        </select> 
-                      </div>  
+                        </select>
+                      </div>
                       <div class="form-group col-md-3">
                               <label style='color:#0080FF'  for="f_descuento">No Factura: </label>
                               <input style='color:#0080FF;text-align:right;' type="text" class="form-control" id="FacturaSri" name='FacturaSri' required="yes" onkeypress="return pulsar(event)">
-                      </div>       
+                      </div>
                       <div class="form-group col-md-3">
                               <label style='color:#0080FF'  for="f_descuento">Descuento: </label>
                               <input style='color:#0080FF;text-align:right;' type="number" class="form-control" id="Descuento" name='Descuento' value='0.00' step='0.01' onkeypress="return pulsar(event)">
-                      </div>   
-                                                              
-                 </div>     
-              </div>
-             
+                      </div>
 
-              <div class="panel-body" style="width:25%; float:left; display:block;background-color:#E6E6E6"> 
+                 </div>
+              </div>
+
+
+              <div class="panel-body" style="width:25%; float:left; display:block;background-color:#E6E6E6">
                   <div class="form-row" style="width:100%"  >
                     <style>
                         table {
@@ -165,13 +165,13 @@
                       <tr style="font-size:23px;color:#0080FF;font-weight:bold;font-family: 'Poppins'"><td>&nbspSubtotal:</td><td>&nbsp</td><td style='background-color:#F7FE2E;font-size:25px'><input type='text' value='0.00' id='SubTotalPrincipal'  name='SubTotalPrincipal' size='7' readonly style='border:none;width:100px;height:25px;text-align:right;color:#0080FF;background-color:#F7FE2E;'></td></tr>
                       <tr style="font-size:23px;color:#0080FF;font-weight:bold;font-family: 'Poppins'"><td>&nbspDscto:</td><td>&nbsp</td><td style='background-color:#F7FE2E;font-size:25px'><input type='text' value='0.00' id='DescuentoPrincipal'  name='DescuentoPrincipal' size='7' readonly style='border:none;width:100px;height:25px;text-align:right;color:#0080FF;background-color:#F7FE2E;'></td></tr>
                       <tr style="font-size:23px;color:#0080FF;font-weight:bold;font-family: 'Poppins'"><td>&nbspI.V.A.:</td><td>&nbsp</td><td style='background-color:#F7FE2E;font-size:25px'><input type='text' value='0.00' id='IvaPrincipal'  name='IvaPrincipal' size='7' readonly style='border:none;width:100px;height:25px;text-align:right;color:#0080FF;background-color:#F7FE2E;'></td></tr>
-                      <tr style="font-size:23px;color:#0080FF;font-weight:bold;font-family: 'Poppins'"><td>&nbspTotal:</td><td>&nbsp</td><td style='background-color:#F7FE2E;font-size:25px'><input type='text' value='0.00' id='TotalFactura'  name='TotalFactura'' size='7' readonly style='border:none;width:100px;height:25px;;text-align:right;color:#0080FF;background-color:#F7FE2E;'></td></tr>                      
+                      <tr style="font-size:23px;color:#0080FF;font-weight:bold;font-family: 'Poppins'"><td>&nbspTotal:</td><td>&nbsp</td><td style='background-color:#F7FE2E;font-size:25px'><input type='text' value='0.00' id='TotalFactura'  name='TotalFactura'' size='7' readonly style='border:none;width:100px;height:25px;;text-align:right;color:#0080FF;background-color:#F7FE2E;'></td></tr>
                     </table>
-                 </div>                                                                  
-              </div>  
-             </div>              
-          </div>            
-        </div>   
+                 </div>
+              </div>
+             </div>
+          </div>
+        </div>
      </div>
 
   <div class="container">
@@ -205,19 +205,19 @@
                   <div class="form-group col-md-2">
                       <label style='color:#0080FF'  for="f_apellidos">PVP:</label>
                       <input style='color:#0080FF' type="text" class="form-control" id="Precio" name='Precio' readonly="yes">
-                  </div> 
+                  </div>
                   <div class="form-group col-md-1">
                     <label style='color:#FFFFFF' for="f_add">add</label>
                     <input type='button' name='btnAgregar' id='add' class='btn btn-primary btn-sm' value='Add' onclick="addFilasFacturaProveedor();" >
                   </div>
                </div>
- 
+
            <table class='table table-bordered table-hover' id='tabla1'>
               <style> table {font-family: arial, 'Times New Roman', Times, serif;
                            border-collapse: collapse;
                            width: 80%;
                            font-size: 12px;}
-            </style>   
+            </style>
             <?php
                $iconoEliminar = 'glyphicon glyphicon-trash';
                $codigoHtml= "<span class='".$iconoEliminar."'></span>";
@@ -240,7 +240,7 @@
             </thead>
             <tbody id='respuesta'>
             </tbody>
-        </table>    
+        </table>
      </div>
   </div>
 </div>
@@ -258,7 +258,7 @@
       function VerificaProductoCompra(){
 
       var datosString ='';
-      var datosArray ='';   
+      var datosArray ='';
       if(window.XMLHttpRequest){
           xhr= new XMLHttpRequest();
       }
@@ -283,8 +283,8 @@
                     //document.getElementById('Codigo').focus();
                   }
                   else
-                  { 
-                    datosArray  =  datosString.split('_;_');      
+                  {
+                    datosArray  =  datosString.split('_;_');
                     existeProducto = 1;
                     document.getElementById('IdReferencia').value   = datosArray[0];
                     document.getElementById('Codigo').value         = datosArray[1];
@@ -294,7 +294,7 @@
                     document.getElementById('CargaIva').value       = datosArray[4];
                     document.getElementById('Iva').value            = datosArray[5];
                   //alert('eciste por si'+document.getElementById('Existe').value);
-                  } 
+                  }
                 }
             }
       }
@@ -307,7 +307,7 @@
        VerificaProductoCompra();
           if(existeProducto==1)
           {
-             document.getElementById('add').focus();    
+             document.getElementById('add').focus();
           }
           else
           {
@@ -317,18 +317,18 @@
           }
           existeProducto=0;
         }
-  
-     
+
+
      if(tecla==113){
         addFilasFacturaProveedor();
      }
    }
 
 
-function pulsar(e) { 
-  tecla = (document.all) ? e.keyCode :e.which; 
-  return (tecla!=13); 
-} 
+function pulsar(e) {
+  tecla = (document.all) ? e.keyCode :e.which;
+  return (tecla!=13);
+}
 
 var i=0;
 
@@ -369,7 +369,7 @@ function recalculaTotal(){
          if(document.getElementById(elementoTotalLinea))
          {
             xTotalFactura=xTotalFactura+ parseFloat(document.getElementById(elementoTotalLinea).value);
-         }                                                      
+         }
        }
        $('#SubTotalPrincipal').val(xTotalBruto.toFixed(2));
        $('#DescuentoPrincipal').val(xDescuento.toFixed(2));
@@ -415,7 +415,7 @@ function recalculaTotal(){
         if(document.getElementById(elementoTotalLinea))
         {
            xTotalFactura=xTotalFactura+ parseFloat(document.getElementById(elementoTotalLinea).value);
-        }                                                      
+        }
       }
       $('#SubTotalPrincipal').val(xTotalBruto.toFixed(2));
       $('#DescuentoPrincipal').val(xDescuento.toFixed(2));
@@ -435,9 +435,8 @@ function desabilita()
 }
 
 
-           
+
 
 </script>
-</html> 
+</html>
 
-   

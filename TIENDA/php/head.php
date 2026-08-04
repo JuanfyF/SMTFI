@@ -1,5 +1,5 @@
-<?php  
-echo 
+<?php
+echo
 
 			"<title> Sistema ATICUS SOFTWARE FOR ALT64 CLOUDS & SYSTEMS</title>
     <script type='text/javascript' language='javascript' src='../js/funciones.js'>      </script>

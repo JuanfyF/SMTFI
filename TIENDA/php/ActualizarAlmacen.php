@@ -1,6 +1,6 @@
 <?php
 
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
@@ -11,30 +11,21 @@
         $IdAlmacen               = $_POST['IdAlmacen'];
         $v_usuarioGraba          = $_SESSION['user'];
         $v_NombreAlmacen         = $_POST['NombreAlmacen'];
-        $v_IdPunto               = $_POST['IdPunto']; 
-        $v_Direccion             = $_POST['Direccion']; 
-        $v_Telefonos            = $_POST['Telefonos']; 
+        $v_IdPunto               = $_POST['IdPunto'];
+        $v_Direccion             = $_POST['Direccion'];
+        $v_Telefonos            = $_POST['Telefonos'];
         $v_estado               = $_POST['Estado'];
 
-        $SqlUpdate="update almacenes set      DescripcionAlmacen=     '$v_NombreAlmacen',
-                                            IdPunto           =     '$v_IdPunto',
-                                            DireccionAlmacen  =     '$v_Direccion',
-                                            TelefonosAlmacen  =     '$v_Telefonos',
-                                            EstadoAlmacen     =     '$v_estado',
-                                            aud_usuario_proc  =     '$v_usuarioGraba',
-                                            aud_fecha_proc    =      now()
-                                where IdAlmacen  = $IdAlmacen ";
+        $stmt=$conexion->prepare("update almacenes set DescripcionAlmacen=?,IdPunto=?,DireccionAlmacen=?,TelefonosAlmacen=?,EstadoAlmacen=?,aud_usuario_proc=?,aud_fecha_proc=now() where IdAlmacen=?");
+        $stmt->bind_param("ssssssi",$v_NombreAlmacen,$v_IdPunto,$v_Direccion,$v_Telefonos,$v_estado,$v_usuarioGraba,$IdAlmacen);
 
-
-
-            if ($conexion->query($SqlUpdate)==TRUE)
+            if ($stmt->execute())
             {
               header('Location:Mensajes.php?mensaje=Autor actualizado exitosamente&Destino=ConsultaAlmacenes.php' );
             }
             else
             {
-                echo "Error: ".$SqlUpdate."<br>".$conexion->error;
+                echo "Error: ".$conexion->error;
             }
             $conexion->close();
         }
-       

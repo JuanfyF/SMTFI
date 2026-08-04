@@ -1,13 +1,13 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       
-       include("Conexion.php");    
+
+       include("Conexion.php");
        $ListaCiudades='';
        $SqlCiudad="Select * from ciudades";
        $ResultCiudad=  mysqli_query($conexion, $SqlCiudad);
@@ -15,8 +15,8 @@
        {
            $IdCiudad=$reg_Ciudad['IdCiudad'];
            $NombreCiudad=$reg_Ciudad['DescripcionCiudad'];
-           $ListaCiudades.="<option value='".$IdCiudad."'>".$NombreCiudad."</option>";
-       }    
+           $ListaCiudades.="<option value='".htmlspecialchars($IdCiudad)."'>".htmlspecialchars($NombreCiudad)."</option>";
+       }
        $ListaEstados='';
        $SqlEstados="SELECT * FROM admestados ";
        $rsestados= mysqli_query($conexion,$SqlEstados);
@@ -26,12 +26,12 @@
            $IdEstado=$regEstados['IdEstado'];
            $DescripcionEstado=$regEstados['DescripcionEstado'];
            $ListaEstados.=
-              "<option value='".$IdEstado."'>".$DescripcionEstado."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdEstado)."'>".htmlspecialchars($DescripcionEstado)."</option>";
+       }
 
-     } 
+     }
  ?>
-       
+
 
 <head>
 			<title> SISTEMA IMPORTBOOKS</title>
@@ -48,16 +48,16 @@
 <!---   <body onload='return inicio(\"\")'>    -->
 <body>
 <section>
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarColegio.php'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarColegio.php'>
       <div class='container'>
         <div class='panel panel-default'>
             <?php echo"<div class='panel-heading' style='font-size: 20px;color:#0080FF;font-weight:bold;'>Nuevo Colegio
               <button class='btn btn-primary btn-sm' title='Regresar' style='font-size:16px;color:#0080FF;background-color:    #FFBF00;border:none' onClick='window.location=\"ConsultaProveedores.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span></button>";?>
             <?php echo"<button class='btn btn-primary btn-sm' title='Grabar' style='font-size:16px;color:#0080FF;background-color:    #FFBF00;border:none' type='submit'> <span class='glyphicon glyphicon-floppy-disk'></span> </button>";?>
-              <button class='btn btn-primary btn-sm' title='Limpiar' style='font-size:16px;color:#0080FF;background-color:#FFBF00;border:none' type='button'><span class='glyphicon glyphicon-refresh'></span> </button>                 
+              <button class='btn btn-primary btn-sm' title='Limpiar' style='font-size:16px;color:#0080FF;background-color:#FFBF00;border:none' type='button'><span class='glyphicon glyphicon-refresh'></span> </button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
                 <div class="form-row">
                   <div class="form-group col-md-12">
                     <label style='color:#0080FF' for="inputPassword4">Nombre Institución:</label>
@@ -69,19 +69,19 @@
                     <label style='color:#0080FF' >Nombre Contacto:</label>
                     <input style='color:#0080FF' type="text" name='nombreContacto' class="form-control" id="nombreContacto" placeholder="Nombre del Contacto Institución">
                   </div>
-                </div>   
+                </div>
                 <div class="form-row">
                   <div class="form-group col-md-12">
                     <label style='color:#0080FF' >Ciudad:</label>
                     <input style='color:#0080FF' type="text" name='Ciudad' class="form-control" id="Ciudad" placeholder="Ciudad donde esta la Institución">
                   </div>
-                </div>                   
+                </div>
                 <div class="form-row">
                   <div class="form-group col-md-12">
                     <label style='color:#0080FF'  for="f_direccion">Porcentaje Descuento %:</label>
-                    <input style='color:#0080FF' type="number" step="0.01" class="form-control" id="porcentaje" name='porcentaje' step="0.01" value='0' placeholder="Ingrese Porcentaje">                    
+                    <input style='color:#0080FF' type="number" step="0.01" class="form-control" id="porcentaje" name='porcentaje' step="0.01" value='0' placeholder="Ingrese Porcentaje">
                   </div>
-                </div>                             
+                </div>
                 <div class="form-row">
                   <div class="form-group col-md-12">
                     <label style='color:#0080FF'  for="f_direccion">Dirección:</label>
@@ -96,8 +96,8 @@
                   <div class="form-group col-md-6">
                     <label style='color:#0080FF' for="f_mail">Email:</label>
                     <input style='color:#0080FF' type="text" class="form-control" id="email" name="email" placeholder="Email">
-                  </div>                  
-                </div>   
+                  </div>
+                </div>
                 <div class="form-row">
                   <div class="form-group col-md-6">
                     <label style='color:#0080FF' for="estado">Estado:</label>
@@ -106,17 +106,16 @@
                         <?php
                            echo $ListaEstados;
                          ?>
-                      </select>          
+                      </select>
                   </div>
                 </div>
-              </div>            
-          </div>   
+              </div>
+          </div>
         </div>
-  
+
  </form>
 </section>
 
 <p style='font-size:16pt;color:red' id='mi_mensaje' name='mi_mensaje'>  </p>
 </body>
 </html>
-   

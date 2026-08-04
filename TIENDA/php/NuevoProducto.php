@@ -1,19 +1,21 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       
-       include("Conexion.php");    
+
+       include("Conexion.php");
        #------------------------------------------------/
        $codigoAlmacen = $_SESSION['idalmacen'];
-       $sqlProfile = "select * from systemprofile where IdEmpresa=$codigoAlmacen";
-       //echo $sqlProfile;
-       $rsProfile= mysqli_query($conexion,$sqlProfile);
-       $regProfile = mysqli_fetch_array($rsProfile);
+       $stmtProfile = $conexion->prepare("SELECT * FROM systemprofile WHERE IdEmpresa = ?");
+       $stmtProfile->bind_param("i", $codigoAlmacen);
+       $stmtProfile->execute();
+       $rsProfile = $stmtProfile->get_result();
+       $regProfile = $rsProfile->fetch_assoc();
+       $stmtProfile->close();
        //$a = $regProfile['RUC'];
        $porciva = $regProfile['Iva'];
        //echo 'iba'.$porciva.$a;
@@ -27,8 +29,8 @@
            $IdSubCategoria=$reg_SubCategorias['IdSubCategoria'];
            $DescSubCategoria=$reg_SubCategorias['DescripcionSubCategoria'];
            $ListaSubCategorias.=
-              "<option value='".$IdSubCategoria."'>".$DescSubCategoria."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdSubCategoria)."'>".htmlspecialchars($DescSubCategoria)."</option>";
+       }
 
 
 
@@ -40,8 +42,8 @@
            $IdCategoria=$reg_Categorias['IdCategoria'];
            $DescCategoria=$reg_Categorias['DescripcionCategoria'];
            $ListaCategorias=$ListaCategorias.
-              "<option value='".$IdCategoria."'>".$DescCategoria."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdCategoria)."'>".htmlspecialchars($DescCategoria)."</option>";
+       }
        $ListaMarcas='';
        $SqlMarcas="Select * from marcas where EstadoMarca='A' Order By DescripcionMarca ";
        $ResultMarcas=  mysqli_query($conexion, $SqlMarcas);
@@ -50,8 +52,8 @@
            $IdMarca=$reg_Marcas['IdMarca'];
            $DescMarca=$reg_Marcas['DescripcionMarca'];
            $ListaMarcas=$ListaMarcas.
-              "<option value='".$IdMarca."'>".$DescMarca."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdMarca)."'>".htmlspecialchars($DescMarca)."</option>";
+       }
        $ListaProveedores='';
        $SqlProveedores="Select * from proveedores where EstadoProveedor='A' Order by DescripcionProveedor";
        $ResultProveedores=  mysqli_query($conexion, $SqlProveedores);
@@ -60,8 +62,8 @@
            $IdProveedor=$reg_Proveedores['IdProveedor'];
            $DescProveedor=$reg_Proveedores['DescripcionProveedor'];
            $ListaProveedores.=
-              "<option value='".$IdProveedor."'>".$DescProveedor."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdProveedor)."'>".htmlspecialchars($DescProveedor)."</option>";
+       }
 
        $ListaNiveles='';
        $SqlNiveles="Select * from niveles where EstadoNivel='A'";
@@ -71,8 +73,8 @@
            $IdNivel=$reg_Niveles['IdNivel'];
            $DescNivel=$reg_Niveles['DescripcionNivel'];
            $ListaNiveles.=
-              "<option value='".$IdNivel."'>".$DescNivel."</option>";
-       } 
+               "<option value='".htmlspecialchars($IdNivel)."'>".htmlspecialchars($DescNivel)."</option>";
+       }
 
        $ListaUbicacion='';
        $SqlUbicacion="Select * from ubicacion where EstadoUbicacion='A'";
@@ -82,8 +84,8 @@
            $IdUbicacion=$reg_Ubicacion['IdPercha'];
            $DescUbicacion='Columna '.$reg_Ubicacion['Columna'].' Fila '.$reg_Ubicacion['Fila'] ;
            $ListaUbicacion.=
-              "<option value='".$IdUbicacion."'>".$DescUbicacion."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdUbicacion)."'>".htmlspecialchars($DescUbicacion)."</option>";
+       }
        $ListaEstados='';
        $SqlEstados="SELECT * FROM admestados ";
        $rsestados= mysqli_query($conexion,$SqlEstados);
@@ -93,12 +95,12 @@
            $IdEstado=$regEstados['IdEstado'];
            $DescripcionEstado=$regEstados['DescripcionEstado'];
            $ListaEstados.=
-              "<option value='".$IdEstado."'>".$DescripcionEstado."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdEstado)."'>".htmlspecialchars($DescripcionEstado)."</option>";
+       }
 
-     } 
+     }
  ?>
-       
+
 
 <head>
    <?php include('head.php'); ?>
@@ -106,17 +108,18 @@
 <!---   <body onload='return inicio(\"\")'>    -->
 <body>
 <section>
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarProducto.php'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarProducto.php'>
+      <?php echo csrf_field(); ?>
       <div class='container'>
         <div class='panel panel-default'>
                     <?php include('headmsg.php'); ?>
             <?php echo"<div class='panel-heading' style='font-size: 20px;color:#0080FF;font-weight:bold;'>Nuevo Producto
               <button class='btn btn-primary btn-sm' title='Regresar' style='font-size:16px;color:#0080FF;background-color:    #FFBF00;border:none' onClick='window.location=\"ConsultaReferencias.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span></button>";?>
             <?php echo"<button class='btn btn-primary btn-sm' title='Grabar' style='font-size:16px;color:#0080FF;background-color:    #FFBF00;border:none' type='submit'> <span class='glyphicon glyphicon-floppy-disk'></span> </button>";?>
-              <button class='btn btn-primary btn-sm' title='Limpiar' style='font-size:16px;color:#0080FF;background-color:#FFBF00;border:none' type='button'><span class='glyphicon glyphicon-refresh'></span> </button>                 
+              <button class='btn btn-primary btn-sm' title='Limpiar' style='font-size:16px;color:#0080FF;background-color:#FFBF00;border:none' type='button'><span class='glyphicon glyphicon-refresh'></span> </button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
                 <div class="form-row">
                   <div class="form-group col-md-6">
                     <label style='color:#0080FF' for="IdProducto">Id Producto</label>
@@ -125,7 +128,7 @@
                   </div>
                   <div class="form-group col-md-6">
                     <label style='color:#0080FF' for="codigoBarra">Code Bar:</label>
-                    <input style='color:#0080FF' type="text" name='codigoBarra' class="form-control" id="codigoBarra" placeholder="Ingrese código de Barra" 
+                    <input style='color:#0080FF' type="text" name='codigoBarra' class="form-control" id="codigoBarra" placeholder="Ingrese código de Barra"
                     onkeypress="verficaBarra(event)">
                   </div>
                 </div>
@@ -142,9 +145,9 @@
                         <?php
                            //echo $ListaNiveles;
                          ?>
-                    </select> 
-                  </div>  -->                
-                </div> 
+                    </select>
+                  </div>  -->
+                </div>
                 <div class="form-row">
 <!--                   <div class="form-group col-md-6">
                     <label style='color:#0080FF'  for="f_ISBN">ISBN: </label>
@@ -157,37 +160,37 @@
                         <?php
                            echo $ListaCategorias;
                          ?>
-                    </select> 
+                    </select>
                   </div>
-                  <div class="form-group col-md-3">                    
+                  <div class="form-group col-md-3">
                     <label style='color:#0080FF'  for="f_subcategoria">SubCategoria:</label>
                     <select style='color:#0080FF' id='IdSubCategoria' name='IdSubCategoria' class="form-control"  required>
                         <option value=''>Seleccionar</option>
                         <?php
                            echo $ListaSubCategorias;
                          ?>
-                    </select> 
-                  </div>   
-                </div>    
+                    </select>
+                  </div>
+                </div>
                <div class="form-row">
-                  <div class="form-group col-md-3">                    
+                  <div class="form-group col-md-3">
                     <label style='color:#0080FF'  for="f_editorial">Marca:</label>
                     <select style='color:#0080FF' id='IdMarca' name='IdMarca' class="form-control"  >
                         <option value=''>Seleccionar</option>
                         <?php
                            echo $ListaMarcas;
                          ?>
-                    </select> 
+                    </select>
                   </div>
-                               
-<!--                   <div class="form-group col-md-3">                    
+
+<!--                   <div class="form-group col-md-3">
                     <label style='color:#0080FF'  for="f_editorial">Editorial:</label>
                     <select style='color:#0080FF' id='IdEditorial' name='IdEditorial' class="form-control"  >
                         <option value=''>Seleccionar</option>
                         <?php
                            //echo $ListaEditorial;
                          ?>
-                    </select> 
+                    </select>
                   </div> -->
                   <div class="form-group col-md-3">
                     <label style='color:#0080FF'  for="f_proveedor">Proveedor:</label>
@@ -196,14 +199,14 @@
                         <?php
                            echo $ListaProveedores;
                          ?>
-                    </select> 
+                    </select>
                   </div>
 <!--                   <div class="form-group col-md-3">
                     <label style='color:#0080FF'  for="f_anio">Año Publicación:</label>
                     <input style='color:#0080FF' type="number" step="1" class="form-control" id="anio" name='anio' placeholder="Año Publicación" value='' >
                   </div>
                  </div>
- -->                <div class="form-row">   
+ -->                <div class="form-row">
 <!--                   <div class="form-group col-md-3">
                     <label style='color:#0080FF'  for="f_autor">Autor:</label>
                     <select style='color:#0080FF' id='IdAutor' name='IdAutor' class="form-control" >
@@ -211,8 +214,8 @@
                         <?php
                            //echo $ListaAutores;
                          ?>
-                    </select> 
-                  </div>    -->               
+                    </select>
+                  </div>    -->
                    <div class="form-group col-md-3">
                     <label style='color:#0080FF'  for="f_costo1">Costo 1:</label>
                     <input style='color:#0080FF' type="number" step="0.01" class="form-control" id="costo1" name='costo1' placeholder="Costo 1" value='0'>
@@ -225,7 +228,7 @@
                     <label style='color:#0080FF'  for="f_ultimocosto">Último Costo:</label>
                     <input style='color:#0080FF' type="number" step="0.01" class="form-control" id="ultimoCosto" name='ultimoCosto' placeholder="Último Costo"  value='0'>
                   </div>
-                <div class="form-row">      
+                <div class="form-row">
                   <div class="form-group col-md-3">
                     <label style='color:#0080FF'  for="f_descuento">Descuento:</label>
                     <input style='color:#0080FF' type="number" step="0.01" class="form-control" id="descuento" name='descuento' placeholder="descuento"  value='0'>
@@ -241,12 +244,12 @@
                         <option value='S' selected="S">Si</option>
                         <option value='N'>No</option>
 
-                    </select> 
+                    </select>
                   </div>
                   <div class="form-group col-md-3">
                     <label style='color:#0080FF'  for="f_precio">Pvp Final:</label>
                     <input style='color:#0080FF' type="number" step="0.01" class="form-control" id="preciofinal" name='preciofinal' placeholder="P.V.P."  value='0' onkeydown="calcularPVP()" onblur="calcularPVP()" onchange="calcularPVP()" onkeypress="calcularPVP()" onkeyup="calcularPVP()">
-                  </div>                  
+                  </div>
                   <div class="form-group col-md-3">
                     <label style='color:#0080FF'  for="f_ubicacion">Ubicación:</label>
                     <select style='color:#0080FF' id='Ubicacion' name='Ubicacion' class="form-control"  value='0'>
@@ -254,14 +257,14 @@
                         <?php
                            echo $ListaUbicacion;
                          ?>
-                    </select> 
+                    </select>
                   </div>
                 </div>
-                <div class="form-row">  
+                <div class="form-row">
                   <div class="form-group col-md-3">
                     <label style='color:#0080FF'  for="f_stock">Stock:</label>
                     <input style='color:#0080FF' type="number" step="0.01" class="form-control" id="stock" name='stock' readonly='yes' placeholder="Stock"  value='0'>
-                  </div>                      
+                  </div>
                 </div>
                 <div class="form-row">
                   <div class="form-group col-md-4">
@@ -270,7 +273,7 @@
                         <?php
                            echo $ListaEstados;
                          ?>
-                      </select>          
+                      </select>
                   </div>
                 </div>
 
@@ -281,10 +284,10 @@
                   </div>
                 </div>
 
-              </div>            
-          </div>   
+              </div>
+          </div>
         </div>
-  
+
  </form>
 </section>
 
@@ -294,7 +297,7 @@
   function verficaBarra(e)
   {
     //var longcedula= $('#CodigoBarra').val().length;
-    var ean= document.getElementById('codigoBarra').value;    
+    var ean= document.getElementById('codigoBarra').value;
     var longean= ean.length;
     if (e.keyCode==13)
     {
@@ -327,17 +330,17 @@
                       }
                       else
                       {
-                          datosArray  =  DatosString.split('_;_');  
+                          datosArray  =  DatosString.split('_;_');
                           //$('#IdCliente').val(datosArray[0]);
                           //$('#Cedula').val(datosArray[1]);
                           //$('#NombreCliente').val(datosArray[2]);
-                          //$('#Telefono').val(datosArray[3]);   
-                          //$('#Email').val(datosArray[4]);  
-                          //$('#Direccion').val(datosArray[5]); 
-                         
+                          //$('#Telefono').val(datosArray[3]);
+                          //$('#Email').val(datosArray[4]);
+                          //$('#Direccion').val(datosArray[5]);
+
                          alert('Codigo de Barra : '+datosArray[0]+ '-' + datosArray[1] + ' Ya existe registrado ese codigo de barra');
                          //document.getElementById('codigoBarra').focus(focusOption);
-                         
+
                          // documfeent.getElementById('CodigoBarra').focus();
                       }
                     }
@@ -374,4 +377,3 @@
 
 </body>
 </html>
-   

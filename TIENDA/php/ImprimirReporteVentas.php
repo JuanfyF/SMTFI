@@ -1,5 +1,5 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
@@ -7,7 +7,7 @@
     else
     {
         $v_usuario=$_SESSION['user'];
-        include("Conexion.php");  
+        include("Conexion.php");
         $xFechaInicio = $_POST['FechaInicio'];
         $xFechaFin    = $_POST['FechaFin'];
 
@@ -18,11 +18,11 @@
         $xRucEmpresa      = $regProfile['RUC'];
         $xNombreEmpresa   = $regProfile['NombreEmpresa'];
         $xDireccionEmpresa= $regProfile['Direccion'];
-        $xTelefonoEmpresa = $regProfile['Telefonos'];       
+        $xTelefonoEmpresa = $regProfile['Telefonos'];
 
 
         $CodigoHtml="";
-        $CodigoHtml.="            
+        $CodigoHtml.="
 
         <!DOCTYPE html>
         <html>
@@ -41,7 +41,7 @@
                     <link rel='stylesheet' href='../js/alertifyjs/css/alertify.css'>
                     <link href='../css_temas/helper.css' rel='stylesheet'>
                     <link href='../css_temas/style.css' rel='stylesheet'>
-                    <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>                    
+                    <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
             </head>
             <body>
                 <div id='header'>
@@ -69,11 +69,13 @@
                           <td bgcolor='#FFFF00' style='color: #0080FF' width='18%'><b><center>Total</center></b></td>
                         </tr>";
                      #----- Detalle Reporte --------------------------------
-                    $strSQl="SELECT Fecha, SUM(SubTotal) as Subtotal, SUM(Descuento) as Descuento, SUM(Impuesto) as Impuesto, IFNULL(SUM(Total),0) as Total FROM movta ".
-                            " WHERE Fecha >='$xFechaInicio' AND Fecha <='$xFechaFin' GROUP BY Fecha "; 
+                    $strSQl="SELECT Fecha, SUM(SubTotal) as Subtotal, SUM(Descuento) as Descuento, SUM(Impuesto) as Impuesto, IFNULL(SUM(Total),0) as Total FROM movta WHERE Fecha >=? AND Fecha <=? GROUP BY Fecha";
 
-                    $rs =  mysqli_query($conexion,$strSQl);
-                    while ($reg= mysqli_fetch_array($rs) ) 
+                    $stmt = $conexion->prepare($strSQl);
+                    $stmt->bind_param("ss", $xFechaInicio, $xFechaFin);
+                    $stmt->execute();
+                    $rs = $stmt->get_result();
+                    while ($reg= mysqli_fetch_array($rs) )
                     {
                         $CodigoHtml.="<tr>
                               <td ><b>".$reg['Fecha']."</b></td>
@@ -88,9 +90,9 @@
                   $CodigoHtml.="</table>";
                   $CodigoHtml.="<br>";
 
-                  $CodigoHtml.="</div>";                         
+                  $CodigoHtml.="</div>";
                   $CodigoHtml.="</body>";
-                  $CodigoHtml.="</html>";   
+                  $CodigoHtml.="</html>";
 
 
 }
@@ -106,7 +108,7 @@
         //  ini_set("memory_limit","128M");
           $documentopdf->render();
        //   $documentopdf->stream("Li.pdf",array("Attachment"=>0));
-    $documentopdf->stream("ComprobantexIdMov.pdf",array("Attachment"=>false)); 
+    $documentopdf->stream("ComprobantexIdMov.pdf",array("Attachment"=>false));
 
 
-   
+

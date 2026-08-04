@@ -1,17 +1,19 @@
 <?php
 
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
     }
     else
     {
+        require_once __DIR__ . '/csrf.php';
+        verify_csrf();
         include("Conexion.php");
         $strsql="select * from SriSecuencial where IdTipoDocumento=3";
         $rs=  mysqli_query($conexion, $strsql);
         $regSecSri  =  mysqli_fetch_assoc($rs);
-        $x_SecSri=$regSecSri['SecuencialSRI'];        
+        $x_SecSri=$regSecSri['SecuencialSRI'];
 
         $x_usuarioGraba         = $_SESSION['user'];
         $x_IdFacProveedor= $_POST['NumeroFactProveedor'];
@@ -23,38 +25,29 @@
         $x_ValorRetenido=$_POST['valorRetenido'];
         $x_Fecha=$_POST['fechaRetencion'];
         $conexion->autocommit(FALSE);
-        $SqlInsert="insert into Retenciones values(0,
-                                                 $x_IdFacProveedor,
-                                                 $x_NumeroCompletoFactura,
-                                                 $x_SecSri,
-                                                 $x_SubTotal,
-                                                 $x_Iva,
-                                                 $x_Total,
-                                                 $x_IdPorcentajeRetenido,".
-                                                 round($x_ValorRetenido,4).",
-                                                 '$x_Fecha',
-                                                 'A',
-                                                 DATE_SUB(NOW(), INTERVAL 5 HOUR),
-                                                 '$x_usuarioGraba')";
+        $stmt = $conexion->prepare("INSERT INTO Retenciones VALUES(0, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'A', DATE_SUB(NOW(), INTERVAL 5 HOUR), ?)");
+        $stmt->bind_param("isiidddids", $x_IdFacProveedor, $x_NumeroCompletoFactura, $x_SecSri, $x_SubTotal, $x_Iva, $x_Total, $x_IdPorcentajeRetenido, $x_ValorRetenido, $x_Fecha, $x_usuarioGraba);
 
-            if ($conexion->query($SqlInsert)==TRUE)
+            if ($stmt->execute())
             {
                 $last_id=$conexion->insert_id;
 
-                $sqlUpdateSecSRI="UPDATE SriSecuencial SET SecuencialSRI=$x_SecSri+1,IdMovInterno=$last_id where IdTipoDocumento=3";
-                if($conexion->query($sqlUpdateSecSRI)==TRUE)
+                $stmt2 = $conexion->prepare("UPDATE SriSecuencial SET SecuencialSRI = ?+1, IdMovInterno = ? WHERE IdTipoDocumento = 3");
+                $stmt2->bind_param("ii", $x_SecSri, $last_id);
+                if($stmt2->execute())
                 {
                     $msgError='';
-                }   
+                }
                 else
                 {
                     $msgError.= "Error al actualizar secuencial SRI: .<br>".$conexion->error;
                 }
+                $stmt2->close();
                 if ($msgError=='')
                 {
-                   header('Location:Mensajes.php?mensaje=Retención grabada exitosamente&Destino=ConsultaRetenciones.php' ); 
+                   header('Location:Mensajes.php?mensaje=Retención grabada exitosamente&Destino=ConsultaRetenciones.php' );
                    $conexion->commit();
-                   //generaXML_fe($IdMov); 
+                   //generaXML_fe($IdMov);
                 }
                 else
                 {
@@ -63,8 +56,8 @@
             }
             else
             {
-                echo "Error: ".$SqlInsert."<br>".$conexion->error;
+                echo "Error: ".$conexion->error;
             }
+            $stmt->close();
             $conexion->close();
         }
-       

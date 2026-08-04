@@ -1,5 +1,5 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
@@ -7,10 +7,13 @@
     else
     {
        $v_usuario=$_SESSION['user'];
-       include("Conexion.php");  
+       include("Conexion.php");
         $v_IdPago=$_REQUEST['IdPago'];
-        $StrSql="select * from pagos where  IdPago=".$v_IdPago;
-        $ResultSet= mysqli_query($conexion,$StrSql);
+        $StrSql="select * from pagos where  IdPago=?";
+        $stmt = $conexion->prepare($StrSql);
+        $stmt->bind_param("i", $v_IdPago);
+        $stmt->execute();
+        $ResultSet= $stmt->get_result();
         $regPago= mysqli_fetch_assoc($ResultSet);
         $v_IdRegistroMatricula = $regPago['IdRegistroMatricula'];
         $v_IdRepresentante      = $regPago['IdRepresentante'];
@@ -20,47 +23,65 @@
         $v_Iva                  = $regPago['Iva'];
         $TotalPago              = $regPago['TotalPago'];
 
-        $StrSql="select * from registromatricula where  idRegistroMatricula=$v_IdRegistroMatricula";
-        $ResultSet= mysqli_query($conexion,$StrSql);
+        $StrSql="select * from registromatricula where  idRegistroMatricula=?";
+        $stmt = $conexion->prepare($StrSql);
+        $stmt->bind_param("i", $v_IdRegistroMatricula);
+        $stmt->execute();
+        $ResultSet= $stmt->get_result();
         $regMat= mysqli_fetch_assoc($ResultSet);
 
         $v_IdAlumno  = $regMat['IdAlumno'];
         $v_IdCurso   = $regMat['IdCurso'];
 
-        $StrSql="select * from alumnos where IdAlumno =$v_IdAlumno";
-        $ResultSet= mysqli_query($conexion,$StrSql);
+        $StrSql="select * from alumnos where IdAlumno =?";
+        $stmt = $conexion->prepare($StrSql);
+        $stmt->bind_param("i", $v_IdAlumno);
+        $stmt->execute();
+        $ResultSet= $stmt->get_result();
         $regAlumno= mysqli_fetch_assoc($ResultSet);
 
         $v_Nombres = $regAlumno['Apellidos'].' '.$regAlumno['Nombres'];
 
-        $StrSql="select * from representantes where IdRepresentante =$v_IdRepresentante";
-        $ResultSet= mysqli_query($conexion,$StrSql);
+        $StrSql="select * from representantes where IdRepresentante =?";
+        $stmt = $conexion->prepare($StrSql);
+        $stmt->bind_param("i", $v_IdRepresentante);
+        $stmt->execute();
+        $ResultSet= $stmt->get_result();
         $regRepre= mysqli_fetch_assoc($ResultSet);
 
         $v_NombresRepresentante = $regRepre['apellidos'].' '.$regRepre['nombres'];
 
 
-        $StrSql="select * from cursos where IdCurso =$v_IdCurso";
-        $ResultSet= mysqli_query($conexion,$StrSql);
+        $StrSql="select * from cursos where IdCurso =?";
+        $stmt = $conexion->prepare($StrSql);
+        $stmt->bind_param("i", $v_IdCurso);
+        $stmt->execute();
+        $ResultSet= $stmt->get_result();
         $regCurso = mysqli_fetch_assoc($ResultSet);
         $v_IdNivel  = $regCurso['IdNivel'];
         $v_IdParalelo = $regCurso['IdParalelo'];
         $v_IdFormacion = $regCurso['IdFormacion'];
 
-        $StrSql="select * from formaciones where IdFormacion =$v_IdFormacion";
-        $ResultSet= mysqli_query($conexion,$StrSql);
+        $StrSql="select * from formaciones where IdFormacion =?";
+        $stmt = $conexion->prepare($StrSql);
+        $stmt->bind_param("i", $v_IdFormacion);
+        $stmt->execute();
+        $ResultSet= $stmt->get_result();
         $regFormacion = mysqli_fetch_assoc($ResultSet);
         $v_DescripcionFormacion  = $regFormacion['DescripcionFormacion'];
-        
-        $StrSql="select * from niveles where IdNivel =$v_IdNivel";
-        $ResultSet= mysqli_query($conexion,$StrSql);
+
+        $StrSql="select * from niveles where IdNivel =?";
+        $stmt = $conexion->prepare($StrSql);
+        $stmt->bind_param("i", $v_IdNivel);
+        $stmt->execute();
+        $ResultSet= $stmt->get_result();
         $regNivel = mysqli_fetch_assoc($ResultSet);
         $v_DescNivel  = $regNivel['NivelDescripcion'];
 
 
 
         $CodigoHtml='';
-        $CodigoHtml.="            
+        $CodigoHtml.="
         <!DOCTYPE html>
         <html>
             <head>
@@ -73,7 +94,7 @@
                             #footer { position: fixed; left: 0px; bottom: -180px; right: 0px; height: 50px; text-align: center;}
                     #footer .page:after { content: counter(page, upper-arial); }
                     </style>
-                    
+
             </head>
             <body>
                     <div id='header'>
@@ -94,7 +115,7 @@
                                 <tr><td><b>Curso:         </b></td><td>[".$v_IdCurso."]-".$v_DescNivel.' '.
                                                          $v_DescripcionFormacion.' '.$v_IdParalelo."</td></tr>
                             </table>
-                            <br> 
+                            <br>
                             <font size=2>
                             <table border='0' width='100%' cellspacing='0' cellpadding='0'>
 
@@ -109,19 +130,22 @@
                                     <td bgcolor='#01DF01' style='color: #8A0886'><b><center>Descripción Obligación</center></b></td>
                                     <td bgcolor='#01DF01' style='color: #8A0886'><b><center>Valor Pagado</center></b></td></tr>";
 
-                                        $StrSql = " SELECT registroobligaciones.DescripcionObligacion 
+                                        $StrSql = " SELECT registroobligaciones.DescripcionObligacion
                                                         as DescripcionObligacion, registroobligaciones.SecuencialObligacion
                                                          as numero,
-                                                         registroobligaciones.DescripcionObligacion as NombreObligacion, 
-                                                         pagosdetalle.Valor as valor 
-                                                         FROM pagos, pagosdetalle ,registroobligaciones,tipoobligacion 
+                                                         registroobligaciones.DescripcionObligacion as NombreObligacion,
+                                                         pagosdetalle.Valor as valor
+                                                         FROM pagos, pagosdetalle ,registroobligaciones,tipoobligacion
                                                          WHERE pagos.IdPago = pagosdetalle.IdPago
-                                                         AND pagos.IdPago = $v_IdPago 
-                                                         AND pagos.IdRegistroMatricula = registroobligaciones.IdRegistroMatricula 
-                                                         AND registroobligaciones.SecuencialObligacion = pagosdetalle.SecuencialObligacion 
-                                                        AND tipoobligacion.IdTipoObligacion = registroobligaciones.IdTipoObligacion  "; 
-                                        
-                                        $rs = mysqli_query($conexion,$StrSql);
+                                                         AND pagos.IdPago = ?
+                                                         AND pagos.IdRegistroMatricula = registroobligaciones.IdRegistroMatricula
+                                                         AND registroobligaciones.SecuencialObligacion = pagosdetalle.SecuencialObligacion
+                                                        AND tipoobligacion.IdTipoObligacion = registroobligaciones.IdTipoObligacion  ";
+
+                                        $stmt = $conexion->prepare($StrSql);
+                                        $stmt->bind_param("i", $v_IdPago);
+                                        $stmt->execute();
+                                        $rs = $stmt->get_result();
                                         $Total=0;
                                         while($regPagos = mysqli_fetch_array($rs))
                                         {
@@ -130,13 +154,13 @@
                                             $Total=$Total+$regPagos['valor'];
 
                                         }
-                                    $CodigoHtml.="<td colspan='3' align='right'><b>Total</b></td><td align='right'>".$Total."</td></tr>";  
-                                    $CodigoHtml.=" 
-                                 </table>    
+                                    $CodigoHtml.="<td colspan='3' align='right'><b>Total</b></td><td align='right'>".$Total."</td></tr>";
+                                    $CodigoHtml.="
+                                 </table>
                             </div>
                         </div>
                 </body>
-        </html>";    
+        </html>";
     }
 
     //echo $CodigoHtml;
@@ -152,5 +176,5 @@
     	  //  ini_set("memory_limit","128M");
     	    $documentopdf->render();
     	 //   $documentopdf->stream("Li.pdf",array("Attachment"=>0));
-    $documentopdf->stream("RegistroPago.pdf",array("Attachment"=>false)); 
+    $documentopdf->stream("RegistroPago.pdf",array("Attachment"=>false));
 

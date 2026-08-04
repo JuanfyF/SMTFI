@@ -1,5 +1,5 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
@@ -7,38 +7,50 @@
     else
     {
        $v_usuario=$_SESSION['user'];
-       include("Conexion.php");  
+       include("Conexion.php");
         $v_IdRegistroMatricula=$_REQUEST['IdRegistroMatricula'];
-        
-        
-        $StrSql="select * from registromatricula where  idRegistroMatricula=".$v_IdRegistroMatricula;
-        $ResultSet= mysqli_query($conexion,$StrSql);
+
+
+        $StrSql="select * from registromatricula where  idRegistroMatricula=?";
+        $stmt = $conexion->prepare($StrSql);
+        $stmt->bind_param("i", $v_IdRegistroMatricula);
+        $stmt->execute();
+        $ResultSet= $stmt->get_result();
         $regMatricula= mysqli_fetch_assoc($ResultSet);
         $v_IdAlumno = $regMatricula['IdAlumno'];
         $v_cedula=$regMatricula['AlumnoCedula'];
         $v_curso=$regMatricula['IdCurso'];
         $v_FechaRegistro=$regMatricula['FechaRegistro'];
-        
-        $SqlCursos="select * from cursos where IdCurso=".$v_curso;
-        $RSCursos=mysqli_query($conexion,$SqlCursos);
+
+        $SqlCursos="select * from cursos where IdCurso=?";
+        $stmtCursos = $conexion->prepare($SqlCursos);
+        $stmtCursos->bind_param("i", $v_curso);
+        $stmtCursos->execute();
+        $RSCursos= $stmtCursos->get_result();
         $regCursos=  mysqli_fetch_assoc($RSCursos);
         $v_IdNivel=$regCursos['IdNivel'];
         $v_Paralelo=$regCursos['IdParalelo'];
-        
-        $SqlNiveles="select * from niveles where idNivel=".$v_IdNivel;
-        $RSNiveles=mysqli_query($conexion,$SqlNiveles);
+
+        $SqlNiveles="select * from niveles where idNivel=?";
+        $stmtNiveles = $conexion->prepare($SqlNiveles);
+        $stmtNiveles->bind_param("i", $v_IdNivel);
+        $stmtNiveles->execute();
+        $RSNiveles= $stmtNiveles->get_result();
         $regNiveles=  mysqli_fetch_assoc($RSNiveles);
-        $v_NombreNivel=$regNiveles['NivelDescripcion'];     
-        
-        $SqlAlumnos="select * from Alumnos where IdAlumno=".$v_IdAlumno;
-        $RSALumnos=mysqli_query($conexion,$SqlAlumnos);
+        $v_NombreNivel=$regNiveles['NivelDescripcion'];
+
+        $SqlAlumnos="select * from Alumnos where IdAlumno=?";
+        $stmtAlumnos = $conexion->prepare($SqlAlumnos);
+        $stmtAlumnos->bind_param("i", $v_IdAlumno);
+        $stmtAlumnos->execute();
+        $RSALumnos= $stmtAlumnos->get_result();
         $regAlumnos=  mysqli_fetch_assoc($RSALumnos);
         $Nombres=$regAlumnos['Apellidos'].' '.$regAlumnos['Nombres'];
-        
-        $NombreCurso= $v_NombreNivel.' '.$v_Paralelo;
-        
 
-        $CodigoHtml="   
+        $NombreCurso= $v_NombreNivel.' '.$v_Paralelo;
+
+
+        $CodigoHtml="
     <!DOCTYPE html>
     <html>
     <head>
@@ -72,7 +84,7 @@
 
     </body>
 </html>";
-              
+
 
 
 
@@ -90,4 +102,4 @@ $documentopdf->loadHtml($CodigoHtml);
 	    $documentopdf->render();
 	 //   $documentopdf->stream("Li.pdf",array("Attachment"=>0));
 $documentopdf->stream("RegistroMatricula.pdf",array("Attachment"=>0));
-    
+

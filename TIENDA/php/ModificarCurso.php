@@ -1,17 +1,19 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       
-       include("Conexion.php");    
+
+       include("Conexion.php");
        $v_IdCurso=$_REQUEST['IdCurso'];
-       $Sql="Select * from cursos  where IdCurso=".$v_IdCurso;
-       $rs  =   mysqli_query($conexion,$Sql);
-       $reg =   mysqli_fetch_assoc($rs);
+       $stmt=$conexion->prepare("Select * from cursos  where IdCurso=?");
+       $stmt->bind_param("i",$v_IdCurso);
+       $stmt->execute();
+       $rs=$stmt->get_result();
+       $reg=mysqli_fetch_assoc($rs);
        $v_IdFormacion=$reg['IdFormacion'];
        $v_IdNivel =$reg['IdNivel'];
        $v_IdPeriodoLectivo =$reg['IdPeriodoLectivo'];
@@ -22,93 +24,107 @@
        $v_EstadoCurso=$reg['EstadoCursos'];
 
 
-       $SqlNiv="Select * from niveles where idNivel =".$v_IdNivel;
-       $rsNiveles=  mysqli_query($conexion, $SqlNiv);
-       $regNiveles= mysqli_fetch_assoc($rsNiveles);
+       $stmt=$conexion->prepare("Select * from niveles where idNivel =?");
+       $stmt->bind_param("i",$v_IdNivel);
+       $stmt->execute();
+       $rsNiveles=$stmt->get_result();
+       $regNiveles=mysqli_fetch_assoc($rsNiveles);
        $v_IdNivel =$regNiveles['idNivel'];
        $v_Nombre=$regNiveles['NivelDescripcion'];
-       $lisNiveles="<option value='".$v_IdNivel."' Selected>".$v_Nombre."</option>";
+       $lisNiveles="<option value='".htmlspecialchars($v_IdNivel)."' Selected>".htmlspecialchars($v_Nombre)."</option>";
 
 
 
        // Paralelos
        $ListaParalelos='';
-       $SqlParalelos="Select * from paralelos where IdParalelo!='".$v_IdParalelo."'";
-       $ResultParalelos=  mysqli_query($conexion, $SqlParalelos);
+       $stmt=$conexion->prepare("Select * from paralelos where IdParalelo!=?");
+       $stmt->bind_param("s",$v_IdParalelo);
+       $stmt->execute();
+       $ResultParalelos=$stmt->get_result();
        while($reg_Paralelos=  mysqli_fetch_array($ResultParalelos))
        {
            $CodigoParalelo=$reg_Paralelos['idParalelo'];
            $NombreParalelo=$reg_Paralelos['DescParalelo'];
            $ListaParalelos.=
-              "<option value='".$CodigoParalelo."'>".$NombreParalelo."</option>";
-       }   
-       $SqlParalelos="Select * from paralelos where IdParalelo='".$v_IdParalelo."'";
-       $ResultParalelos=  mysqli_query($conexion, $SqlParalelos);
+              "<option value='".htmlspecialchars($CodigoParalelo)."'>".htmlspecialchars($NombreParalelo)."</option>";
+       }
+       $stmt=$conexion->prepare("Select * from paralelos where IdParalelo=?");
+       $stmt->bind_param("s",$v_IdParalelo);
+       $stmt->execute();
+       $ResultParalelos=$stmt->get_result();
        while($reg_Paralelos=  mysqli_fetch_array($ResultParalelos))
        {
            $CodigoParalelo=$reg_Paralelos['idParalelo'];
            $NombreParalelo=$reg_Paralelos['DescParalelo'];
            $ListaParalelos.=
-              "<option value='".$CodigoParalelo."' selected>".$NombreParalelo."</option>";
-       }       
+              "<option value='".htmlspecialchars($CodigoParalelo)."' selected>".htmlspecialchars($NombreParalelo)."</option>";
+       }
        // Formacion
        $ListaFormacion='';
-       $SqlFormacion="Select * from formaciones where IdFormacion!=".$v_IdFormacion;
-       $ResultFormacion=  mysqli_query($conexion, $SqlFormacion);
+       $stmt=$conexion->prepare("Select * from formaciones where IdFormacion!=?");
+       $stmt->bind_param("i",$v_IdFormacion);
+       $stmt->execute();
+       $ResultFormacion=$stmt->get_result();
        while($reg_Formacion=  mysqli_fetch_array($ResultFormacion))
        {
            $IdFormacion=$reg_Formacion['IdFormacion'];
            $NombreFormacion=$reg_Formacion['DescripcionFormacion'];
            $ListaFormacion.=
-              "<option value='".$IdFormacion."'>".$NombreFormacion."</option>";
-       }               
-       $SqlFormacion="Select * from formaciones where IdFormacion=".$v_IdFormacion;
-       $ResultFormacion=  mysqli_query($conexion, $SqlFormacion);
+              "<option value='".htmlspecialchars($IdFormacion)."'>".htmlspecialchars($NombreFormacion)."</option>";
+       }
+       $stmt=$conexion->prepare("Select * from formaciones where IdFormacion=?");
+       $stmt->bind_param("i",$v_IdFormacion);
+       $stmt->execute();
+       $ResultFormacion=$stmt->get_result();
        while($reg_Formacion=  mysqli_fetch_array($ResultFormacion))
        {
            $IdFormacion=$reg_Formacion['IdFormacion'];
            $NombreFormacion=$reg_Formacion['DescripcionFormacion'];
            $ListaFormacion.=
-              "<option value='".$IdFormacion."' selected>".$NombreFormacion."</option>";
-       }     
+              "<option value='".htmlspecialchars($IdFormacion)."' selected>".htmlspecialchars($NombreFormacion)."</option>";
+       }
        //Periodos Lectivos
        $ListaPeriodosLectivos='';
-       $SqlPeriodosLectivos="Select * from periodoslectivo where IdPeriodoLectivo=".$v_IdPeriodoLectivo;
-       $ResultPeriodosLectivos=  mysqli_query($conexion, $SqlPeriodosLectivos);
+       $stmt=$conexion->prepare("Select * from periodoslectivo where IdPeriodoLectivo=?");
+       $stmt->bind_param("i",$v_IdPeriodoLectivo);
+       $stmt->execute();
+       $ResultPeriodosLectivos=$stmt->get_result();
        while($reg_PeriodosLectivos=  mysqli_fetch_array($ResultPeriodosLectivos))
        {
            $TipoPeriodosLectivos=$reg_PeriodosLectivos['IdPeriodoLectivo'];
            $NombrePeriodosLectivos=$reg_PeriodosLectivos['AnioInicial'].'-'.$reg_PeriodosLectivos['AnioFinal'];
            $ListaPeriodosLectivos=$ListaPeriodosLectivos.
-              "<option value='".$TipoPeriodosLectivos."' selected>".$NombrePeriodosLectivos."</option>";
-       }   
-       $SqlPeriodosLectivos="Select * from periodoslectivo where IdPeriodoLectivo!=".$v_IdPeriodoLectivo;
-       $ResultPeriodosLectivos=  mysqli_query($conexion, $SqlPeriodosLectivos);
+              "<option value='".htmlspecialchars($TipoPeriodosLectivos)."' selected>".htmlspecialchars($NombrePeriodosLectivos)."</option>";
+       }
+       $stmt=$conexion->prepare("Select * from periodoslectivo where IdPeriodoLectivo!=?");
+       $stmt->bind_param("i",$v_IdPeriodoLectivo);
+       $stmt->execute();
+       $ResultPeriodosLectivos=$stmt->get_result();
        while($reg_PeriodosLectivos=  mysqli_fetch_array($ResultPeriodosLectivos))
        {
            $TipoPeriodosLectivos=$reg_PeriodosLectivos['IdPeriodoLectivo'];
            $NombrePeriodosLectivos=$reg_PeriodosLectivos['AnioInicial'].'-'.$reg_PeriodosLectivos['AnioFinal'];
            $ListaPeriodosLectivos=$ListaPeriodosLectivos.
-              "<option value='".$TipoPeriodosLectivos."' >".$NombrePeriodosLectivos."</option>";
-       }   
+              "<option value='".htmlspecialchars($TipoPeriodosLectivos)."' >".htmlspecialchars($NombrePeriodosLectivos)."</option>";
+       }
        // Estados
 
        $ListaEstado='';
        $v_descEstado='';
        if($v_EstadoCurso=='A') {
           $v_descEstado="Activo";
-       } 
+       }
        if($v_EstadoCurso=='I') {
           $v_descEstado="Inactivo";
-       }     
+       }
 
-       $ListaEstado.= "<option value='".$v_EstadoCurso."' Selected>".$v_descEstado."</option>";    
-       $ListaEstado.= "<option value='A' >Activo</option>";     
+       $ListaEstado.= "<option value='".htmlspecialchars($v_EstadoCurso)."' Selected>".htmlspecialchars($v_descEstado)."</option>";
+       $ListaEstado.= "<option value='A' >Activo</option>";
        $ListaEstado.= "<option value='I' >Inactivo</option>";
     }
 
-  ?>  
-     
+  ?>
+
 <head>
 <title> SISTEMA ACADEMICO </title>
     <script type='text/javascript' src='../js/funciones.js'> 					</script>
@@ -128,7 +144,7 @@
        <section   style="color:#0080FF; background-color: #FFBF00; font-family:Verdana ;" />
             <h2 align=left>&nbspMODIFICAR CURSO
                <?php echo "<button class='btn btn-primary btn-lg' title='Regresar' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
-               <?php          
+               <?php
                echo "<button id='btn_grabar' class='btn btn-primary btn-lg' title='Grabar' onclick='' type='submit' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none'><span class='glyphicon glyphicon-floppy-save'></span></button>";
                ?>
             </h2>
@@ -138,54 +154,54 @@
             <div class="form-group col-md-12">
              <label style='color:#0080FF' for="f_IdNivel">&nbsp&nbspId Curso:&nbsp&nbsp</label>
              <center><input style='color:#0080FF' id='IdCurso' name='IdCurso' class='form-control input-sm' readonly=""
-             value = '<?php echo $v_IdCurso;?>' >
+             value = '<?php echo htmlspecialchars($v_IdCurso);?>' >
             </div>
-          
-          
-         <div class='form-row'>
-            <div class="form-group col-md-12">
-             <label style='color:#0080FF'for="f_periodolectivo">Periodo Lectivo:</label>     
-              <select id='IdPeriodoLectivo' name='IdPeriodoLectivo' class='form-control input-sm' required' >
-                 <?php echo $ListaPeriodosLectivos;?>
-              </select>
-           </div>  
-         </div>  
-          
-         <div class='form-row'>
-            <div class="form-group col-md-12">
-             <label style='color:#0080FF'for="f_niveles">Niveles:</label>     
-              <select id='IdNivel' name='IdNivel' class='form-control input-sm' required' disabled="yes" >
-                 <?php echo $lisNiveles;?>
-              </select>
-           </div>  
-         </div>  
+
 
          <div class='form-row'>
             <div class="form-group col-md-12">
-             <label style='color:#0080FF'for="f_niveles">Formación:</label>     
+             <label style='color:#0080FF'for="f_periodolectivo">Periodo Lectivo:</label>
+              <select id='IdPeriodoLectivo' name='IdPeriodoLectivo' class='form-control input-sm' required' >
+                 <?php echo $ListaPeriodosLectivos;?>
+              </select>
+           </div>
+         </div>
+
+         <div class='form-row'>
+            <div class="form-group col-md-12">
+             <label style='color:#0080FF'for="f_niveles">Niveles:</label>
+              <select id='IdNivel' name='IdNivel' class='form-control input-sm' required' disabled="yes" >
+                 <?php echo $lisNiveles;?>
+              </select>
+           </div>
+         </div>
+
+         <div class='form-row'>
+            <div class="form-group col-md-12">
+             <label style='color:#0080FF'for="f_niveles">Formación:</label>
               <select id='IdFormacion' name='IdFormacion' class='form-control input-sm' required' >
                <option value=''>Seleccionar</option>"
                  <?php echo $ListaFormacion;?>
               </select>
-           </div>  
-         </div>  
+           </div>
+         </div>
          <div class='form-row'>
             <div class="form-group col-md-12">
-             <label style='color:#0080FF'for="f_paralelos">Paralelos:</label>     
+             <label style='color:#0080FF'for="f_paralelos">Paralelos:</label>
               <select id='IdParalelo' name='IdParalelo' class='form-control input-sm' required' >
                  <?php echo $ListaParalelos;?>
               </select>
-           </div>  
-         </div>  
+           </div>
+         </div>
 
          <div class='form-row'>
             <div class="form-group col-md-12">
-             <label style='color:#0080FF'for="f_paralelos">Estado:</label>     
+             <label style='color:#0080FF'for="f_paralelos">Estado:</label>
               <select id='Estado' name='Estado' class='form-control input-sm' required' >
                 <?php echo $ListaEstado;?>
               </select>
-           </div>  
-         </div> 
+           </div>
+         </div>
 
     </form>
  </section>

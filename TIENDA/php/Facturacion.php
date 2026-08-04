@@ -1,22 +1,23 @@
 <?php
-    SESSION_START();
+    session_start();
+    require_once __DIR__ . '/csrf.php';
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $x_usuario    =   $_SESSION['user'];
         $x_IdAlmacen  =   $_SESSION['idalmacen'];
         $sql="SELECT * from systemprofile where IdEmpresa=$x_IdAlmacen";
         $rs       =  mysqli_query($conexion, $sql);
         $registro =  mysqli_fetch_assoc($rs);
         $cobraIva =  $registro['CobraIva'];
-        $ivaActual=  $registro['Iva']; 
+        $ivaActual=  $registro['Iva'];
         $periodoLectivo = $registro['PeriodoLectivoActual'];
         $Asignacion =$registro['AsignarCajero'];
-       
+
        $ListTipDoc='';
        $SqlTipDoc="Select * from admtipodocumento where Estado='A'";
        $ResultTipDoc=  mysqli_query($conexion, $SqlTipDoc);
@@ -25,8 +26,8 @@
            $IdTipoDocumento=$reg_TipDoc['IdTipoDocumento'];
            $DescTipDoc=utf8_encode($reg_TipDoc['DescripcionTipoDocumento']);
            $ListTipDoc.=
-              "<option value='".$IdTipoDocumento."'>".$DescTipDoc."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdTipoDocumento, ENT_QUOTES, 'UTF-8')."'>".htmlspecialchars($DescTipDoc, ENT_QUOTES, 'UTF-8')."</option>";
+       }
 
        $sqlBorrarTemp="delete  from tmp_numeros_serie where IdAlmacen=$x_IdAlmacen";
        mysqli_query($conexion, $sqlBorrarTemp);
@@ -34,7 +35,7 @@
 
 
       }
-  
+
 ?>
 <!DOCTYPE html>
 <html>
@@ -49,11 +50,11 @@
     <link rel='stylesheet' href='../css/bootstrap.css'>
     <link rel='stylesheet' href='../js/alertifyjs/css/alertify.css'>
 
-   
+
     <style type="text/css">
         .sinborde   { border: 0;   }
         body,select { font-family: arial, 'Times New Roman',Times, serif;
-                      font-size: 12px;} 
+                      font-size: 12px;}
         input{
           padding: 3px;
           margin: 3px;
@@ -87,7 +88,7 @@
                 width: 400px;
                 float: left;
         }
- 
+
         #sugerencias .suggest-element {
                 background-color: #EEEEEE;
                 border-top: 1px solid #d6d4d4;
@@ -107,7 +108,8 @@
 
 <section>
 
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'  >  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'  >
+      <?php echo csrf_field(); ?>
       <div class='container'>
         <div class='panel panel-default'>
           <?php include('headmsg.php'); ?>
@@ -116,47 +118,47 @@
                    include('modalFormaPago.php');include('modalSeries.php');
              ?>
               <button type="button" class="btn btn-primary btn-sm" title='Grabar' onClick='tram();copiaValores();'  data-toggle="modal" data-target="#forma-pago"  style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-floppy-save'></span></button>
-              <button class='btn btn-primary btn-sm' title='Limpiar btn-sm' onclick='' type='reset' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-refresh'></span></button> 
+              <button class='btn btn-primary btn-sm' title='Limpiar btn-sm' onclick='' type='reset' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-refresh'></span></button>
             </div>
           <div class="panel-body" style="padding: 0px;">
-              <div class="panel-body" style="width:75%; float:left; display:block;padding: 0px;"> 
+              <div class="panel-body" style="width:75%; float:left; display:block;padding: 0px;">
                   <div class="form-row" style="padding: 4px;margin: 0px;" >
                       <input type='hidden' id='IdCliente' name='IdCiente' value=''>
                       <input type='hidden' id='CLienteNuevo' name='CLienteNuevo' value='N'>
-                      <input type='hidden' id='Asignacion' name='Asignacion' value='<?php echo $Asignacion;?>'>
+                      <input type='hidden' id='Asignacion' name='Asignacion' value='<?php echo htmlspecialchars($Asignacion, ENT_QUOTES, 'UTF-8');?>'>
                       <input type='hidden' id='NumeroFilas' name='NumeroFilas' value='0'/>
-                      <input type='hidden' id='ivaActual' name='ivaActual' value='<?php echo $ivaActual;?>' >
+                      <input type='hidden' id='ivaActual' name='ivaActual' value='<?php echo htmlspecialchars($ivaActual, ENT_QUOTES, 'UTF-8');?>' >
                       <div class="form-group col-md-2" style='padding: 4px;margin: 0px;'>
                         <label style='color:#0080FF;padding: 0px;margin: 0px;'  for="f_TipDoc">Tipo Documento:</label>
                           <select style='color:#0080FF;padding: 4px;margin: 0px;' id='IdTipDoc' name='IdTipDoc' class="form-control" disabled="yes">
                               <option value=''>Seleccionar</option>
                               <?php echo $ListTipDoc; ?>
-                          </select> 
+                          </select>
                       </div>
                       <div class="form-group col-md-2" style='padding: 4px;margin: 0px;'>
                           <label style='color:#0080FF;padding: 0px;margin: 0px;' for="f_cedula">Cédula/RUC:</label>
                           <input style='color:#0080FF;padding: 4px;margin: 0px;' type="text" class="form-control" id="Cedula" name='Cedula' placeholder="Cédula o RUC" autocomplete="no"  onkeypress="buscarCliente(event)" >
-                      </div>                      
-                     
+                      </div>
+
                           <div class="form-group col-md-6" style='padding: 4px;margin: 0px;'>
                               <label style='color:#0080FF;padding: 0px;margin: 0px;'  for="f_apellidos">Nombre Cliente:</label>
                               <input style='color:#0080FF;padding: 4px;margin: 0px;' type="text" class="form-control" id="NombreCliente" name='NombreCliente' autocomplete="no">
                               <div id="sugerencias" class='list-group'></div>
                           </div>
-                          
-        
+
+
 
                       <div class="form-group col-md-2" style='padding: 4px;margin: 0px;'>
                               <label style='color:#0080FF;padding: 0px;margin: 0px;'  for="f_apellidos">Teléfono: </label>
                               <input style='color:#0080FF;padding: 0px;margin: 0px;' type="text" class="form-control" id="Telefono" name='Telefono' readonly="yes">
-                      </div>    
-                 </div>    
+                      </div>
+                 </div>
 
                   <div class="form-row" style="padding: 4px;margin: 0px;" >
                       <div class="form-group col-md-4" style='padding: 4px;margin: 0px;'>
                         <label style='color:#0080FF;padding: 0px;margin: 0px;' for="f_cedula">Email:</label>
                         <input style='color:#0080FF;padding: 4px;margin: 0px;' type="text" class="form-control" id="Email" name='Email' readonly="no" placeholder="Ingrese Direccion de correo">
-                      </div>                    
+                      </div>
 
                       <div class="form-group col-md-5" style='padding:4px;margin: 0px;'>
                         <label style='color:#0080FF;padding: 0px;margin: 0px;' for="f_colegio">Empresa:</label>
@@ -165,22 +167,22 @@
                             <?php
                                echo $ListaColegio;
                              ?>
-                        </select> 
+                        </select>
                       </div>
                       <div class="form-group col-md-3" style='padding: 4px;margin: 0px;'>
                               <label style='color:#0080FF;padding: 0px;margin: 0px;'  for="f_descuento">Descuento: </label>
                               <input style='color:#0080FF;padding: 4px;margin: 0px;text-align:right;' type="number" class="form-control" id="Descuento" name='Descuento' readonly="yes" value='0.00' step='0.01'>
-                      </div>   
+                      </div>
                   </div>
                   <div class="form-row" style="padding: 4px;margin: 0px;" >
                       <div class="form-group col-md-10" style='padding: 0px;margin: 0px;'>
                         <label style='color:#0080FF;padding: 0px;margin: 0px;' for="f_cedula">Dirección:</label>
                         <input style='color:#0080FF;padding: 4px;margin: 0px;' type="text" class="form-control" id="Direccion" name='Direccion' readonly="no" placeholder="Ingrese dirección domiciliaria">
-                      </div>                      
-                  </div>                  
+                      </div>
+                  </div>
               </div>
-             
-              <div class="panel-body" style="width:25%; float:left; display:block;background-color:#E6E6E6"> 
+
+              <div class="panel-body" style="width:25%; float:left; display:block;background-color:#E6E6E6">
                   <div class="form-row" style="width:100%"  >
                     <style>
                         table {
@@ -194,13 +196,13 @@
                       <tr style="font-size:23px;color:#0080FF;font-weight:bold;font-family: 'Poppins'"><td>Subtotal:</td><td>&nbsp</td><td style='background-color:#F7FE2E;font-size:25px'><input type='text' value='0.00' id='SubTotalPrincipal'  name='SubTotalPrincipal' size='9' readonly style='border:none;width:150px;height:25px;text-align:right;color:#0080FF;background-color:#F7FE2E;'></td></tr>
                       <tr style="font-size:23px;color:#0080FF;font-weight:bold;font-family: 'Poppins'"><td>Dscto:</td><td>&nbsp</td><td style='background-color:#F7FE2E;font-size:25px'><input type='text' value='0.00' id='DescuentoPrincipal'  name='DescuentoPrincipal' size='9' readonly style='border:none;width:150px;height:25px;text-align:right;color:#0080FF;background-color:#F7FE2E;'></td></tr>
                       <tr style="font-size:23px;color:#0080FF;font-weight:bold;font-family: 'Poppins'"><td>I.V.A.:</td><td>&nbsp</td><td style='background-color:#F7FE2E;font-size:25px'><input type='text' value='0.00' id='IvaPrincipal'  name='IvaPrincipal' size='9' readonly style='border:none;width:150px;height:25px;text-align:right;color:#0080FF;background-color:#F7FE2E;'></td></tr>
-                      <tr style="font-size:23px;color:#0080FF;font-weight:bold;font-family: 'Poppins'"><td>Total:</td><td>&nbsp</td><td style='background-color:#F7FE2E;font-size:25px'><input type='text' value='0.00' id='TotalFactura'  name='TotalFactura' size='9' readonly style='border:none;width:150px;height:25px;;text-align:right;color:#0080FF;background-color:#F7FE2E;'></td></tr>     
+                      <tr style="font-size:23px;color:#0080FF;font-weight:bold;font-family: 'Poppins'"><td>Total:</td><td>&nbsp</td><td style='background-color:#F7FE2E;font-size:25px'><input type='text' value='0.00' id='TotalFactura'  name='TotalFactura' size='9' readonly style='border:none;width:150px;height:25px;;text-align:right;color:#0080FF;background-color:#F7FE2E;'></td></tr>
                     </table>
-                 </div>                                                                  
-              </div>  
-             </div>              
-          </div>            
-        </div>   
+                 </div>
+              </div>
+             </div>
+          </div>
+        </div>
 
   <div class="container">
     <div class='panel panel-default'>
@@ -210,9 +212,9 @@
                  <!--     <div class="form-group col-md-4" style='padding: 4px;margin: 0px;'>
                         <label style='color:#0080FF;padding: 0px;margin: 0px;' for="f_cedula">Email:</label>
                         <input style='color:#0080FF;padding: 4px;margin: 0px;' type="text" class="form-control" id="Email" name='Email' readonly="no" placeholder="ejemplo soyXavier@hotmail.com">
-                      </div>   ---> 
+                      </div>   --->
                   <div class="form-group col-md-2" style='padding:0px;margin: 7px;margin-top: 0px'>
-                          <input type='hidden' id='olrwm' name='olrwm' value='<?php  echo $x_usuario;?>'>
+                          <input type='hidden' id='olrwm' name='olrwm' value='<?php  echo htmlspecialchars($x_usuario, ENT_QUOTES, 'UTF-8');?>'>
                           <input type='hidden' id='IdReferencia' name='IdReferencia' value=''>
                           <input type='hidden' id='CargaIva' name='CargaIva' value=''>
                           <input type='hidden' id='Iva' name='Iva' value=''>
@@ -239,20 +241,20 @@
                   <div class="form-group col-md-2" style='padding:0px;margin: 7px;margin-top: 0px'>
                       <label style='color:#0080FF'  for="f_apellidos">PVP:</label>
                       <input style='color:#0080FF' type="text" class="form-control" id="PrecioFinal" name='PrecioFinal' readonly="yes">
-                  </div> 
+                  </div>
 
                   <div class="form-group col-md-1" style='padding:0px;margin: 7px;margin-top: 0px'>
                     <label style='color:#FFFFFF' for="f_add">adicionnnnn</label>
                     <input type='button' name='btnAgregar' id='add' class='btn btn-primary btn-sm' value='Add' onclick="addFilasFactura();" >
                   </div>
            </div>
- 
+
            <table class='table table-bordered table-hover' id='tabla1'>
               <style> table {font-family: arial, 'Times New Roman', Times, serif;
                            border-collapse: collapse;
                            width: 80%;
                            font-size: 12px;}
-              </style>   
+              </style>
               <?php
                  $iconoEliminar = 'glyphicon glyphicon-trash';
                  $codigoHtml= "<span class='".$iconoEliminar."'></span>";
@@ -260,7 +262,7 @@
               <?php
                  $iconoNumerosSerie = 'glyphicon glyphicon-barcode';
                  $codigoHtml2= "<span class='".$iconoNumerosSerie."'></span>";
-              ?>              
+              ?>
               <thead class='fixedHeader' >
               <tr>
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='4%'><b><center>Item</center></b></th>
@@ -272,17 +274,17 @@
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='7%'><b><center>Desc</center></b></th>
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='7%'><b><center>Stot</center></b></th> -->
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='7%'><b><center>IVA</center></b></th>
-                <th bgcolor='#FFFF00' style='color: #0080FF' width='7%'><b><center>PF Unit</center></b></th>                
+                <th bgcolor='#FFFF00' style='color: #0080FF' width='7%'><b><center>PF Unit</center></b></th>
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='7%'><b><center>Total</center></b></th>
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='4%'><b><center><?php echo $codigoHtml;?></center></b></th>
-                <th bgcolor='#FFFF00' style='color: #0080FF' width='4%'><b><center><?php echo $codigoHtml2;?></center></b></th>                
+                <th bgcolor='#FFFF00' style='color: #0080FF' width='4%'><b><center><?php echo $codigoHtml2;?></center></b></th>
               </tr>
               </thead>
               <tbody id='respuesta'>
               </tbody>
-           </table>    
+           </table>
      </div>
-    </div> 
+    </div>
   </div>
 
 
@@ -320,11 +322,11 @@
             else{
                descuento= parseFloat(this.responseText).toFixed(2);
             }
-            document.getElementById('Descuento').value= descuento; 
+            document.getElementById('Descuento').value= descuento;
           }
         }
       }
-   } 
+   }
 
    var existeProducto=0;
 
@@ -333,7 +335,7 @@
       function VerificaProducto(){
 
       var datosString ='';
-      var datosArray ='';   
+      var datosArray ='';
       if(window.XMLHttpRequest){
           xhr= new XMLHttpRequest();
       }
@@ -358,8 +360,8 @@
                     //document.getElementById('Codigo').focus();
                   }
                   else
-                  { 
-                    datosArray  =  datosString.split('_;_');      
+                  {
+                    datosArray  =  datosString.split('_;_');
                     existeProducto = 1;
                     document.getElementById('IdReferencia').value   = datosArray[0];
                     document.getElementById('Codigo').value         = datosArray[1];
@@ -369,14 +371,14 @@
                     document.getElementById('Iva').value            = datosArray[5];
                     document.getElementById('PrecioFinal').value    = datosArray[6];
                   //alert('eciste por si'+document.getElementById('Existe').value);
-                  } 
+                  }
                 }
             }
       }
    }
 
-function buscarClienteTab(e) { 
-  
+function buscarClienteTab(e) {
+
   var longcedula= $('#Cedula').val().length;
   if (window.event.keyCode==9)
   {
@@ -406,13 +408,13 @@ function buscarClienteTab(e) {
                     }
                     else
                     {
-                        datosArray  =  DatosString.split('_;_');    
+                        datosArray  =  DatosString.split('_;_');
                         $('#IdCliente').val(datosArray[0]);
                         $('#Cedula').val(datosArray[1]);
                         $('#NombreCliente').val(datosArray[2]);
-                        $('#Telefono').val(datosArray[3]);   
-                        $('#Email').val(datosArray[4]);  
-                        $('#Direccion').val(datosArray[5]); 
+                        $('#Telefono').val(datosArray[3]);
+                        $('#Email').val(datosArray[4]);
+                        $('#Direccion').val(datosArray[5]);
                     }
                   }
               }
@@ -425,10 +427,10 @@ function buscarClienteTab(e) {
   }
  }
 
-function buscarCliente(e) { 
+function buscarCliente(e) {
   var longcedula= $('#Cedula').val().length;
   var xflag ;
-  tecla = (document.getElementById('Cedula')) ? e.keyCode :e.which; 
+  tecla = (document.getElementById('Cedula')) ? e.keyCode :e.which;
   ///alert(longcedula);
   if(tecla==13 )
   {
@@ -439,7 +441,7 @@ function buscarCliente(e) {
      if(longcedula =13)
      {
         xflag=true;
-     }   
+     }
      if (xflag==true)
      {
          if(longcedula==10 || longcedula==13)
@@ -473,16 +475,16 @@ function buscarCliente(e) {
                         else
                         {
                             var opciones;
-                            datosArray  =  DatosString.split('_;_');    
+                            datosArray  =  DatosString.split('_;_');
                             $('#IdCliente').val(datosArray[0]);
                             $('#Cedula').val(datosArray[1]);
                             $('#NombreCliente').val(datosArray[2]);
-                            $('#Telefono').val(datosArray[3]);   
-                            $('#Email').val(datosArray[4]);  
-                            $('#Direccion').val(datosArray[5]); 
-                            $('#IdTipDoc').val(datosArray[6]); 
+                            $('#Telefono').val(datosArray[3]);
+                            $('#Email').val(datosArray[4]);
+                            $('#Direccion').val(datosArray[5]);
+                            $('#IdTipDoc').val(datosArray[6]);
                             if(datosArray[6]=='C')
-                            { 
+                            {
                               opciones = "<option value='C' selected>Cédula</option>";
                             }
                             else
@@ -509,14 +511,14 @@ function buscarCliente(e) {
      }
   }
 
-  
-} 
+
+}
 
 
-function buscarClienteblur(e) { 
+function buscarClienteblur(e) {
   var longcedula= $('#Cedula').val().length;
   var xflag ;
-  tecla = (document.getElementById('Cedula')) ? e.keyCode :e.which; 
+  tecla = (document.getElementById('Cedula')) ? e.keyCode :e.which;
   ///alert(longcedula);
 
      if(longcedula =10)
@@ -526,7 +528,7 @@ function buscarClienteblur(e) {
      if(longcedula =13)
      {
         xflag=true;
-     }   
+     }
      if (xflag==true)
      {
          if(longcedula==10 || longcedula==13)
@@ -560,16 +562,16 @@ function buscarClienteblur(e) {
                         else
                         {
                             var opciones;
-                            datosArray  =  DatosString.split('_;_');    
+                            datosArray  =  DatosString.split('_;_');
                             $('#IdCliente').val(datosArray[0]);
                             $('#Cedula').val(datosArray[1]);
                             $('#NombreCliente').val(datosArray[2]);
-                            $('#Telefono').val(datosArray[3]);   
-                            $('#Email').val(datosArray[4]);  
-                            $('#Direccion').val(datosArray[5]); 
-                            $('#IdTipDoc').val(datosArray[6]); 
+                            $('#Telefono').val(datosArray[3]);
+                            $('#Email').val(datosArray[4]);
+                            $('#Direccion').val(datosArray[5]);
+                            $('#IdTipDoc').val(datosArray[6]);
                             if(datosArray[6]=='C')
-                            { 
+                            {
                               opciones = "<option value='C' selected>Cédula</option>";
                             }
                             else
@@ -594,10 +596,10 @@ function buscarClienteblur(e) {
      {
         document.getElementById('Cedula').focus();
      }
-  
 
-  
-} 
+
+
+}
 
 
 
@@ -618,7 +620,7 @@ function crearNuevoCliente()
        VerificaProducto();
           if(existeProducto==1)
           {
-             document.getElementById('add').focus();    
+             document.getElementById('add').focus();
           }
           else
           {
@@ -628,8 +630,8 @@ function crearNuevoCliente()
           }
           existeProducto=0;
         }
-  
-     
+
+
      if(tecla==113){
         addFilasFactura();
      }
@@ -673,7 +675,7 @@ function recalculaTotal(){
                   if(document.getElementById(elementoTotalLinea))
                   {
                      xTotalFactura=xTotalFactura+ parseFloat(document.getElementById(elementoTotalLinea).value);
-                  }                                                      
+                  }
                }
                $('#SubTotalPrincipal').val(xTotalBruto.toFixed(2));
                $('#DescuentoPrincipal').val(xDescuento.toFixed(2));
@@ -719,7 +721,7 @@ function recalculaTotal(){
                   if(document.getElementById(elementoTotalLinea))
                   {
                      xTotalFactura=xTotalFactura+ parseFloat(document.getElementById(elementoTotalLinea).value);
-                  }                                                      
+                  }
                }
                $('#SubTotalPrincipal').val(xTotalBruto.toFixed(2));
                $('#DescuentoPrincipal').val(xDescuento.toFixed(2));
@@ -727,7 +729,7 @@ function recalculaTotal(){
                $('#TotalFactura').val(xTotalFactura.toFixed(2));
 
          }
-            
+
         );
 
 //#-----------------------------------------------------------
@@ -749,7 +751,7 @@ function recalculaTotal(){
             }
 
          }
-            
+
         );
 //######----- Eliminar filas formas de pago------------#
         $(document).on('click','.eliminarFormaPago',function(event){
@@ -772,12 +774,12 @@ function recalculaTotal(){
                  if(document.getElementById(elementoValorTipoFormaPago))
                   {
                     xValorPagado=xValorPagado+ parseFloat(document.getElementById(elementoValorTipoFormaPago).value);
-                  }                          
+                  }
                }
                xSaldoPendiente= xValorPagar - xValorPagado;
                //alert(xSaldoPendiente);
                $('#saldoPendiente').val(xSaldoPendiente.toFixed(2));
-         }           
+         }
         );
 
 //######-----Cargar NUmeros de Serie------------#
@@ -789,7 +791,7 @@ function recalculaTotal(){
             var xTotalBruto=0;
 
             alert();
-         }           
+         }
         );
 
 
@@ -803,12 +805,12 @@ function tram()
   var dscto         = parseFloat(document.getElementById('DescuentoPrincipal').value);
   var idTipDoc         = document.getElementById('IdTipDoc').value;
   var Cedula        = document.getElementById('Cedula').value;
- 
+
   var iva         = parseFloat(document.getElementById('IvaPrincipal').value);
   var Telefono    = document.getElementById('Telefono').value;
   var Email   = document.getElementById('Email').value;
-  var Direccion    = document.getElementById('NombreCliente').value;      
-   var nombreCliente    = document.getElementById('NombreCliente').value;          
+  var Direccion    = document.getElementById('NombreCliente').value;
+   var nombreCliente    = document.getElementById('NombreCliente').value;
 
 
   //$('#Codigo').val('0');
@@ -869,7 +871,7 @@ function confirmaAsignacion(){
      }
 }
 
-    
+
 $(document).ready(function(){
   $("#NombreCliente").keyup(function(){
       var query = $(this).val();
@@ -883,7 +885,7 @@ $(document).ready(function(){
             success: function(data){
               $('#sugerencias').html(data);
               $('.list-group-item').on('click', function(){
-                        
+
                         var IdCliente     = $(this).attr('id');
                         var Cedula        = $(this).attr('cedula');
                         var nombreCliente = $(this).attr('value');
@@ -921,7 +923,7 @@ $(document).ready(function(){
         .always(function() {
           console.log("complete");
         });
-        
+
       }
 
   })
@@ -930,8 +932,8 @@ $(document).ready(function(){
 //Buscar producto con ajax
 
 $(document).ready(function(){
-	
-  $("#NombreProducto").keyup(function(){ 
+
+  $("#NombreProducto").keyup(function(){
       var busquedaProducto = $(this).val();
       if(busquedaProducto.length>1)
       {
@@ -972,7 +974,7 @@ $(document).ready(function(){
         .always(function() {
           console.log("complete");
         });
-       
+
       }
 
   })
@@ -981,6 +983,5 @@ $(document).ready(function(){
 
 
 </script>
-</html> 
+</html>
 
-   

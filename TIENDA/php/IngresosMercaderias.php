@@ -1,21 +1,21 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $v_numCedula='';
         $v_nombres='';
         $v_valor='';
-        
+
         $sql="SELECT * from systemprofile ";
         $rs       =  mysqli_query($conexion, $sql);
         $registro =  mysqli_fetch_assoc($rs);
         $cobraIva =  $registro['CobraIva'];
-        $ivaActual=  $registro['VigenteIva']; 
+        $ivaActual=  $registro['VigenteIva'];
         $periodoLectivo = $registro['PeriodoLectivoActual'];
 
        $ListaColegio='';
@@ -26,12 +26,12 @@
            $IdColegio=$reg_Colegios['IdColegio'];
            $DescColegio=$reg_Colegios['DescripcionColegio'];
            $ListaColegio.=
-              "<option value='".$IdColegio."'>".$DescColegio."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdColegio)."'>".htmlspecialchars($DescColegio)."</option>";
+       }
 
 
       }
-  
+
 ?>
 <!DOCTYPE html>
 <html>
@@ -49,7 +49,7 @@
     <style type="text/css">
         .sinborde   { border: 0;   }
         body,select { font-family: arial, 'Times New Roman',Times, serif;
-                      font-size: 12px;} 
+                      font-size: 12px;}
 
     </style>
     <link href="https://fonts.googleapis.com/css?family=Poppins" rel="stylesheet">
@@ -61,23 +61,23 @@
 
 <section>
 
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' >  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' >
       <div class='container'>
         <div class='panel panel-default'>
             <div class="panel-heading" style="font-size: 20px;color:#0080FF;font-weight:bold;">FACTURACIÓN
               <?php echo "<button class='btn btn-primary btn-sm' title='Regresar' style='font-size:12px;color:#0080FF;background-color:    #FFFF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";include('modalFormaPago.php');?>
               <button type="button" class="btn btn-primary btn-sm" title='Grabar' data-toggle="modal" data-target="#forma-pago"  style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-floppy-save'></span></button>
-              <button class='btn btn-primary btn-sm' title='Limpiar btn-sm' onclick='' type='reset' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-refresh'></span></button> 
+              <button class='btn btn-primary btn-sm' title='Limpiar btn-sm' onclick='' type='reset' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-refresh'></span></button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:75%; float:left; display:block;"> 
+              <div class="panel-body" style="width:75%; float:left; display:block;">
                   <div class="form-row"  >
                       <input type='hidden' id='IdCliente' name='IdCiente' value=''>
                       <input type='hidden' id='NumeroFilas' name='NumeroFilas' value='0'/>
 
                       <input type='hidden' id='Email' name='Email' >
                       <input type='hidden' id='Direccion' name='Direccion' >
-                      <input type='hidden' id='ivaActual' name='ivaActual' value='<?php echo $ivaActual;?>' >
+                      <input type='hidden' id='ivaActual' name='ivaActual' value='<?php echo htmlspecialchars($ivaActual);?>' >
                       <div class="form-group col-md-3">
                           <label style='color:#0080FF' for="f_cedula">Cliente:</label>
                           <input style='color:#0080FF' type="text" class="form-control" id="Cedula" name='Cedula' placeholder="Cédula o RUC" >
@@ -93,8 +93,8 @@
                       <div class="form-group col-md-3">
                               <label style='color:#0080FF'  for="f_apellidos">Teléfono: </label>
                               <input style='color:#0080FF' type="text" class="form-control" id="Telefono" name='Telefono' readonly="yes">
-                      </div>    
-                 </div>            
+                      </div>
+                 </div>
                   <div class="form-row">
                       <div class="form-group col-md-6">
                         <label style='color:#0080FF'  for="f_colegio">Colegio:</label>
@@ -103,18 +103,18 @@
                             <?php
                                echo $ListaColegio;
                              ?>
-                        </select> 
+                        </select>
                       </div>
                       <div class="form-group col-md-4">
                               <label style='color:#0080FF'  for="f_descuento">Descuento: </label>
                               <input style='color:#0080FF;text-align:right;' type="number" class="form-control" id="Descuento" name='Descuento' readonly="yes" value='0.00' step='0.01'>
-                      </div>                         
+                      </div>
                   </div>
 
               </div>
-             
 
-              <div class="panel-body" style="width:25%; float:left; display:block;background-color:#E6E6E6"> 
+
+              <div class="panel-body" style="width:25%; float:left; display:block;background-color:#E6E6E6">
                   <div class="form-row" style="width:100%"  >
                     <style>
                         table {
@@ -128,13 +128,13 @@
                       <tr style="font-size:23px;color:#0080FF;font-weight:bold;font-family: 'Poppins'"><td>&nbspSubtotal:</td><td>&nbsp</td><td style='background-color:#F7FE2E;font-size:25px'><input type='text' value='0.00' id='SubTotalPrincipal'  name='SubTotalPrincipal' size='7' readonly style='border:none;width:100px;height:25px;text-align:right;color:#0080FF;background-color:#F7FE2E;'></td></tr>
                       <tr style="font-size:23px;color:#0080FF;font-weight:bold;font-family: 'Poppins'"><td>&nbspDscto:</td><td>&nbsp</td><td style='background-color:#F7FE2E;font-size:25px'><input type='text' value='0.00' id='DescuentoPrincipal'  name='DescuentoPrincipal' size='7' readonly style='border:none;width:100px;height:25px;text-align:right;color:#0080FF;background-color:#F7FE2E;'></td></tr>
                       <tr style="font-size:23px;color:#0080FF;font-weight:bold;font-family: 'Poppins'"><td>&nbspI.V.A.:</td><td>&nbsp</td><td style='background-color:#F7FE2E;font-size:25px'><input type='text' value='0.00' id='IvaPrincipal'  name='IvaPrincipal' size='7' readonly style='border:none;width:100px;height:25px;text-align:right;color:#0080FF;background-color:#F7FE2E;'></td></tr>
-                      <tr style="font-size:23px;color:#0080FF;font-weight:bold;font-family: 'Poppins'"><td>&nbspTotal:</td><td>&nbsp</td><td style='background-color:#F7FE2E;font-size:25px'><input type='text' value='0.00' id='TotalFactura'  name='TotalFactura'' size='7' readonly style='border:none;width:100px;height:25px;;text-align:right;color:#0080FF;background-color:#F7FE2E;'></td></tr>                      
+                      <tr style="font-size:23px;color:#0080FF;font-weight:bold;font-family: 'Poppins'"><td>&nbspTotal:</td><td>&nbsp</td><td style='background-color:#F7FE2E;font-size:25px'><input type='text' value='0.00' id='TotalFactura'  name='TotalFactura'' size='7' readonly style='border:none;width:100px;height:25px;;text-align:right;color:#0080FF;background-color:#F7FE2E;'></td></tr>
                     </table>
-                 </div>                                                                  
-              </div>  
-             </div>              
-          </div>            
-        </div>   
+                 </div>
+              </div>
+             </div>
+          </div>
+        </div>
      </div>
 
 
@@ -172,19 +172,19 @@
                   <div class="form-group col-md-2">
                       <label style='color:#0080FF'  for="f_apellidos">PVP:</label>
                       <input style='color:#0080FF' type="text" class="form-control" id="Precio" name='Precio' readonly="yes">
-                  </div> 
+                  </div>
                   <div class="form-group col-md-1">
                     <label style='color:#FFFFFF' for="f_add">add</label>
                     <input type='button' name='btnAgregar' id='add' class='btn btn-primary btn-sm' value='Add' onclick="addFilasFactura();" >
                   </div>
                </div>
- 
+
            <table class='table table-bordered table-hover' id='tabla1'>
               <style> table {font-family: arial, 'Times New Roman', Times, serif;
                            border-collapse: collapse;
                            width: 80%;
                            font-size: 12px;}
-            </style>   
+            </style>
             <?php
                $iconoEliminar = 'glyphicon glyphicon-trash';
                $codigoHtml= "<span class='".$iconoEliminar."'></span>";
@@ -206,7 +206,7 @@
             </thead>
             <tbody id='respuesta'>
             </tbody>
-        </table>    
+        </table>
      </div>
   </div>
 </div>
@@ -245,11 +245,11 @@
             else{
                descuento= parseFloat(this.responseText).toFixed(2);
             }
-            document.getElementById('Descuento').value= descuento; 
+            document.getElementById('Descuento').value= descuento;
           }
         }
       }
-   } 
+   }
 
    var existeProducto=0;
 
@@ -258,7 +258,7 @@
       function VerificaProducto(){
 
       var datosString ='';
-      var datosArray ='';   
+      var datosArray ='';
       if(window.XMLHttpRequest){
           xhr= new XMLHttpRequest();
       }
@@ -283,8 +283,8 @@
                     //document.getElementById('Codigo').focus();
                   }
                   else
-                  { 
-                    datosArray  =  datosString.split('_;_');      
+                  {
+                    datosArray  =  datosString.split('_;_');
                     existeProducto = 1;
                     document.getElementById('IdReferencia').value   = datosArray[0];
                     document.getElementById('Codigo').value         = datosArray[1];
@@ -293,7 +293,7 @@
                     document.getElementById('CargaIva').value       = datosArray[4];
                     document.getElementById('Iva').value            = datosArray[5];
                   //alert('eciste por si'+document.getElementById('Existe').value);
-                  } 
+                  }
                 }
             }
       }
@@ -306,7 +306,7 @@
        VerificaProducto();
           if(existeProducto==1)
           {
-             document.getElementById('add').focus();    
+             document.getElementById('add').focus();
 
           }
           else
@@ -317,8 +317,8 @@
           }
           existeProducto=0;
         }
-  
-     
+
+
      if(tecla==113){
         addFilasFactura();
      }
@@ -364,7 +364,7 @@ var i=0;
                   if(document.getElementById(elementoTotalLinea))
                   {
                      xTotalFactura=xTotalFactura+ parseFloat(document.getElementById(elementoTotalLinea).value);
-                  }                                                      
+                  }
                }
                $('#SubTotalPrincipal').val(xTotalBruto.toFixed(2));
                $('#DescuentoPrincipal').val(xDescuento.toFixed(2));
@@ -372,7 +372,7 @@ var i=0;
                $('#TotalFactura').val(xTotalFactura.toFixed(2));
 
          }
-            
+
         );
 
 function trampa()
@@ -381,9 +381,8 @@ function trampa()
 }
 
 
-           
+
 
 </script>
-</html> 
+</html>
 
-   

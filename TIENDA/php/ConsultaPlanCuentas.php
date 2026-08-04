@@ -1,12 +1,12 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $v_usuario =  $_SESSION['user'];
         //captura atributos
         $IconoCrear='';
@@ -15,9 +15,9 @@
         $PermisoModificar='';
         $PermisoEliminar='';
         $sqlattrib="select * from admusuarios a,admtipousuario b,admpermisosprogramas c
-                    where a.UserName = '$v_usuario' 
+                    where a.UserName = '$v_usuario'
                       and a.IdTipoUsuario = b.IdTipoUsuario
-                      and b.IdTipoUsuario = c.IdTipoUsuario";  
+                      and b.IdTipoUsuario = c.IdTipoUsuario";
         $rsAttrib= mysqli_query($conexion,$sqlattrib);
         $reg = mysqli_fetch_assoc($rsAttrib);
         if($reg['Crear']=='S')
@@ -43,13 +43,13 @@
           $rsIcono=mysqli_query($conexion,$sqlIconos);
           $regIcono= mysqli_fetch_assoc($rsIcono);
           $IconoEliminar=$regIcono['IconAtributo'];
-        }        
-        
+        }
+
         $sql="SELECT * from systemprofile ";
         $rs       =  mysqli_query($conexion, $sql);
         $registro =  mysqli_fetch_assoc($rs);
         $cobraIva =  $registro['CobraIva'];
-        $ivaActual=  $registro['VigenteIva']; 
+        $ivaActual=  $registro['VigenteIva'];
         $periodoLectivo = $registro['PeriodoLectivoActual'];
       }
 
@@ -74,9 +74,9 @@
   </head>
 <!---   <body onload='return inicio(\"\")'style="background-color: #FFA500">    -->
 <body >
-   
+
 <section>
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'>
       <div class='container'>
 
 
@@ -84,7 +84,7 @@
         <div class='panel panel-default'>
                             <div style="width:50%;font-size: 10px;color:#0080FF;font-weight:bold;">
                             	System ATICUS 1.0 - Admin - Administrador del Sistema - Contabilidad
-            				</div>        	
+            				</div>
             <div class="panel-heading" style="width:100%;font-size: 19px;color:#0080FF;font-weight:bold;">CONSULTA DE PLAN DE CUENTAS
               <?php echo "<button class='btn btn-primary btn-sm' title='Regresar' style='font-size:18px;color:#0080FF;background-color:    #FFBF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='fa fa-hand-o-left'></span> </button>";?>
               <?php if($PermisoCrear=='S')
@@ -96,7 +96,7 @@
 
 
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
         <div id='tableContainer' class='tablaContainer'>
             <style>
                 table {
@@ -115,19 +115,19 @@
                     <th bgcolor='#FE2E64' style='color: #01A9DB'><b><center>Número Cuenta</center></b></th>
                     <th bgcolor='#FE2E64' style='color: #01A9DB'><b><center>Descripción Cuenta</center></b></th>
                     <th bgcolor='#FE2E64' style='color: #01A9DB'><b><center>Tipo Cuenta</center></b></th>
-                    <th bgcolor='#FE2E64' style='color: #01A9DB'><b><center>Nivel</center></b></th>                    
+                    <th bgcolor='#FE2E64' style='color: #01A9DB'><b><center>Nivel</center></b></th>
                     <th bgcolor='#FE2E64' style='color: #01A9DB'><b><center>Estado</center></b></th>
                     <th bgcolor='#FE2E64' style='color: #01A9DB'><b><center>Acciones</center></b></th>
                 </tr>
             </thead>
             <tbody class='scrollContent'  >
-                <?php 
+                <?php
                     $espacios='';
                     $contador=0;
                     $StrSql="SELECT * FROM conplancuentas a ,contipocuenta b
                               WHERE a.CodigoTipoCuenta = b.CodigoTipoCuenta
                                 AND a.estado = 'A' ";
-                                                            
+
                     $ResultSet=  mysqli_query($conexion, $StrSql);
                     while($registro=  mysqli_fetch_array($ResultSet))
                     {
@@ -145,35 +145,35 @@
                       		$espacios.='&nbsp&nbsp&nbsp';
                       	}
                       }
-                      
-                      echo  
+
+                      echo
                       "<tr >
-                
-                        <td style='color: #0000FF'>".$registro['CuentaContable']."</td>
-                        <td style='color: #0000FF'>".$registro['CuentaContable'].'&nbsp&nbsp'.$registro['DescripcionCuentaContable']."</td>
-                        <td style='color: #0000FF'><center>".$registro['DescripcionTipoCuenta']."</center></td>   
-                        <td style='color: #0000FF'>".$registro['IdNivel']."</td>                           
-                        <td style='color: #0000FF'>".$descEstado."</td>";
+
+                        <td style='color: #0000FF'>".htmlspecialchars($registro['CuentaContable'], ENT_QUOTES, 'UTF-8')."</td>
+                        <td style='color: #0000FF'>".htmlspecialchars($registro['CuentaContable'], ENT_QUOTES, 'UTF-8').'&nbsp&nbsp'.htmlspecialchars($registro['DescripcionCuentaContable'], ENT_QUOTES, 'UTF-8')."</td>
+                        <td style='color: #0000FF'><center>".htmlspecialchars($registro['DescripcionTipoCuenta'], ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td style='color: #0000FF'>".htmlspecialchars($registro['IdNivel'], ENT_QUOTES, 'UTF-8')."</td>
+                        <td style='color: #0000FF'>".htmlspecialchars($descEstado, ENT_QUOTES, 'UTF-8')."</td>";
                       echo "<td><center>";
                       if($PermisoModificar=='S'){
-                        echo "<a href=ModificarCuenta.php?IdProveedor=".$registro['CuentaContable']."&IdEmpresa=".$xIdEmpresa."&Anio=".$registro['Anio']."><span class='".$IconoModificar."'></span></a>";
+                        echo "<a href=ModificarCuenta.php?IdProveedor=".htmlspecialchars($registro['CuentaContable'], ENT_QUOTES, 'UTF-8')."&IdEmpresa=".$xIdEmpresa."&Anio=".htmlspecialchars($registro['Anio'], ENT_QUOTES, 'UTF-8')."><span class='".$IconoModificar."'></span></a>";
                       }
                       echo "&nbsp&nbsp";
                       if($PermisoEliminar=='S'){
-                        echo "<a href=ModificarCuenta.php?IdProveedor=".$registro['CuentaContable']."&IdEmpresa=".$xIdEmpresa."&Anio=".$registro['Anio']."><span class='".$IconoEliminar."'></span></a>";
+                        echo "<a href=ModificarCuenta.php?IdProveedor=".htmlspecialchars($registro['CuentaContable'], ENT_QUOTES, 'UTF-8')."&IdEmpresa=".$xIdEmpresa."&Anio=".htmlspecialchars($registro['Anio'], ENT_QUOTES, 'UTF-8')."><span class='".$IconoEliminar."'></span></a>";
                       }
                       echo "</td></tr>";
 
                     }
                     if($contador==0)
                     {
-                        echo "<h2>No existen Cuentas</h2>";   
+                        echo "<h2>No existen Cuentas</h2>";
                     }?>
-                </tbody>               
+                </tbody>
             </table>
               </div>
-          </div>            
-        </div>   
+          </div>
+        </div>
      </div>
 
     </div>

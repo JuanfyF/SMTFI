@@ -1,23 +1,21 @@
 <?php
-   $Servidor="localhost";
-   $Base_Datos="compuvargas";
-   $usuario="xsaltos";
-   $clave = "xsaltos";
-
-   $conexion = new mysqli($Servidor,$usuario,$clave);
-   
-    if(!$conexion)
-    {
-       echo 'error en el acceso a la base de daatos';
-       //die('Error en la comunicación con la base de datos');
-   }
-   else {
-     mysqli_select_db($conexion,$Base_Datos);
-   }
-   //$base=  mysql_select_db($DB,$conexion);
-/* $
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * Conexión a la base de datos.
+ *
+ * Lee credenciales de .env mediante config/database.php.
+ * NO contiene credenciales hardcoded.
  */
+require_once __DIR__ . '/../config/database.php';
+
+$conexion = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+
+if ($conexion->connect_error) {
+    if (APP_DEBUG) {
+        die('Error de conexión: ' . $conexion->connect_error);
+    } else {
+        die('Error en la conexión a la base de datos');
+    }
+}
+
+$conexion->set_charset("utf8mb4");
 

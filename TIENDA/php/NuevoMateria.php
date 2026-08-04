@@ -1,16 +1,16 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       
-       include("conexion.php");    
+
+       include("conexion.php");
        $CodigoHtml='' ;
        #btener datos de los tickets
-       
+
 
        #Obtener datos de los niveles
        $ListaNiveles='';
@@ -21,10 +21,10 @@
            $CodigoNivel=$reg_Niveles['idNivel'];
            $NombreNivel=$reg_Niveles['NivelDescripcion'];
            $ListaNiveles=$ListaNiveles.
-                   "<option value='".$CodigoNivel."'>".$NombreNivel."</option>";
-              
-       }  
-       
+                    "<option value='".htmlspecialchars($CodigoNivel)."'>".htmlspecialchars($NombreNivel)."</option>";
+
+       }
+
        #Obtener datos de los paralelos
        $ListaParalelos='';
        $SqlParalelos="Select * from paralelos";
@@ -34,9 +34,9 @@
            $CodigoParalelo=$reg_Paralelos['idParalelo'];
            $NombreParalelo=$reg_Paralelos['DescParalelo'];
            $ListaParalelos.=
-              "<option value='".$CodigoParalelo."'>".$NombreParalelo."</option>";
-       }   
-       
+               "<option value='".htmlspecialchars($CodigoParalelo)."'>".htmlspecialchars($NombreParalelo)."</option>";
+       }
+
        #Obtener datos de los periodos lectivos
        $ListaPeriodosLectivos='';
        $SqlPeriodosLectivos="Select * from PeriodosLectivo";
@@ -46,8 +46,8 @@
            $TipoPeriodosLectivos=$reg_PeriodosLectivos['IdPeriodoLectivo'];
            $NombrePeriodosLectivos=$reg_PeriodosLectivos['AnioInicial'].'-'.$reg_PeriodosLectivos['AnioFinal'];
            $ListaPeriodosLectivos=$ListaPeriodosLectivos.
-              "<option value='".$TipoPeriodosLectivos."'>".$NombrePeriodosLectivos."</option>";
-       }   
+               "<option value='".htmlspecialchars($TipoPeriodosLectivos)."'>".htmlspecialchars($NombrePeriodosLectivos)."</option>";
+       }
        #Obtener datos formacion
        $ListaFormacion='';
        $SqlFormacion="Select * from Formaciones";
@@ -57,9 +57,9 @@
            $IdFormacion=$reg_Formacion['IdFormacion'];
            $NombreFormacion=$reg_Formacion['DescripcionFormacion'];
            $ListaFormacion.=
-              "<option value='".$IdFormacion."'>".$NombreFormacion."</option>";
-       }               
-       
+               "<option value='".htmlspecialchars($IdFormacion)."'>".htmlspecialchars($NombreFormacion)."</option>";
+       }
+
      }
   ?>
 <!DOCTYPE html>
@@ -84,7 +84,7 @@
        <section   style="color:#0080FF; background-color: #FFBF00; font-family:Verdana ;" />
             <h2 align=left>&nbspNUEVO MATERIA
                <?php echo "<button class='btn btn-primary btn-lg' title='Regresar' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
-               <?php          
+               <?php
                echo "<button id='btn_grabar' class='btn btn-primary btn-lg' title='Grabar' onclick='' type='submit' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none'><span class='glyphicon glyphicon-floppy-save'></span></button>";
                ?>
             </h2>
@@ -97,13 +97,13 @@
                   <?php echo $ListaNiveles;?>
              </select></center>
             </div>
-          
-          
+
+
             <div class="form-group col-md-12">
              <label style='color:#0080FF' for="f_codigoMateria">&nbsp&nbspCodigo Materia:</label>
              <center><input style='color:#0080FF' id="CodigoMateria" type='text' name='CodigoMateria' class="form-control" placeholder="Codigo Materia"></center>
             </div>
-          
+
         </div>
 
        <div class="form-row">
@@ -131,13 +131,12 @@
               <select id='Estado' name='Estado' class='form-control input-sm' required' >
                 <option value=''>Seleccionar</option>
                 <option value='A'>Activo</option>
-                <option value='I'>Inactivo</option> 
+                <option value='I'>Inactivo</option>
               </select>
           </div>
-        </div>  
+        </div>
     </form>
  </section>
 <p style='font-size:16pt;color:red' id='mi_mensaje' name='mi_mensaje'>  </p>
 </body>
 </html>
-   

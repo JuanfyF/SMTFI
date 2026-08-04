@@ -1,12 +1,12 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $v_usuario =  $_SESSION['user'];
         //captura atributos
         $IconoCrear='';
@@ -15,7 +15,7 @@
         $PermisoModificar='';
         $PermisoEliminar='';
         $sqlattrib="select * from admusuarios a,admtipousuario b,admpermisosprogramas c
-                    where a.UserName = '$v_usuario' 
+                    where a.UserName = '$v_usuario'
                       and a.IdTipoUsuario = b.IdTipoUsuario
                       and b.IdTipoUsuario = c.IdTipoUsuario";
         $rsAttrib= mysqli_query($conexion,$sqlattrib);
@@ -43,13 +43,13 @@
           $rsIcono=mysqli_query($conexion,$sqlIconos);
           $regIcono= mysqli_fetch_assoc($rsIcono);
           $IconoEliminar=$regIcono['IconAtributo'];
-        }        
-        
+        }
+
         $sql="SELECT * from systemprofile ";
         $rs       =  mysqli_query($conexion, $sql);
         $registro =  mysqli_fetch_assoc($rs);
         $cobraIva =  $registro['CobraIva'];
-        $ivaActual=  $registro['VigenteIva']; 
+        $ivaActual=  $registro['VigenteIva'];
         $periodoLectivo = $registro['PeriodoLectivoActual'];
       }
 
@@ -76,7 +76,7 @@
 <body>
 
 <section>
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'>
       <div class='container'>
         <div class='panel panel-default'>
             <div class="panel-heading" style="font-size: 20px;color:#0080FF;font-weight:bold;">ASGINACIÓN DE CAJAS
@@ -87,7 +87,7 @@
                   }?>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
         <div id='tableContainer' class='tablaContainer'>
             <style>
                 table {
@@ -110,15 +110,15 @@
                 </tr>
             </thead>
             <tbody class='scrollContent'  >
-                <?php 
+                <?php
                     $contador=0;
-                    $StrSql="SELECT * FROM controlcaja where EstadoAsignacion IN ('A','F') ";                                             
+                    $StrSql="SELECT * FROM controlcaja where EstadoAsignacion IN ('A','F') ";
                     $ResultSet=  mysqli_query($conexion, $StrSql);
                     while($registro=  mysqli_fetch_array($ResultSet))
                     {
                       $contador++;
                       $v_Estado=$registro['EstadoAsignacion'];
-                      switch ($v_Estado) 
+                      switch ($v_Estado)
                       {
                         case 'A':
                           $descEstado= 'Asignado';
@@ -141,27 +141,27 @@
                       $rs= mysqli_query($conexion,$SqlTurnos);
                       $regTurnos = mysqli_fetch_assoc($rs);
                       $horaInicio = $regTurnos['HoraInicio'];
-                      $horaFin = $regTurnos['HoraFin'];  
-                      $fecha = $registro['FechaAsignacion'];                   
-                      echo  
+                      $horaFin = $regTurnos['HoraFin'];
+                      $fecha = $registro['FechaAsignacion'];
+                      echo
                       "<tr>
-                        <td><center>".$registro['IdCaja']."</center></td> 
-                        <td><center>".$nombreCajero."</center></td>
-                        <td><center>".$fecha."</center></td>
-                        <td><center>".$horaInicio."</center></td> 
-                        <td><center>".$horaFin."</center></td>         
-                        <td>".$descEstado."</td></tr>";
+                        <td><center>".htmlspecialchars($registro['IdCaja'], ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td><center>".htmlspecialchars($nombreCajero, ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td><center>".htmlspecialchars($fecha, ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td><center>".htmlspecialchars($horaInicio, ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td><center>".htmlspecialchars($horaFin, ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td>".htmlspecialchars($descEstado, ENT_QUOTES, 'UTF-8')."</td></tr>";
                     }
                     if($contador==0)
                     {
-                        echo "<h2>No existen Asignaciones</h2>";   
+                        echo "<h2>No existen Asignaciones</h2>";
                     }
                     ?>
-                </tbody>               
+                </tbody>
             </table>
               </div>
-          </div>            
-        </div>   
+          </div>
+        </div>
      </div>
  </form>
 </section>

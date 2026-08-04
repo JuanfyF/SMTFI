@@ -1,24 +1,24 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $v_numCedula='';
         $v_nombres='';
         $v_valor='';
         $xIdAlmacen   = $_SESSION['idalmacen'];
-        
+
         $sql="SELECT * from systemprofile where IdEmpresa= $xIdAlmacen ";
         $rs       =  mysqli_query($conexion, $sql);
         $registro =  mysqli_fetch_assoc($rs);
 
       }
-      header('Content-Type: text/html; charset=UTF-8');  
-  
+      header('Content-Type: text/html; charset=UTF-8');
+
 ?>
 <!DOCTYPE html>
 <html>
@@ -37,7 +37,7 @@
     <style type="text/css">
         .sinborde   { border: 0;   }
         body,select { font-family: arial, 'Times New Roman',Times, serif;
-                      font-size: 12px;} 
+                      font-size: 12px;}
 
     </style>
     <link href="https://fonts.googleapis.com/css?family=Poppins" rel="stylesheet">
@@ -49,7 +49,7 @@
 
 <section>
 
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'  >  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'  >
       <div class='container'>
         <div class='panel panel-default'>
             <div class="panel-heading" style="font-size: 20px;color:#0080FF;font-weight:bold;">MOVIMIENTOS DE UN PRODUCTO
@@ -57,16 +57,16 @@
               <button type="button" class="btn btn-primary btn-sm" title='Imprimir' action='ImprimirMovimientoProducto.php' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-print'></span></button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
                   <div class="form-row"  >
                     <div class="form-group col-md-3">
                       <input type='hidden' name='saldoinicial' id='saldoinicial' value='0'>
                           <input type='hidden' id='IdReferencia' name='IdReferencia' value=''>
                           <input type='hidden' id='CargaIva' name='CargaIva' value=''>
                           <input type='hidden' id='Iva' name='Iva' value=''>
-                          <input type='hidden' id='Existe' name='Existe' value=''>  
-                          <input type='hidden' id='Precio' name='' value=''>    
-                          <input type='hidden' id='Iva' name='Iva' value=''>    
+                          <input type='hidden' id='Existe' name='Existe' value=''>
+                          <input type='hidden' id='Precio' name='' value=''>
+                          <input type='hidden' id='Iva' name='Iva' value=''>
 
                       <label style='color:#0080FF' for='inicio' class=''>Fecha Inicio: </label>
                       <input style='color:#0080FF' type="date" onkeypress="return pulsar(event)" class="form-control" id="FechaInicio" name='FechaInicio' required="yes">
@@ -79,15 +79,15 @@
                   <div class="form-group col-md-5">
                       <label style='color:#0080FF'  for="f_apellidos">Descripción:</label>
                       <input style='color:#0080FF' type="text" class="form-control" id="NombreProducto" name='NombreProducto' readonly="yes">
-                  </div>      
+                  </div>
                   <div class="form-group col-md-1">
                       <label style='color:#FFFFFF' for="f_buscar">Find</label>
                       <button style='color:#0080FF' class='btn btn-primary btn-md' title='' onClick="calcularSaldoInicial();" type='button'> <span class='glyphicon glyphicon-search' ></span> </button>
-                  </div>                                     
-               </div>          
-          </div>              
-       </div>            
-    </div>   
+                  </div>
+               </div>
+          </div>
+       </div>
+    </div>
   </div>
   <div class="container">
     <div class='panel panel-default'>
@@ -99,7 +99,7 @@
                            border-collapse: collapse;
                            width: 80%;
                            font-size: 12px;}
-            </style>   
+            </style>
 
             <thead class='fixedHeader' >
               <tr>
@@ -114,7 +114,7 @@
             </thead>
             <tbody id='respuesta'>
             </tbody>
-        </table>    
+        </table>
      </div>
   </div>
 </div>
@@ -133,7 +133,7 @@
        VerificaProducto();
           if(existeProducto==1)
           {
-             document.getElementById('add').focus();    
+             document.getElementById('add').focus();
           }
           else
           {
@@ -143,8 +143,8 @@
           }
           existeProducto=0;
         }
-  
-     
+
+
 
    }
 
@@ -193,12 +193,12 @@
                 .always(function() {
                   console.log("complete");
                 });
-                        
+
     }
       function VerificaProducto(){
 
       var datosString ='';
-      var datosArray ='';   
+      var datosArray ='';
       if(window.XMLHttpRequest){
           xhr= new XMLHttpRequest();
       }
@@ -223,8 +223,8 @@
                     //document.getElementById('Codigo').focus();
                   }
                   else
-                  { 
-                    datosArray  =  datosString.split('_;_');      
+                  {
+                    datosArray  =  datosString.split('_;_');
                     existeProducto = 1;
                     document.getElementById('IdReferencia').value   = datosArray[0];
                     document.getElementById('Codigo').value         = datosArray[1];
@@ -233,7 +233,7 @@
                     //document.getElementById('CargaIva').value       = datosArray[4];
                     //document.getElementById('Iva').value            = datosArray[5];
                   //alert('eciste por si'+document.getElementById('Existe').value);
-                  } 
+                  }
                 }
             }
       }
@@ -278,7 +278,7 @@
                             html2="<td align='right' bgcolor='#FB2F76' style='color:#2E64FE;'>"+v_saldo+"</td></tr> ";
                           }
                           else
-                          {  
+                          {
                             html2="<td align='right' bgcolor='#C6F870' style='color:#2E64FE;'>"+v_saldo+"</td></tr> ";
                           }
                           html=html+html2;
@@ -289,7 +289,7 @@
 
                   }
 
-                    
+
                 })
                 .done(function() {
                   console.log("success");
@@ -300,9 +300,9 @@
                 .always(function() {
                   console.log("complete");
                 });
-                        
+
     }
-  
+
     $(document).ready(function() {
         $('#btnBuscar').click((setearTablaMovs));
 

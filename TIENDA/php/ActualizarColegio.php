@@ -2,7 +2,7 @@
 
 
 
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
@@ -15,42 +15,35 @@
 
        $xDescripcionColegio  = $_POST['nombre'];
        $xContactoColegio     = $_POST['nombreContacto'];
-       $xCiudad              = $_POST['Ciudad']; 
+       $xCiudad              = $_POST['Ciudad'];
        $xDireccionColegio    = $_POST['direccion'];
        $xTelefonos           = $_POST['Telefonos'];
        $xEmail               = $_POST['email'];
        $xPorcentaje          = $_POST['porcentaje'];
        $xEstado              = $_POST['Estado'];
 
-       $SqlUpdate="update colegios set  DescripcionColegio= '$xDescripcionColegio',
-                                         ContactoColegio   = '$xContactoColegio',
-                                         Ciudad            = '$xCiudad',
-                                         DireccionColegio  = '$xDireccionColegio',
-                                         TelefonosColegio         = '$xTelefonos',
-                                         Ciudad            = '$xCiudad',
-                                           Email           = '$xEmail',
-                                         EstadoColegio           = '$xEstado'
-                                    where IdColegio        = $xIdColegio ";
+       $stmt=$conexion->prepare("update colegios set DescripcionColegio=?,ContactoColegio=?,Ciudad=?,DireccionColegio=?,TelefonosColegio=?,Ciudad=?,Email=?,EstadoColegio=? where IdColegio=?");
+       $stmt->bind_param("ssssssssi",$xDescripcionColegio,$xContactoColegio,$xCiudad,$xDireccionColegio,$xTelefonos,$xCiudad,$xEmail,$xEstado,$xIdColegio);
 
-            if ($conexion->query($SqlUpdate)==TRUE)
+            if ($stmt->execute())
             {
 
-                $SqlUpdateReferenciaColegio="update referenciacolegio set  PorcentajeDescuento= '$xPorcentaje'
-                                            where IdColegio        = $xIdColegio ";
-                if ($conexion->query($SqlUpdateReferenciaColegio)==TRUE)
+                $stmt2=$conexion->prepare("update referenciacolegio set PorcentajeDescuento=? where IdColegio=?");
+                $stmt2->bind_param("si",$xPorcentaje,$xIdColegio);
+                if ($stmt2->execute())
                 {
                   header('Location:Mensajes.php?mensaje=Colegio actualizado exitosamente&Destino=ConsultaColegios.php' );
                 }
                 else
                 {
-                   echo "Error: ".$SqlUpdateReferenciaColegio."<br>".$conexion->error;
+                   echo "Error: ".$conexion->error;
                 }
             }
             else
             {
-                echo "Error: ".$SqlUpdate."<br>".$conexion->error;
+                echo "Error: ".$conexion->error;
             }
             $conexion->close();
         }
         ?>
-      
+

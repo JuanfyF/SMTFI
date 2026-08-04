@@ -1,9 +1,9 @@
 <?php
-	SESSION_START();
+	session_start();
 	if(!isset($_SESSION['user']))
 	{
 		header("location:../index.php");
-	} 
+	}
 
 ?>
 <html>
@@ -25,17 +25,21 @@
 				    <td width="66"> <b> &nbsp Cedula </b> &nbsp</td>
 				    <td width="238"> <b> &nbsp Nombres </b> &nbsp</td>
 				</tr>
-				<?php
+			<?php
 					if(isset($_GET['q']))
-					{ 
+					{
 					    if($_GET['q']<>"")
 					    {
 					    	$i=0;
 							include("Conexion.php");
-							$query = "SELECT * FROM representantes WHERE Apellidos LIKE '%".$_GET['q']."%' 
-										OR nombres LIKE '%".$_GET['q']."%' ORDER BY Apellidos, Nombres";
-				
-							$r_query = mysqli_query($conexion,$query);
+							$busqueda = $_GET['q'];
+							$query = "SELECT * FROM representantes WHERE Apellidos LIKE ?
+										OR nombres LIKE ? ORDER BY Apellidos, Nombres";
+							$stmt = $conexion->prepare($query);
+							$busquedaParam = "%".$busqueda."%";
+							$stmt->bind_param("ss", $busquedaParam, $busquedaParam);
+							$stmt->execute();
+							$r_query = $stmt->get_result();
 							while ($reg=mysqli_fetch_array($r_query) )
 					        {
 					           // $i++;
@@ -44,17 +48,18 @@
 					            $v_Nombres= $reg['apellidos'].' '.$reg['nombres'];
 					            $v_Nombres=str_replace(" ","&nbsp;", $v_Nombres);
 					            //$id=$row{'id'};
-					            echo "<tr OnMouseOver='Resaltar_On(this);' 
-					                      OnMouseOut='Resaltar_Off(this);' 
-					                      OnClick=datos_representantes($v_Id,'$v_Cedula','$v_Nombres')> 
-					                      <td> &nbsp $v_Id 		&nbsp </td>
-					                      <td> &nbsp $v_Cedula 		&nbsp </td>
-					                      <td> &nbsp $v_Nombres 	&nbsp </td>
+					            echo "<tr OnMouseOver='Resaltar_On(this);'
+					                      OnMouseOut='Resaltar_Off(this);'
+					                      OnClick=datos_representantes(".htmlspecialchars($v_Id).",'".htmlspecialchars($v_Cedula)."','".htmlspecialchars($v_Nombres)."')>
+					                      <td> &nbsp ".htmlspecialchars($v_Id)." 		&nbsp </td>
+					                      <td> &nbsp ".htmlspecialchars($v_Cedula)." 		&nbsp </td>
+					                      <td> &nbsp ".htmlspecialchars($v_Nombres)." 	&nbsp </td>
 					                   </tr>";
 					      	}
+							$stmt->close();
 					    }
-					  }  
-				?>
+					  }
+			?>
 			</table>
 		</form>
 	</body>

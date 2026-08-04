@@ -1,30 +1,30 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");    
+        include("Conexion.php");
         $v_numCedula='';
         $v_nombres='';
         $v_valor='';
-        
+
         $sql="SELECT * from systemprofile ";
-        $rs       =  mysqli_query($conexion, $sql);
-        $registro =  mysqli_fetch_assoc($rs);
+        $rs       =  $conexion->query($sql);
+        $registro =  $rs->fetch_assoc();
         $cobraIva =  $registro['CobraIva'];
-        $ivaActual=  $registro['VigenteIva']; 
+        $ivaActual=  $registro['VigenteIva'];
         $periodoLectivo = $registro['PeriodoLectivoActual'];
       }
 
-  
 
-      
+
+
 if(isset($_POST['NumeroCedula']))
 {
-   $v_numCedula  =$_POST['NumeroCedula'];     
+   $v_numCedula  =$_POST['NumeroCedula'];
 }
 
 
@@ -44,7 +44,7 @@ if(isset($_POST['NumeroCedula']))
     <style type="text/css">
         .sinborde   { border: 0;   }
         body,select { font-family: arial, 'Times New Roman',Times, serif;
-                      font-size: 12px;} 
+                      font-size: 12px;}
     </style>
   </head>
 <!---   <body onload='return inicio(\"\")'>    -->
@@ -57,11 +57,11 @@ if(isset($_POST['NumeroCedula']))
         <div class='panel panel-default'>
             <div class="panel-heading" style="font-size: 20px;color:#0080FF;font-weight:bold;">ESTADO DE CUENTA POR ALUMNO
               <?php echo "<button class='btn btn-primary btn-sm' title='Regresar' style='font-size:12px;color:#0080FF;background-color:    #FFBF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
-           
-              <button class='btn btn-primary btn-sm' id='btn-imprimir' title='Imprimir Estado de Cuenta' type="submit" disabled="true" style='font-size:12px;color:#0080FF;background-color:#FFBF00;border:none' ><span class='glyphicon glyphicon-print'></span></button> 
+
+              <button class='btn btn-primary btn-sm' id='btn-imprimir' title='Imprimir Estado de Cuenta' type="submit" disabled="true" style='font-size:12px;color:#0080FF;background-color:#FFBF00;border:none' ><span class='glyphicon glyphicon-print'></span></button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:75%; float:left; display:block;"> 
+              <div class="panel-body" style="width:75%; float:left; display:block;">
                   <div class="form-row"  >
                       <input type='hidden' id='IdRepresentante' name='IdRepresentante' value=''>
                       <input type='hidden' id='numeroFilas' name='numeroFilas' >
@@ -97,25 +97,25 @@ if(isset($_POST['NumeroCedula']))
                       </div>
                   </div>
               </div>
-          </div>            
-        </div>   
+          </div>
+        </div>
 
      </div>
 
-     
-     
- 
+
+
+
   <div class="container">
     <div class='panel panel-default'>
       <div class="panel-heading" style="font-size: 12px;color:#0080FF;font-weight:bold;" >DETALLE DE PAGOS</div>
        <div class="panel-body">
- 
+
            <table class='table table-bordered table-hover' id='tabla1'>
               <style> table {font-family: arial, 'Times New Roman', Times, serif;
                            border-collapse: collapse;
                            width: 80%;
                            font-size: 12px;}
-            </style>   
+            </style>
             <thead class='fixedHeader' >
               <tr>
                 <th bgcolor='#FFBF00' style='color: #0080FF' width='3%'><b><center>#</center></b></th>
@@ -130,7 +130,7 @@ if(isset($_POST['NumeroCedula']))
             </thead>
             <tbody id='respuesta'>
             </tbody>
-        </table>    
+        </table>
      </div>
   </div>
 </div>
@@ -176,10 +176,10 @@ if(isset($_POST['NumeroCedula']))
 
 
 
-   } 
+   }
 
    function getCurso(){
- 
+
       if(window.XMLHttpRequest){
           xhr= new XMLHttpRequest();
       }
@@ -194,7 +194,7 @@ if(isset($_POST['NumeroCedula']))
         if(xhr.readyState==4 && xhr.status==200){
           document.getElementById('Curso').value=this.responseText;
         }
-      } 
+      }
    }
 
       function getIdCurso(){
@@ -213,8 +213,8 @@ if(isset($_POST['NumeroCedula']))
         if(xhr.readyState==4 && xhr.status==200){
           document.getElementById('IdCurso').value=this.responseText;
         }
-      } 
-      
+      }
+
    }
 
    function obtieneListaEstudiantes(){
@@ -265,7 +265,7 @@ if(isset($_POST['NumeroCedula']))
               .always(function() {
                 console.log("complete");
               });
-              
+
             }
 
             $(document).ready(function(){
@@ -294,7 +294,7 @@ if(isset($_POST['NumeroCedula']))
                   var fechaPago='';
                   for(i=0;i<nregs;i++)
                   {
-                    
+
                     contador++;
                     $('#numeroFilas').val(contador);
 
@@ -312,8 +312,8 @@ if(isset($_POST['NumeroCedula']))
                     {
                       SubtotalPendiente = SubtotalPendiente + parseFloat(data.data[i].Valor);
                     }
-                    
-                    html=html+"<tr ><td>"+contador+"</td>"+    
+
+                    html=html+"<tr ><td>"+contador+"</td>"+
                         "<td>"+data.data[i].NombreObligacion+"</td>"+
                         "<td>"+data.data[i].Secuencia+"</td>"+
                         "<td>"+data.data[i].DescripcionObligacion+"</td>"+
@@ -322,15 +322,15 @@ if(isset($_POST['NumeroCedula']))
                         "<td>"+data.data[i].valorPendiente+"</td>"+
                         "<td>"+fechaPago+"</td></tr>";
                         //alert(document.getElementById('TipoObligacion1').value);
-                        
+
                   }
                   html=html+"<tr><td colspan='7' align='right' style='font-size: 16px;'>Pagado    : </td><td style='font-size: 16px;background-color:#58FA82'>"+SubtotalPagado+"</td></tr>";
                   html=html+"<tr><td colspan='7' align='right' style='font-size: 16px;'>Pendiente : </td><td style='font-size: 16px;background-color:#FA5858'>"+SubtotalPendiente+"</td></tr>";
-                  $('#respuesta').append(html);  
+                  $('#respuesta').append(html);
                   $('#btn-imprimir').removeAttr('disabled');
                   strAction="ImprimeEstadoCuenta.php?IdRegistroMatricula="+registroMatricula;
                   formulario.setAttribute('action', strAction);
-                } 
+                }
               })
               .done(function() {
                 console.log("success");
@@ -341,15 +341,15 @@ if(isset($_POST['NumeroCedula']))
               })
               .always(function() {
                 console.log("complete");
-              });    
-           
+              });
+
             }
             $(document).ready(function(){
               $('#IdEstudiante').change(datosMatricula);
             });
 
    //,getIdCurso
-            
+
 //######################################################333
 //    codigo de ejemplo
 //*********************************************************
@@ -374,7 +374,7 @@ if(isset($_POST['NumeroCedula']))
 
 
 function calculos(Objeto){
-var row = $(Objeto).parent().children().index($(Objeto)); 
+var row = $(Objeto).parent().children().index($(Objeto));
 //var col = $(Objeto).parent().parent().children().index($(Objeto).parent());
 var fila=0;
 //var campo='';
@@ -391,7 +391,7 @@ var totalvalorPago=0;
 var cobraIva='';
 var ivaActual=0;
 var filasSeleccionadas=0;
-  
+
     cobraIva=document.getElementById('cobraIva').value;
     ivaActual=document.getElementById('ivaActual').value;
     fila=row+1;
@@ -415,7 +415,7 @@ var filasSeleccionadas=0;
         //alert('valor a pagar '+document.getElementById(elementoValor).value);
         //alert('secuencial '+document.getElementById(elementoSecuencia).value);
         subtotalPago= subtotalPago+parseFloat(document.getElementById(elementoValor).value);
-        
+
         if(cobraIva=='S'){
           valorIva= document.getElementById('valorIva').value;
           document.getElementById('subtotal').value=subtotalPago;
@@ -430,22 +430,21 @@ var filasSeleccionadas=0;
           valorIva=0;
           document.getElementById('iva').value=valorIva;
           totalvalorPago=subtotalPago;
-          document.getElementById('total').value=totalvalorPago;    
+          document.getElementById('total').value=totalvalorPago;
         }
         filasSeleccionadas++;
       }
       if(filasSeleccionadas==0){
           document.getElementById('subtotal').value=0.00;
           document.getElementById('iva').value=0.00;
-          document.getElementById('total').value=0.00;          
+          document.getElementById('total').value=0.00;
       }
     }
 
 }
 
-           
+
 
 </script>
-</html> 
+</html>
 
-   

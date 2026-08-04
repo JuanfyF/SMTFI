@@ -1,9 +1,9 @@
 <?php
-	SESSION_START();
+	session_start();
 	if(!isset($_SESSION['user']))
 	{
 		header("location:../index.php");
-	} 
+	}
 
 ?>
 <html>
@@ -30,23 +30,27 @@
                     width: 100%;
                     font-size: 12px;
                 }
-              </style>	
+              </style>
 				<tr  style='color: #0040FF;background-color:#FFFF00;'>
 					<td width="4%"  style='padding: 5px;'><center> <b> Id Item </b></center></b> </td>
 					<td width="10%" style='padding: 5px;'><center>  <b> Cod Barras </b></center></td>
 				    <td width="30%" style='padding: 5px;'><center>  <b> Descripción </b></center></td>
 				</tr>
-				<?php
+		<?php
 					if(isset($_GET['q']))
-					{ 
+					{
 					    if($_GET['q']<>"")
 					    {
 					    	$i=0;
 							include("Conexion.php");
-							$query = "SELECT * FROM referencias WHERE DescripcionReferencia LIKE '%".$_GET['q']."%' 
-										 ORDER BY DescripcionReferencia";
-				
-							$r_query = mysqli_query($conexion,$query);
+							$busqueda = $_GET['q'];
+							$query = "SELECT * FROM referencias WHERE DescripcionReferencia LIKE ?
+									 ORDER BY DescripcionReferencia";
+							$stmt = $conexion->prepare($query);
+							$busquedaParam = "%".$busqueda."%";
+							$stmt->bind_param("s", $busquedaParam);
+							$stmt->execute();
+							$r_query = $stmt->get_result();
 							while ($reg=mysqli_fetch_array($r_query) )
 					        {
 					           // $i++;
@@ -54,20 +58,21 @@
 								$v_CodigoBarra  = $reg['CodigoBarra'];
 					            $v_Nombres 	 	= $reg['DescripcionReferencia'];
 					            $v_Nombres   = str_replace(" ","&nbsp;", $v_Nombres);
-					            
+
 
 					            //$id=$row{'id'};
-					            echo "<tr OnMouseOver='Resaltar_On(this);' 
-					                      OnMouseOut='Resaltar_Off(this);' 
-					                      OnClick=datos_referencia_inv($v_Id,'$v_CodigoBarra','$v_Nombres')> 
-					                      <td style='color: #0040FF'> &nbsp $v_Id 		    &nbsp </td>
-					                      <td style='color: #0040FF'> &nbsp $v_CodigoBarra 		&nbsp </td>
-					                      <td style='color: #0040FF'> &nbsp $v_Nombres 	&nbsp </td>
+					            echo "<tr OnMouseOver='Resaltar_On(this);'
+					                      OnMouseOut='Resaltar_Off(this);'
+					                      OnClick=datos_referencia_inv(".htmlspecialchars($v_Id).",'".htmlspecialchars($v_CodigoBarra)."','".htmlspecialchars($v_Nombres)."')>
+					                      <td style='color: #0040FF'> &nbsp ".htmlspecialchars($v_Id)." 		    &nbsp </td>
+					                      <td style='color: #0040FF'> &nbsp ".htmlspecialchars($v_CodigoBarra)." 		&nbsp </td>
+					                      <td style='color: #0040FF'> &nbsp ".htmlspecialchars($v_Nombres)." 	&nbsp </td>
 					                   </tr>";
 					      	}
+							$stmt->close();
 					    }
-					  }  
-				?>
+					  }
+			?>
 			</table>
 		</form>
 	</body>

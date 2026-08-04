@@ -1,26 +1,26 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       
-       include("Conexion.php");    
+
+       include("Conexion.php");
 
        // Estados
 
        $ListaEstado='';
        $v_descEstado='';
-    
-       $ListaEstado.= "<option value='A' >Activo</option>";     
+
+       $ListaEstado.= "<option value='A' >Activo</option>";
        $ListaEstado.= "<option value='I' >Cerrado</option>";
     }
 
-  ?>  
+  ?>
 
-     
+
 <head>
 <title> SISTEMA ACADEMICO </title>
     <script type='text/javascript' src='../js/funciones.js'> 					</script>
@@ -40,7 +40,7 @@
        <section   style="color:#0080FF; background-color: #FFBF00; font-family:Verdana ;" />
             <h2 align=left>&nbspNUEVO PERIODO LECTIVO
                <?php echo "<button class='btn btn-primary btn-lg' title='Regresar' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none' onClick='window.location=\"ConsultaPeriodosLectivos.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
-               <?php          
+               <?php
                echo "<button id='btn_grabar' class='btn btn-primary btn-lg' title='Grabar' onclick='' type='submit' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none'><span class='glyphicon glyphicon-floppy-save'></span></button>";
                ?>
             </h2>
@@ -56,27 +56,27 @@
          <div class="form-row">
             <div class="form-group col-md-12">
              <label style='color:#0080FF' for="f_IdNivel">&nbsp&nbspAño Inicial:&nbsp&nbsp</label>
-             <center><input style='color:#0080FF' id='anioInicial' name='anioInicial' class='form-control input-sm' 
+             <center><input style='color:#0080FF' id='anioInicial' name='anioInicial' class='form-control input-sm'
              value = '' ></center>
             </div>
-         </div> 
+         </div>
          <div class="form-row">
             <div class="form-group col-md-12">
              <label style='color:#0080FF' for="f_IdNivel">&nbsp&nbspAño Final:&nbsp&nbsp</label>
              <center><input style='color:#0080FF' id='anioFinal' name='anioFinal' class='form-control input-sm'
              value = '' ></center>
             </div>
-         </div> 
-          
+         </div>
+
 
          <div class='form-row'>
             <div class="form-group col-md-12">
-             <label style='color:#0080FF'for="f_paralelos">Estado:</label>     
+             <label style='color:#0080FF'for="f_paralelos">Estado:</label>
               <select id='Estado' name='Estado' class='form-control input-sm' required' >
                 <?php echo $ListaEstado;?>
               </select>
-           </div>  
-         </div> 
+           </div>
+         </div>
 
     </form>
  </section>

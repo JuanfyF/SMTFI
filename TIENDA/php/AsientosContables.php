@@ -1,13 +1,13 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       
-       include("Conexion.php");    
+
+       include("Conexion.php");
        $ListaTipoCuenta='';
        $SqlTipoCuenta="Select * from contipocuenta";
        $ResultTipoCuenta=  mysqli_query($conexion, $SqlTipoCuenta);
@@ -15,8 +15,8 @@
        {
            $IdTipoCuenta=$reg_TipoCuenta['IdTipoCuenta'];
            $NombreTipoCuenta=$reg_TipoCuenta['DescripcionTipoCuenta'];
-           $ListaTipoCuenta.="<option value='".$IdTipoCuenta."'>".$NombreTipoCuenta."</option>";
-       }    
+           $ListaTipoCuenta.="<option value='".htmlspecialchars($IdTipoCuenta)."'>".htmlspecialchars($NombreTipoCuenta)."</option>";
+       }
        #----Cuenta Padre ----------------
        $ListaCuentaPadre='';
        $SqlCuentaPadre="Select * from conplancuentas";
@@ -25,8 +25,8 @@
        {
            $CuentaContablePadre=$reg_CuentaPadre['CuentaContable'];
            $NombreCuentaContable=$reg_CuentaPadre['DescripcionCuentaContable'];
-           $ListaCuentaPadre.="<option value='".$CuentaContablePadre."'>".$NombreCuentaContable."</option>";
-       }         
+           $ListaCuentaPadre.="<option value='".htmlspecialchars($CuentaContablePadre)."'>".htmlspecialchars($NombreCuentaContable)."</option>";
+       }
        $ListaEstados='';
        $SqlEstados="SELECT * FROM admestados ";
        $rsestados= mysqli_query($conexion,$SqlEstados);
@@ -36,12 +36,12 @@
            $IdEstado=$regEstados['IdEstado'];
            $DescripcionEstado=$regEstados['DescripcionEstado'];
            $ListaEstados.=
-              "<option value='".$IdEstado."'>".$DescripcionEstado."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdEstado)."'>".htmlspecialchars($DescripcionEstado)."</option>";
+       }
 
-     } 
+     }
  ?>
-       
+
 
 <head>
 			<title> SISTEMA IMPORTBOOKS</title>
@@ -58,17 +58,17 @@
 <!---   <body onload='return inicio(\"\")'>    -->
 <body>
 <section>
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarNuevaCuenta.php'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarNuevaCuenta.php'>
       <div class='container'>
         <div class='panel panel-default'>
             <?php echo"<div class='panel-heading' style='font-size: 18px;color:#0080FF;font-weight:bold;'>Nuevo Cuenta Contable
               <button class='btn btn-primary btn-sm' title='Regresar' style='font-size:18px;color:#0080FF;background-color:    #FFBF00;border:none' onClick='window.location=\"ConsultaPlanCuentas.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span></button>";?>
             <?php echo"<button class='btn btn-primary btn-sm' title='Grabar' style='font-size:16px;color:#0080FF;background-color:    #FFBF00;border:none' type='submit'> <span class='glyphicon glyphicon-floppy-disk'></span> </button>";?>
-              <button class='btn btn-primary btn-sm' title='Limpiar' style='font-size:16px;color:#0080FF;background-color:#FFBF00;border:none' type='button'><span class='glyphicon glyphicon-refresh'></span> </button>                 
+              <button class='btn btn-primary btn-sm' title='Limpiar' style='font-size:16px;color:#0080FF;background-color:#FFBF00;border:none' type='button'><span class='glyphicon glyphicon-refresh'></span> </button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;">    
-                <div class="form-row">               
+              <div class="panel-body" style="width:100%; float:left; display:block;">
+                <div class="form-row">
                    <div class="form-group col-md-2">
                      <label style='color:#0080FF'  for="f_nombres">Tipo Cuenta:</label>
                         <select style='color:#0080FF' id='TipoCuenta' name='TipoCuenta' class="form-control" id="cc" required>
@@ -76,7 +76,7 @@
                             <?php
                                echo $ListaTipoCuenta;
                              ?>
-                        </select> 
+                        </select>
                    </div>
                    <div class="form-group col-md-2">
                       <label style='color:#0080FF'  for="f_nombres">Nivel:</label>
@@ -88,27 +88,27 @@
                           <option value=4>4</option>
                           <option value=5>5</option>
                           <option value=6>6</option>
-                          <option value=7>7</option>              
+                          <option value=7>7</option>
                           <option value=8>8</option>
-                        </select> 
-                   </div>               
+                        </select>
+                   </div>
                    <div class="form-group col-md-3">
                      <label style='color:#0080FF'  for="f_nombres">Resumen o Detalle:</label>
                         <select style='color:#0080FF' id='rs' name='rs' class="form-control" required>
                           <option value=''>Seleccionar</option>
                           <option value='R'>Resumen</option>
                           <option value='D'>Detalle</option>
-                        </select> 
-                   </div> 
+                        </select>
+                   </div>
                    <div class="form-group col-md-5">
                      <label style='color:#0080FF'  for="f_nombres">Cuenta Padre:</label>
                         <select style='color:#0080FF' id='cuentaPadre' name='cuentaPadre' class="form-control" required>
                           <option value=''>Seleccionar</option>
                           <?php echo $ListaCuentaPadre; ?>
-                        </select> 
-                   </div> 
-                </div> 
-                <div class="form-row">  
+                        </select>
+                   </div>
+                </div>
+                <div class="form-row">
                    <div class="form-group col-md-4">
                        <label style='color:#0080FF' for="f_ruc">Numero Cuenta</label>
                        <input style='color:#0080FF' type="text" class="form-control" id="NumeroCuenta" name="NumeroCuenta" placeholder="Número de Cuenta" onblur='return VerificarDatosUsuario()'>
@@ -131,16 +131,15 @@
                         <?php
                            echo $ListaEstados;
                          ?>
-                      </select>          
+                      </select>
                 </div>
               </div>
-            </div>            
-          </div>   
-  
+            </div>
+          </div>
+
  </form>
 </section>
 
 <p style='font-size:16pt;color:red' id='mi_mensaje' name='mi_mensaje'>  </p>
 </body>
 </html>
-   

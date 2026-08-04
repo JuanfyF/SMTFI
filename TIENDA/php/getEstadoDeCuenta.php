@@ -1,13 +1,12 @@
-
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       include("Conexion.php");  
+       include("Conexion.php");
        $_usuario=$_SESSION['user'];
        $v_criterio1= $_POST['IdRepresentante'];
        $v_criterio2= $_POST['IdEstudiante'];
@@ -18,17 +17,20 @@
                     b.valor as Valor,b.ValorPagado as valorPagado,
                     b.ValorPendiente as valorPendiente,
                     b.FechaRegistroPago as FechaPago
-               from registromatricula a, registroobligaciones b, tipoobligacion c 
-              where a.idRegistroMatricula = b.IdRegistroMatricula 
-                and a.IdRepresentante= $v_criterio1
-                and a.IdAlumno   = $v_criterio2 
+               from registromatricula a, registroobligaciones b, tipoobligacion c
+              where a.idRegistroMatricula = b.IdRegistroMatricula
+                and a.IdRepresentante= ?
+                and a.IdAlumno   = ?
                 and b.IdTipoObligacion = c.IdTipoObligacion ";
 
 
-       $rs =  mysqli_query($conexion,$Sql);
-       while ($reg= mysqli_fetch_assoc($rs) ) 
+       $stmt = $conexion->prepare($Sql);
+       $stmt->bind_param("ii", $v_criterio1, $v_criterio2);
+       $stmt->execute();
+       $rs = $stmt->get_result();
+       while ($reg= mysqli_fetch_assoc($rs) )
        {
-          $arreglo['data'][]= $reg;       
+          $arreglo['data'][]= $reg;
 
        }
           echo json_encode($arreglo);

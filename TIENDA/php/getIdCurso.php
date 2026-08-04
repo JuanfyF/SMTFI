@@ -1,36 +1,36 @@
-
-
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       include("Conexion.php");  
+       include("Conexion.php");
         $_usuario=$_SESSION['user'];
         //*********************************
         // Obtener periodo lectivo
         //*********************************
         $sql="SELECT * from systemprofile ";
         $rs       =  mysqli_query($conexion, $sql);
-        $registro =  mysqli_fetch_assoc($rs); 
+        $registro =  mysqli_fetch_assoc($rs);
         $periodoLectivo = $registro['PeriodoLectivoActual'];
-        /*********************************        
+        /*********************************
         *   Obtener Datos Curso
         *********************************/
         $v_criterio= $_POST['IdEstudiante'];
         $sql   ="select b.IdCurso from registromatricula a ,cursos b ,systemprofile c,niveles d ".
-                " where a.IdAlumno =".$v_criterio.
+                " where a.IdAlumno =? ".
                 " and   a.IdCurso = b.IdCurso ".
                 " and b.IdPeriodoLectivo = c.PeriodoLectivoActual ".
                 " and b.IdNivel = d.idNivel ";
-        //echo $sql;
-        $rs       =  mysqli_query($conexion, $sql);
-        $registro =  mysqli_fetch_assoc($rs); 
+        $stmt = $conexion->prepare($sql);
+        $stmt->bind_param("i", $v_criterio);
+        $stmt->execute();
+        $rs = $stmt->get_result();
+        $registro =  mysqli_fetch_assoc($rs);
         $IdCurso = $registro['IdCurso'];
- 
+
       }
       echo $IdCurso;
 

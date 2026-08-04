@@ -1,4 +1,4 @@
-<?php  
+<?php
  require_once 'dompdf/autoload.inc.php';
  use Dompdf\Dompdf;
  define('DOMPDF_ENABLE_AUTOLOAD', false);
@@ -8,7 +8,7 @@
   "<title>PULEINA</title>".
  "</head>".
  "<body>".
- "<h1>HOLA!</h1>". 
+ "<h1>HOLA!</h1>".
  "</body>".
  "</html>";
  $dompdf = new Dompdf();

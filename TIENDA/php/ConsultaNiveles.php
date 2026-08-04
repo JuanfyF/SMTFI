@@ -1,18 +1,18 @@
 ﻿<?php
-    SESSION_START();
-    
+    session_start();
+
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
     }
     else
     {
-       include("Conexion.php");  
+       include("Conexion.php");
        $_usuario=$_SESSION['user'];
     }
 ?>
 <!DOCTYPE html>
-<html lang='es'>            
+<html lang='es'>
     <head>
         <title> SISTEMA ACADEMICO </title>
         <script type='text/javascript' src='../js/funciones.js'>                    </script>
@@ -24,11 +24,11 @@
         <link rel='stylesheet' href='../css/bootstrap.min.css'>
         <link rel='stylesheet' href='../js/alertifyjs/css/alertify.css' />
     </head>
-    <body>   
+    <body>
     <section   style='color:#0080FF; background-color: #FFBF00'>
         <center><h2>CONSULTA DE NIVELES
            <?php echo "<button class='btn btn-primary btn-lg' title='Regresar' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
-           <?php          
+           <?php
            echo "<button class='btn btn-primary btn-lg' title='Nuevo' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none' onclick='window.location=\"NuevoCurso.php\"' type='reset' ><span class='glyphicon glyphicon-file'></span></button> ";
            ?>
         </h2></center>
@@ -58,7 +58,7 @@
                 </tr>
             </thead>
             <tbody class='scrollContent'>
-              <?php 
+              <?php
                 $contador=0;
                 $StrSql="SELECT * FROM niveles where estado ='A'";
 
@@ -72,25 +72,25 @@
                   }
                   if($registro['Estado']=='I'){
                     $estado='INACTIVO';
-                  }                  
+                  }
                   echo "<tr>
-                    <td><center>".$registro['idNivel']."</center></td>
-                    <td>".$registro['NivelDescripcion']."</td>
-                    <td>".$registro['ValorMatricula']."</td>
-                    <td>".$registro['ValorPension']."</td>
-                    <td>".$estado."</td>   
-                    <td><center><a href='ModificarNivel.php?IdNivel=".$registro['idNivel']."'><img src='../img/usuarios.png'></a></center></td>                   
+                    <td><center>".htmlspecialchars($registro['idNivel'], ENT_QUOTES, 'UTF-8')."</center></td>
+                    <td>".htmlspecialchars($registro['NivelDescripcion'], ENT_QUOTES, 'UTF-8')."</td>
+                    <td>".htmlspecialchars($registro['ValorMatricula'], ENT_QUOTES, 'UTF-8')."</td>
+                    <td>".htmlspecialchars($registro['ValorPension'], ENT_QUOTES, 'UTF-8')."</td>
+                    <td>".htmlspecialchars($estado, ENT_QUOTES, 'UTF-8')."</td>
+                    <td><center><a href='ModificarNivel.php?IdNivel=".htmlspecialchars($registro['idNivel'], ENT_QUOTES, 'UTF-8')."'><img src='../img/usuarios.png'></a></center></td>
                   </tr>";
                 }
                 if($contador==0)
                 {
-                    echo "<h2>No existen niveles</h2>";   
+                    echo "<h2>No existen niveles</h2>";
                 }
                 echo "</tbody>";
                 ?>
             </table>
            </div>
-           </section>    
+           </section>
         <p style='font-size:16pt;color:red' id='mi_mensaje' name='mi_mensaje'>  </p>
     </body>
 </html>

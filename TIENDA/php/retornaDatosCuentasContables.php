@@ -1,15 +1,12 @@
-
-
-
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       include("Conexion.php");  
+       include("Conexion.php");
         $_usuario=$_SESSION['user'];
         $v_criterio= $_POST['Criterio'];
         $x_anio = $_POST['Anio'];
@@ -18,39 +15,20 @@
         $html='';
         $sql   ="SELECT CuentaContable AS CuentaContable, DescripcionCuentaContable AS DescripcionCuentaContable".
                 "  FROM  conplancuentas ".
-                " WHERE (DescripcionCuentaContable like '%".$v_criterio."%' or CuentaContable LIKE '%".$v_criterio."%')".
-                "   AND Anio = '$x_anio' ".
-                "   AND CodigoTipoCuenta = '$x_TipoCuenta' ";
+                " WHERE (DescripcionCuentaContable like ? or CuentaContable LIKE ?)".
+                "   AND Anio = ? ".
+                "   AND CodigoTipoCuenta = ? ";
 
-          //echo $sql;
+        $stmt = $conexion->prepare($sql);
+        $like = "%".$v_criterio."%";
+        $stmt->bind_param("ssss", $like, $like, $x_anio, $x_TipoCuenta);
+        $stmt->execute();
+        $rs = $stmt->get_result();
 
-//'<div><a class="suggest-element" data="'.utf8_encode($row['name']).'" id="product'.$row['id_product'].'">'.utf8_encode($row['name']).'</a></div>'
-//<a class="suggest-element" data="'.$lawyer['studies'].'" id="service'.$lawyer['dni'].'">'.utf8_encode($lawyer['studies']).'</a>
-
-        $rs       =  mysqli_query($conexion, $sql);
-        //$html.="<ul id='cliente-list'>";
-        
-        //AAAAAAA$html.="<ul class='list-unstyle'>";
         while($row = mysqli_fetch_array($rs))
-        { 
-          //$html.="<li onClick=selectCliente('".$row['Id']."';)>".$row["Nombres"]."</li>";
-            $html.="<a href='#' class='list-group-item' lCuentaContable='".utf8_encode($row['CuentaContable'])."' nombreCuentaContable=".$row['DescripcionCuentaContable'].">".$row['CuentaContable'].' | '.$row['DescripcionCuentaContable']."</a>";
- 
-             //$arreglo['IdCliente']=$row['Refe'];
-           //$arreglo['Ruc']=$row['Ruc'];
-          //$arreglo['Nombres']=$row['Nombres'];
-           // $arreglo['Telefono']=$row['Telefono'];
-           // array_push($return_arr, $arreglo);
-        
-         }
-        
-         //$html.="</ul>";
-         echo $html;
+        {
+            $html.="<a href='#' class='list-group-item' lCuentaContable='".htmlspecialchars(utf8_encode($row['CuentaContable']), ENT_QUOTES, 'UTF-8')."' nombreCuentaContable=".htmlspecialchars($row['DescripcionCuentaContable'], ENT_QUOTES, 'UTF-8').">".htmlspecialchars($row['CuentaContable'], ENT_QUOTES, 'UTF-8').' | '.htmlspecialchars($row['DescripcionCuentaContable'], ENT_QUOTES, 'UTF-8')."</a>";
+        }
 
-          //echo json_encode($return_arr);
-
-
-
+        echo $html;
     }
-
-

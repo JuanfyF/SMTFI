@@ -1,12 +1,14 @@
 <?php
 
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
     }
     else
     {
+        require_once __DIR__ . '/csrf.php';
+        verify_csrf();
         include("Conexion.php");
 
        $IdSubCategoria    = $_POST['IdSubCategoria'];
@@ -14,22 +16,17 @@
        $Estado         = $_POST['estadosubcategoria'];
        $v_usuarioGraba = $_SESSION['user'];
 
-        $SqlUpdate="update subcategorias set DescripcionSubCategoria                    =       '$DescSubCategoria',
-                                            EstadoSubCategoria         =       '$Estado',
-                                            aud_usuario_proc        =       '$v_usuarioGraba',
-                                            aud_fecha_proc          =        now()
-                                where IdSubCategoria = $IdSubCategoria ";
+        $stmt = $conexion->prepare("UPDATE subcategorias SET DescripcionSubCategoria = ?, EstadoSubCategoria = ?, aud_usuario_proc = ?, aud_fecha_proc = now() WHERE IdSubCategoria = ?");
+        $stmt->bind_param("sssi", $DescSubCategoria, $Estado, $v_usuarioGraba, $IdSubCategoria);
 
-
-
-            if ($conexion->query($SqlUpdate)==TRUE)
+            if ($stmt->execute())
             {
               header('Location:Mensajes.php?mensaje=Sub Categoria actualizado exitosamente&Destino=ConsultaSubCategorias.php' );
             }
             else
             {
-                echo "Error: ".$SqlUpdate."<br>".$conexion->error;
+                echo "Error: ".$conexion->error;
             }
+            $stmt->close();
             $conexion->close();
         }
-       

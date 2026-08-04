@@ -1,5 +1,5 @@
 ﻿<?php
-    SESSION_START();
+    session_start();
     $v_Mensaje=$_REQUEST['mensaje'];
     $destino=$_REQUEST['Destino'];
     $destino2=$_REQUEST['Destino2'];
@@ -10,19 +10,19 @@
 	$accion="window.location=\"".$destino."\"";
 	$accion2="window.open(\"".$destino2."\")";
 
-     
+
      //window.open('pagpdf.php', '_blank');
-    
+
      echo "<br>";
-     $codigoHtml="  
-   
+     $codigoHtml="
+
 
 <html lang='es'>";
-echo $codigoHtml;       
+echo $codigoHtml;
   include('headmen.php');
  $codigoHtml="
   <body onload='foco();'>
-  <link href='../assets/css/style.css' rel='stylesheet'>    
+  <link href='../assets/css/style.css' rel='stylesheet'>
         <div class='container-fluid'>
             <br>
             <div class='row'>
@@ -30,7 +30,7 @@ echo $codigoHtml;
                     <div class='alert alert-success'>".$v_Mensaje."</div>
                 </div>
             </div>
-            <div class='row'>            
+            <div class='row'>
               <div class='col-md-4'>
                   <button class='btn btn-md btn-primary btn-block' onclick=".$accion2.";".$accion." type='button' >Aquí para continuar</button>
               </div>
@@ -46,5 +46,5 @@ echo $codigoHtml;
  </html>";
 
 echo $codigoHtml;
-           
+
 

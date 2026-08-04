@@ -1,21 +1,21 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $v_numCedula='';
         $v_nombres='';
         $v_valor='';
-        
+
         $sql="SELECT * from systemprofile ";
         $rs       =  mysqli_query($conexion, $sql);
         $registro =  mysqli_fetch_assoc($rs);
         $cobraIva =  $registro['CobraIva'];
-        $ivaActual=  $registro['VigenteIva']; 
+        $ivaActual=  $registro['VigenteIva'];
         $periodoLectivo = $registro['PeriodoLectivoActual'];
 
        $ListaColegio='';
@@ -26,13 +26,13 @@
            $IdColegio=$reg_Colegios['IdColegio'];
            $DescColegio=$reg_Colegios['DescripcionColegio'];
            $ListaColegio.=
-              "<option value='".$IdColegio."'>".$DescColegio."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdColegio)."'>".htmlspecialchars($DescColegio)."</option>";
+       }
 
 
       }
-      header('Content-Type: text/html; charset=UTF-8');  
-  
+      header('Content-Type: text/html; charset=UTF-8');
+
 ?>
 <!DOCTYPE html>
 <html>
@@ -50,7 +50,7 @@
     <style type="text/css">
         .sinborde   { border: 0;   }
         body,select { font-family: arial, 'Times New Roman',Times, serif;
-                      font-size: 12px;} 
+                      font-size: 12px;}
 
     </style>
     <link href="https://fonts.googleapis.com/css?family=Poppins" rel="stylesheet">
@@ -62,18 +62,18 @@
 
 <section>
 
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' >  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' >
       <div class='container'>
         <div class='panel panel-default'>
             <div class="panel-heading" style="font-size: 20px;color:#0080FF;font-weight:bold;">BUSCAR PRODUCTO
               <?php echo "<button class='btn btn-primary btn-sm' title='Regresar' style='font-size:12px;color:#0080FF;background-color:    #FFFF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
                   <div class="form-row"  >
                     <div class="form-group col-md-5">
                       <label style='color:#0080FF' for='buscar' class=''>Buscar por: </label>
-                      <select style='color:#0080FF' id='BuscarPor' name='BuscarPor' class='form-control'  required >         
+                      <select style='color:#0080FF' id='BuscarPor' name='BuscarPor' class='form-control'  required >
                         <option value='' >Seleccionar</option>
                         <option value='C'>ISBN</option>
                         <option value='N'>Descripción</option>
@@ -84,11 +84,11 @@
                          <input style='color:#0080FF' id='query' type='text' name='query' size='25' class='form-control' >
                      </div>
                      <input type='hidden' id='NumeroFilas' name='NumeroFilas' value='0'/>
-                   </div>            
-               </div>          
-          </div>              
-       </div>            
-    </div>   
+                   </div>
+               </div>
+          </div>
+       </div>
+    </div>
 
   <div class="container">
     <div class='panel panel-default'>
@@ -100,7 +100,7 @@
                            border-collapse: collapse;
                            width: 80%;
                            font-size: 12px;}
-            </style>   
+            </style>
 
             <thead class='fixedHeader' >
               <tr>
@@ -117,7 +117,7 @@
             </thead>
             <tbody id='respuesta'>
             </tbody>
-        </table>    
+        </table>
      </div>
   </div>
 </div>
@@ -145,9 +145,9 @@
       var longitud =$('#query').val().length;
       var Criterio=$('#query').val();
       var buscarPor= $('#BuscarPor').val();
-          
+
       if(longitud >= 4)
-      { 
+      {
         //setearTabla();
         $.ajax({
                   url: 'BuscarRegistros.php',
@@ -179,7 +179,7 @@
 
                   }
 
-                    
+
                 })
                 .done(function() {
                   console.log("success");
@@ -190,11 +190,11 @@
                 .always(function() {
                   console.log("complete");
                 });
-                        
+
       }
     }
- 
-  
+
+
     $(document).ready(function() {
         $('#query').keyup(setearTabla);
 

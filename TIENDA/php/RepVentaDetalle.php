@@ -1,25 +1,22 @@
-
-
-
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $v_numCedula='';
         $v_nombres='';
         $v_valor='';
         $x_usuario    =   $_SESSION['user'];
         $x_IdAlmacen  =   $_SESSION['idalmacen'];
-        $sql="SELECT * from systemprofile where IdEmpresa=$x_IdAlmacen";    
+        $sql="SELECT * from systemprofile where IdEmpresa=$x_IdAlmacen";
         $rs       =  mysqli_query($conexion, $sql);
         $registro =  mysqli_fetch_assoc($rs);
         $cobraIva =  $registro['CobraIva'];
-        $ivaActual=  $registro['VigenteIva']; 
+        $ivaActual=  $registro['VigenteIva'];
         $periodoLectivo = $registro['PeriodoLectivoActual'];
 
        $ListaColegio='';
@@ -30,13 +27,13 @@
            $IdColegio=$reg_Colegios['IdColegio'];
            $DescColegio=$reg_Colegios['DescripcionColegio'];
            $ListaColegio.=
-              "<option value='".$IdColegio."'>".$DescColegio."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdColegio, ENT_QUOTES, 'UTF-8')."'>".htmlspecialchars($DescColegio, ENT_QUOTES, 'UTF-8')."</option>";
+       }
 
 
       }
-     // header('Content-Type: text/html; charset=UTF-8');  
-  
+     // header('Content-Type: text/html; charset=UTF-8');
+
 ?>
 <!DOCTYPE html>
 <html>
@@ -47,7 +44,7 @@
     <style type="text/css">
         .sinborde   { border: 0;   }
         body,select { font-family: arial, 'Times New Roman',Times, serif;
-                      font-size: 10px;} 
+                      font-size: 10px;}
 
     </style>
     <link href="https://fonts.googleapis.com/css?family=Poppins" rel="stylesheet">
@@ -59,7 +56,7 @@
 
 <section>
 
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'  action='DescargarXML.php'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'  action='DescargarXML.php'>
       <div class='container'>
         <div class='panel panel-default'>
                               <?php include('headmsg.php'); ?>
@@ -68,7 +65,7 @@
               <button type="submit" class="btn btn-primary btn-sm" title='Descargar Archivo XML' action='DescargarXML.php' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-save'></span></button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
                   <div class="form-row"  >
                     <div class="form-group col-md-5">
                       <label style='color:#0080FF' for='inicio' class=''>Fecha Inicio: </label>
@@ -77,15 +74,15 @@
                     <div class="form-group col-md-5">
                       <label style='color:#0080FF' for='fin' class=''>Fecha Fin: </label>
                       <input style='color:#0080FF' type="date" onkeypress="return pulsar(event)" class="form-control" id="FechaFin" name='FechaFin' required="yes">
-                    </div>   
+                    </div>
                     <div class="form-group col-md-1">
                        <label style='color:#FFFFFF' for="f_buscar">Bus</label>
-                       <button class='btn btn-primary btn-md' name='btnBuscar' id='btnBuscar'  type='button' title='Buscar' onClick='buscarFacturas();' style='color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-search'></span></button>                       
-                    </div>                           
-               </div>          
-          </div>              
-       </div>            
-    </div>   
+                       <button class='btn btn-primary btn-md' name='btnBuscar' id='btnBuscar'  type='button' title='Buscar' onClick='buscarFacturas();' style='color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-search'></span></button>
+                    </div>
+               </div>
+          </div>
+       </div>
+    </div>
   </div>
   <div class="container">
     <div class='panel panel-default'>
@@ -97,7 +94,7 @@
                            border-collapse: collapse;
                            width: 80%;
                            font-size: 11px;}
-            </style>   
+            </style>
 
 
 
@@ -108,8 +105,8 @@
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='12%'><b><center>Tipo Documento</center></b></th>
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='5%'><b><center>Ítem</center></b></th>
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='35%'><b><center>Descripcion Ítem</center></b></th>
-                <th bgcolor='#FFFF00' style='color: #0080FF' width='6%'><b><center>Sec.</center></b></th>     
-                <th bgcolor='#FFFF00' style='color: #0080FF' width='4%'><b><center>Cant.</center></b></th>              
+                <th bgcolor='#FFFF00' style='color: #0080FF' width='6%'><b><center>Sec.</center></b></th>
+                <th bgcolor='#FFFF00' style='color: #0080FF' width='4%'><b><center>Cant.</center></b></th>
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='6%'><b><center>Pvp</center></b></th>
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='10%'><b><center>Cst Vta</center></b></th>
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='6%'><b><center>Utilidad</center></b></th>
@@ -118,7 +115,7 @@
             </thead>
             <tbody id='respuesta'>
             </tbody>
-        </table>    
+        </table>
      </div>
   </div>
 </div>
@@ -172,7 +169,7 @@
                    var totcost = 0;
                    for(i=0;i<nregs;i++)
                    {
-             
+
 /*                    contador++;
                      if (data.TipDoc[i]=='1')
                      {
@@ -183,21 +180,21 @@
                      {
                         comando = 'ImpresionNuevaNV.php?IdMov='+data.IdMov[i];
                       //  alert(comando);
-                     }  */         
-                     ///alert('fffee' + +data.TipDoc[i]);       
+                     }  */
+                     ///alert('fffee' + +data.TipDoc[i]);
                     costoVenta =parseFloat(data.CostoVenta[i]);
                     precioVenta =parseFloat(data.Precio[i]);
                     canti =parseInt(data.Cantidad[i]);
-                    
+
                     totpvp = precioVenta*canti;
                     totcost = costoVenta * canti;
                     utilidad = totpvp-totcost;
                     html="<tr><td style='color:#000000'>"+data.DescripcionAlmacen[i]+"</td>"+
                           "<td style='color:#000000'>"+data.fecha[i]+"</td>"+
                           "<td style='color:#000000'>"+data.DescripcionTipoDocumento[i]+"</td>"+
-                          "<td style='color:#000000'>"+data.IdReferencia[i]+"</td>"+   
-                          "<td style='color:#000000'>"+data.DescripcionReferencia[i]+"</td>"+                                              
-                          "<td style='color:#000000'>"+data.FactSri[i]+"</td>"+            
+                          "<td style='color:#000000'>"+data.IdReferencia[i]+"</td>"+
+                          "<td style='color:#000000'>"+data.DescripcionReferencia[i]+"</td>"+
+                          "<td style='color:#000000'>"+data.FactSri[i]+"</td>"+
 
 
                           "<td style='color:#000000; text-align:right;'>"+canti.toFixed(0)+"</td>"+
@@ -214,7 +211,7 @@
                        totUtilidad=totPreVen-totCosVen;
 
 
-                   } 
+                   }
                     // totpvp = totCanti*
                      html="<tr><td colspan=6 style='color:#000000; text-align:right;'>Totales</td>"+
                      "<td style='color:#000000; text-align:right;'>"+totCanti.toFixed(0)+"</td>"+
@@ -224,7 +221,7 @@
                      $('#respuesta').append(html);
                   }
 
-                    
+
                 })
                 .done(function() {
                   console.log("success");
@@ -235,10 +232,10 @@
                 .always(function() {
                   console.log("complete");
                 });
-                        
+
     }
 
-  
+
     $(document).ready(function() {
         $('#btnBuscar').click((setearTabla));
 

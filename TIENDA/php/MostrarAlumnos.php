@@ -1,9 +1,17 @@
 <?php
+    session_start();
+
+    if(!isset($_SESSION['user']))
+    {
+        header("location:../index.php");
+        exit;
+    }
+
     include("Conexion.php");
 
     $Apellidos=$_POST['apellidos'];
-    $criterio= " like '%".$Apellidos."%'";
-    $CodigoHtml= " 
+    $criterio= "%".$Apellidos."%";
+    $CodigoHtml= "
     <!DOCTYPE html>
             <html lang='es'>
                     <head>
@@ -31,26 +39,27 @@
                                    </tr>
     ";
 
-    $StrSql="SELECT * FROM alumnos WHERE AlumnoApellidos $criterio ";
-
-    echo $StrSql;
-    $ResultSet=mysqli_query($conexion,$StrSql);
+    $StrSql="SELECT * FROM alumnos WHERE AlumnoApellidos LIKE ?";
+    $stmt=$conexion->prepare($StrSql);
+    $stmt->bind_param("s",$criterio);
+    $stmt->execute();
+    $ResultSet=$stmt->get_result();
     while($Registro=  mysqli_fetch_array($ResultSet))
     {
             $Apellidos=$Registro['AlumnoApellidos'];
             $Nombres=$Registro['AlumnoNombres'];
             $Cedula=$Registro['AlumnoCedula'];
             $CodigoHtml=$CodigoHtml. "<tr>
-            <td>".$Registro['AlumnoCedula']."</td>
-            <td>".$Registro['AlumnoApellidos']."</td>
-            <td>".$Registro['AlumnoNombres']."</td>
-            <td><center><a href='RegistrarMatricula.php?Cedula=".$Cedula."&Apellidos=".$Apellidos."&Nombres=".$Nombres."'>Select</a></center></td>
+            <td>".htmlspecialchars($Registro['AlumnoCedula'])."</td>
+            <td>".htmlspecialchars($Registro['AlumnoApellidos'])."</td>
+            <td>".htmlspecialchars($Registro['AlumnoNombres'])."</td>
+            <td><center><a href='RegistrarMatricula.php?Cedula=".htmlspecialchars($Cedula)."&Apellidos=".htmlspecialchars($Apellidos)."&Nombres=".htmlspecialchars($Nombres)."'>Select</a></center></td>
             </tr>";
     }
 
 
 
-    $CodigoHtml= $CodigoHtml."	
+    $CodigoHtml= $CodigoHtml."
                             </table>
 
                              <input type='button' class='btn btn-primary btn-lg' onclick=' location.href=\"RegistroMatricula.php\" ' value='Regresar'/>

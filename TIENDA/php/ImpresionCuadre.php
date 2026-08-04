@@ -1,5 +1,5 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
@@ -7,18 +7,20 @@
     else
     {
         $v_usuario=$_SESSION['user'];
-        include("Conexion.php");  
+        include("Conexion.php");
         $xIdAsignacion 	= $_REQUEST['IdAsignacion'];
         $contadorFA = $_REQUEST['CantFa'];
         $contadorNC = $_REQUEST['CantNc'];
         $contadorNV = $_REQUEST['CantNv'];
         #---- Datos Factura ------------------------------
         $StrSql="select * from controlcaja a,admusuarios b,turnos c
-                  where  a.IdAsignacion=".$xIdAsignacion.
-                  " and  a.IdTurno     = c.IdTurno 
+                  where  a.IdAsignacion=? and  a.IdTurno     = c.IdTurno
                     and  a.IdCajero    = b.IdUsuario ";
 
-        $ResultSet        = mysqli_query($conexion,$StrSql);
+        $stmt = $conexion->prepare($StrSql);
+        $stmt->bind_param("i", $xIdAsignacion);
+        $stmt->execute();
+        $ResultSet        = $stmt->get_result();
         $regControlCaja   = mysqli_fetch_assoc($ResultSet);
         $xIdCaja 				  = $regControlCaja['IdCaja'];
         $xTurnoInicio    	= $regControlCaja['HoraInicio'];
@@ -36,7 +38,7 @@
         $xTelefonoEmpresa = $regProfile['Telefonos'];
 
         $CodigoHtml="";
-        $CodigoHtml.="            
+        $CodigoHtml.="
         <!DOCTYPE html>
         <html>
             <head>
@@ -53,7 +55,7 @@
                       @page { margin: 180px 50px; }
                               #header { position: fixed; left: 0px; top: -200px; right: 0px;
                                height: 200px; text-align: center; }
-                              #footer { position: fixed; left: 0px; bottom: -180px; right: 0px; 
+                              #footer { position: fixed; left: 0px; bottom: -180px; right: 0px;
                                height: 50px; text-align: center;}
                       #footer .page:after { content: counter(page, upper-arial); }
                       table {
@@ -62,7 +64,7 @@
                             width: 100%;
                             font-size: 12px;
                             }
-                    </style>       
+                    </style>
             </head>
             <body>
                 <style>
@@ -87,15 +89,15 @@
                            	<td><b>Ingreso Manual</b></td>
                             <td><b>Sistema</b></td>
                         </tr>";
-                            #-------------------------------
-                            # Detalle del Cuadre -
-                            #-------------------------------
                              $i=0;
                              $j=0;
                              $Supervisor="";
                              $arrRubros= array('','Efectivo','Tarjetas de Credito','Ventas a Crédito','Ventas a Cheque', 'Ventas otros','Total');
-                             $StrSql = "SELECT * FROM cuadrescaja where IdAsignacion=$xIdAsignacion";       
-                             $rs  	 = mysqli_query($conexion,$StrSql);
+                             $StrSql = "SELECT * FROM cuadrescaja where IdAsignacion=?";
+                             $stmt   = $conexion->prepare($StrSql);
+                             $stmt->bind_param("i", $xIdAsignacion);
+                             $stmt->execute();
+                             $rs = $stmt->get_result();
                              while($regCuadre= mysqli_fetch_array($rs))
                              {
 
@@ -129,7 +131,7 @@
                                 else
                                 {
                                   $strResultado="FALNTANTE";
-                                }                                   
+                                }
                               }
                               $CodigoHtml.="<tr><td colspan=2>Cantidad Facturas:</td><td>".$CantFa."<td></tr>";
                               $CodigoHtml.="<tr><td colspan=2>Cantidad Notas de Venta:</td><td>".$CantNv."<td></tr>";
@@ -147,11 +149,10 @@
                               $CodigoHtml.="<br>";
 
 
-                            $CodigoHtml.="</div>";                         
+                            $CodigoHtml.="</div>";
                             $CodigoHtml.="</body>";
-                            $CodigoHtml.="</html>";   
+                            $CodigoHtml.="</html>";
           }
-    //echo $CodigoHtml;
 
     require_once("dompdf/autoload.inc.php");
         use Dompdf\Dompdf;
@@ -164,5 +165,5 @@
     	  //  ini_set("memory_limit","128M");
     	    $documentopdf->render();
     	 //   $documentopdf->stream("Li.pdf",array("Attachment"=>0));
-    $documentopdf->stream("Cuadre".$xIdAsignacion.".pdf",array("Attachment"=>false)); 
-   
+    $documentopdf->stream("Cuadre".$xIdAsignacion.".pdf",array("Attachment"=>false));
+

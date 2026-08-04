@@ -1,13 +1,13 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       
-       include("Conexion.php");    
+
+       include("Conexion.php");
        $ListTipDoc='';
        $SqlTipDoc="Select * from admtipodocumento where Estado='A'";
        $ResultTipDoc=  mysqli_query($conexion, $SqlTipDoc);
@@ -16,8 +16,8 @@
            $IdTipoDocumento=$reg_TipDoc['IdTipoDocumento'];
            $DescTipDoc=utf8_encode($reg_TipDoc['DescripcionTipoDocumento']);
            $ListTipDoc.=
-              "<option value='".$IdTipoDocumento."'>".$DescTipDoc."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdTipoDocumento)."'>".htmlspecialchars($DescTipDoc)."</option>";
+       }
 
        $ListaEstados='';
        $SqlEstados="SELECT * FROM admestados ";
@@ -28,8 +28,8 @@
            $IdEstado=$regEstados['IdEstado'];
            $DescripcionEstado=$regEstados['DescripcionEstado'];
            $ListaEstados.=
-              "<option value='".$IdEstado."'>".$DescripcionEstado."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdEstado)."'>".htmlspecialchars($DescripcionEstado)."</option>";
+       }
        $ListaPaises='';
        $SqlPaises="SELECT * FROM paises ";
        $rsPaises= mysqli_query($conexion,$SqlPaises);
@@ -39,14 +39,14 @@
            $IdPais=$regPaises['IdPais'];
            $DescripcionPais=$regPaises['DescripcionPais'];
            $ListaPaises.=
-              "<option value='".$IdPais."'>".$DescripcionPais."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdPais)."'>".htmlspecialchars($DescripcionPais)."</option>";
+       }
 
 
 
-     } 
+     }
  ?>
-       
+
 
 <head>
 			<title> SISTEMA IMPORTBOOKS</title>
@@ -63,16 +63,17 @@
 <!---   <body onload='return inicio(\"\")'>    -->
 <body>
 <section>
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarCliente.php'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarCliente.php'>
+      <?php echo csrf_field(); ?>
       <div class='container'>
         <div class='panel panel-default'>
             <?php echo"<div class='panel-heading' style='font-size: 20px;color:#0080FF;font-weight:bold;'>Nuevo Cliente
               <button class='btn btn-primary btn-sm' title='Regresar' style='font-size:16px;color:#0080FF;background-color:    #FFBF00;border:none' onClick='window.location=\"ConsultaClientes.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span></button>";?>
             <?php echo"<button class='btn btn-primary btn-sm' title='Grabar' style='font-size:16px;color:#0080FF;background-color:    #FFBF00;border:none' type='submit'> <span class='glyphicon glyphicon-floppy-disk'></span> </button>";?>
-              <button class='btn btn-primary btn-sm' title='Limpiar' style='font-size:16px;color:#0080FF;background-color:#FFBF00;border:none' type='button'><span class='glyphicon glyphicon-refresh'></span> </button>                 
+              <button class='btn btn-primary btn-sm' title='Limpiar' style='font-size:16px;color:#0080FF;background-color:#FFBF00;border:none' type='button'><span class='glyphicon glyphicon-refresh'></span> </button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
                 <div class="form-row">
                   <div class="form-group col-md-2">
                     <label style='color:#0080FF' for="IdProducto">Id Cliente</label>
@@ -86,7 +87,7 @@
                         <?php
                            echo $ListTipDoc;
                          ?>
-                    </select> 
+                    </select>
                   </div>
                   <div class="form-group col-md-7">
                     <label style='color:#0080FF'  for="f_NumDoc">Número Documento:</label>
@@ -103,7 +104,7 @@
                     <label style='color:#0080FF'  for="f_nombres">Nombres: </label>
                     <input style='color:#0080FF' type="text" class="form-control" id="Nombres" name='Nombres' placeholder="Ingrese Nombres de CLiente">
                   </div>
-                </div> 
+                </div>
                 <div class="form-row">
                   <div class="form-group col-md-6">
                     <label style='color:#0080FF' for="f_RazonSocial">Razón Social:</label>
@@ -113,7 +114,7 @@
                     <label style='color:#0080FF'  for="f_nombres">Dirección: </label>
                     <input style='color:#0080FF' type="text" class="form-control" id="Direccion" name='Direccion' placeholder="Ingrese Dirección de CLiente">
                   </div>
-                </div> 
+                </div>
                 <div class="form-row">
                   <div class="form-group col-md-3">
                     <label style='color:#0080FF' for="f_RazonSocial">Teléfonos:</label>
@@ -130,17 +131,17 @@
                         <?php
                            echo $ListaPaises;
                          ?>
-                    </select> 
-                  </div>    
+                    </select>
+                  </div>
                   <div class="form-group col-md-3">
                     <label style='color:#0080FF'  for="f_nombres">Fecha Nacimiento: </label>
                     <input style='color:#0080FF' type="date" class="form-control" id="FecNac" name='FecNac' placeholder="Ingrese Fecha Nacimiento">
-                  </div>                  
-                <div class="form-row">     
+                  </div>
+                <div class="form-row">
                   <div class="form-group col-md-5">
                     <label style='color:#0080FF'  for="f_pais">Email: </label>
                     <input style='color:#0080FF' type="text" class="form-control" id="Email" name='Email' placeholder="Ingrese Email de CLiente">
-                  </div>                           
+                  </div>
                   <div class="form-group col-md-4">
                     <label style='color:#0080FF' for="estado">&nbsp&nbspEstado:</label>
                       <select style='color:#0080FF' id='Estado' name='Estado' class='form-control' required' >
@@ -148,17 +149,16 @@
                         <?php
                            echo $ListaEstados;
                          ?>
-                      </select>          
+                      </select>
                   </div>
                 </div>
-              </div>            
-          </div>   
+              </div>
+          </div>
         </div>
-  
+
  </form>
 </section>
 
 <p style='font-size:16pt;color:red' id='mi_mensaje' name='mi_mensaje'>  </p>
 </body>
 </html>
-   

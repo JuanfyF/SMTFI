@@ -1,12 +1,12 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $v_usuario =  $_SESSION['user'];
         //captura atributos
         $IconoCrear='';
@@ -15,7 +15,7 @@
         $PermisoModificar='';
         $PermisoEliminar='';
         $sqlattrib="select * from admusuarios a,admtipousuario b,admpermisosprogramas c
-                    where a.UserName = '$v_usuario' 
+                    where a.UserName = '$v_usuario'
                       and a.IdTipoUsuario = b.IdTipoUsuario
                       and b.IdTipoUsuario = c.IdTipoUsuario";
         $rsAttrib= mysqli_query($conexion,$sqlattrib);
@@ -43,13 +43,13 @@
           $rsIcono=mysqli_query($conexion,$sqlIconos);
           $regIcono= mysqli_fetch_assoc($rsIcono);
           $IconoEliminar=$regIcono['IconAtributo'];
-        }        
-        
+        }
+
         $sql="SELECT * from systemprofile ";
         $rs       =  mysqli_query($conexion, $sql);
         $registro =  mysqli_fetch_assoc($rs);
         $cobraIva =  $registro['CobraIva'];
-        $ivaActual=  $registro['VigenteIva']; 
+        $ivaActual=  $registro['VigenteIva'];
         $periodoLectivo = $registro['PeriodoLectivoActual'];
       }
 
@@ -76,7 +76,7 @@
 <body>
 
 <section>
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'>
       <div class='container'>
         <div class='panel panel-default'>
             <div class="panel-heading" style="font-size: 20px;color:#0080FF;font-weight:bold;">CONSULTA DE RETENCIONES
@@ -87,7 +87,7 @@
                   }?>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
         <div id='tableContainer' class='tablaContainer'>
             <style>
                 table {
@@ -103,7 +103,7 @@
                 <tr >
                     <th bgcolor='#FFBF00' style='color: #0080FF'><b><center>Id Ret</center></b></th>
                     <th bgcolor='#FFBF00' style='color: #0080FF'><b><center>No.Fact.--Proveedor</center></b></th>
-                    <th bgcolor='#FFBF00' style='color: #0080FF'><b><center>Secuencial<br>SRI</center></b></th>                    
+                    <th bgcolor='#FFBF00' style='color: #0080FF'><b><center>Secuencial<br>SRI</center></b></th>
                     <th bgcolor='#FFBF00' style='color: #0080FF'><b><center>SubTotal</center></b></th>
                     <th bgcolor='#FFBF00' style='color: #0080FF'><b><center>Iva</center></b></th>
                     <th bgcolor='#FFBF00' style='color: #0080FF'><b><center>Total</center></b></th>
@@ -115,7 +115,7 @@
                 </tr>
             </thead>
             <tbody class='scrollContent'  >
-                <?php 
+                <?php
                     $contador=0;
                     $StrSql="SELECT * FROM Retenciones ".
                             " inner join porcentajesRetenciones on porcentajesRetenciones.IdPorcentaje=Retenciones.IdPorcentaje ".
@@ -131,18 +131,18 @@
                       $rsestados= mysqli_query($conexion,$SqlEstados);
                       $regEstados = mysqli_fetch_assoc($rsestados);
                       $descEstado = $regEstados['DescripcionEstado'];
-                      echo  
+                      echo
                       "<tr>
-                        <td><center>".$registro['IdRetencion']."</center></td>  
-                        <td><center>".$registro['NumeroCompletoFactura']."--".$registro['DescripcionProveedor']."</center></td>  
-                        <td><center>".$registro['SecSRI']."</center></td>  
-                        <td><center>".$registro['SubTotal']."</center></td>  
-                        <td><center>".$registro['Iva']."</center></td>  
-                        <td><center>".$registro['Total']."</center></td>  
-                        <td><center>".$registro['ValorPorcentaje']."%</center></td>  
-                        <td><center>".$registro['ValorRetenido']."</center></td>  
-                        <td><center>".$registro['FechaRetencion']."</center></td>  
-                        <td><center>".$descEstado."<center></td>";
+                        <td><center>".htmlspecialchars($registro['IdRetencion'], ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td><center>".htmlspecialchars($registro['NumeroCompletoFactura'], ENT_QUOTES, 'UTF-8')."--".htmlspecialchars($registro['DescripcionProveedor'], ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td><center>".htmlspecialchars($registro['SecSRI'], ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td><center>".htmlspecialchars($registro['SubTotal'], ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td><center>".htmlspecialchars($registro['Iva'], ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td><center>".htmlspecialchars($registro['Total'], ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td><center>".htmlspecialchars($registro['ValorPorcentaje'], ENT_QUOTES, 'UTF-8')."%</center></td>
+                        <td><center>".htmlspecialchars($registro['ValorRetenido'], ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td><center>".htmlspecialchars($registro['FechaRetencion'], ENT_QUOTES, 'UTF-8')."</center></td>
+                        <td><center>".htmlspecialchars($descEstado, ENT_QUOTES, 'UTF-8')."<center></td>";
                       echo "<td><center>";
                       if($PermisoModificar=='S'){
                         //echo "<a href=ModificarImpuesto.php?IdPorcentaje=".$registro['IdPorcentaje']."><span class='".$IconoModificar."'></span></a>";
@@ -150,20 +150,20 @@
                       }
                       echo "&nbsp&nbsp";
                       if($PermisoEliminar=='S'){
-                        echo "<a href=ModificarImpuesto.php?IdPorcentaje=".$registro['IdPorcentaje']."><span class='".$IconoEliminar."'></span></a>";
+                        echo "<a href=ModificarImpuesto.php?IdPorcentaje=".htmlspecialchars($registro['IdPorcentaje'], ENT_QUOTES, 'UTF-8')."><span class='".$IconoEliminar."'></span></a>";
                       }
                       echo "</td></tr>";
 
                     }
                     if($contador==0)
                     {
-                        echo "<h2>No existen Retenciones</h2>";   
+                        echo "<h2>No existen Retenciones</h2>";
                     }?>
-                </tbody>               
+                </tbody>
             </table>
               </div>
-          </div>            
-        </div>   
+          </div>
+        </div>
      </div>
  </form>
 </section>

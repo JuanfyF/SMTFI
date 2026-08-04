@@ -1,4 +1,4 @@
-<?php 
+<?php
 
         include("Conexion.php");
         $sqlSystem              = "SELECT * FROM systemprofile";
@@ -25,8 +25,8 @@
         $datosEmisor.="   <estab>001</estab>\r";
         $datosEmisor.="   <ptoEmi>001</ptoEmi>\r";
         $strXML = $cabeceraXML.$datosEmisor;
-    
-        $sqlFacturasXML= "select a.IdMov as IdMov,a.Fecha as fechaEmision,'$xDireccion' as dirEstablecimiento, 
+
+        $sqlFacturasXML= "select a.IdMov as IdMov,a.Fecha as fechaEmision,? as dirEstablecimiento,
         				      '000' as ContribuyenteEspecial,'SI' as ObligadoLlevarContabilidad,
         				      '000-000-000000000' as guiaRemision,
         				      TRIM(CONCAT(e.Apellidos,' ',IFNULL(e.nombres,''))) AS razonSocialComprador,
@@ -34,13 +34,16 @@
         				      0 as totalSubsidio, a.Descuento as totalDescuento,2 as codigo,2 as codigoPorcentaje, (SubTotal-a.Descuento) as baseImponible,Impuesto as valor,0 as propina,
         				      'DOLAR' as moneda,Total as total, e.Email as email,a.Total as Total,e.IdTipoDocumento as IdTipoDoc,a.FactSri as SecSRI
 						from movta a, clientes e
-                        where a.IdMov =$IdFactura and a.IdCliente = e.IdCliente";
+                        where a.IdMov =? and a.IdCliente = e.IdCliente";
 
-        $rsFacturasXML = mysqli_query($conexion,$sqlFacturasXML);
-        
+        $stmt = $conexion->prepare($sqlFacturasXML);
+        $stmt->bind_param("si", $xDireccion, $IdFactura);
+        $stmt->execute();
+        $rsFacturasXML = $stmt->get_result();
+
         while($regFacturasXML= mysqli_fetch_array($rsFacturasXML))
         {
-           
+
            $IdMov          =    $regFacturasXML['IdMov'];
            $SecuencialSRI  =    $regFacturasXML['SecSRI'];
            $anio           =    substr($regFacturasXML['fechaEmision'],0,4);
@@ -65,11 +68,11 @@
            $strFacturasXML.="    <dirMatriz>".$xDireccion."</dirMatriz>\r";
            $strFacturasXML.=" </infoTributaria>\r";
            $strFacturasXML.="<infoFactura>\r";
-           
+
 
            $xDireccionComprador='';
            if($regFacturasXML['identificacionComprador']=='9999999999999')
-           { 
+           {
            	  $TipoIdentificacion = "07";
            	  $xDireccionComprador = $xDireccion;
            }
@@ -86,7 +89,7 @@
                break;
              case 14:
                $xcodigoPorcentaje = "3";
-               break;               
+               break;
            }
 
            $strFacturasXML.="   <fechaEmision>".$fecha."</fechaEmision>\r";
@@ -102,13 +105,15 @@
            $strFacturasXML.="   <totalSubsidio>0.00</totalSubsidio>\r";
            $strFacturasXML.="   <totalDescuento>".number_format($regFacturasXML['totalDescuento'],2)."</totalDescuento>\r";
            $strFacturasXML.="   <totalConImpuestos>\r";
-           
+
            #------ calcula la base 0 y base iva--------------------
            $xSubTotalBase0=0;
            $xSubTotalBaseIva=0;
            $xValorIvaBaseIva=0;
-           $sqlFacturaDetalles= "select * from movref,referencias where movref.IdMov = $IdMov and movref.IdReferencia= referencias.IdReferencia";
-           $rsFacturaDetalles = mysqli_query($conexion,$sqlFacturaDetalles);
+            $stmt = $conexion->prepare("select * from movref,referencias where movref.IdMov = ? and movref.IdReferencia= referencias.IdReferencia");
+            $stmt->bind_param("i", $IdMov);
+            $stmt->execute();
+            $rsFacturaDetalles = $stmt->get_result();
            while($regFacturaDetalle= mysqli_fetch_array($rsFacturaDetalles))
            {
               if($regFacturaDetalle['ValorImpuesto']==0)
@@ -127,26 +132,26 @@
                $strFacturasXML.="         <codigoPorcentaje>0</codigoPorcentaje>\r";
                $strFacturasXML.="         <baseImponible>".number_format($xSubTotalBaseIva,2)."</baseImponible>\r";
                $strFacturasXML.="         <valor>0</valor>\r";
-               $strFacturasXML.="     </totalImpuesto>\r"; 
-               $strFacturasXML.="     <totalImpuesto>\r";     
+               $strFacturasXML.="     </totalImpuesto>\r";
+               $strFacturasXML.="     <totalImpuesto>\r";
                $strFacturasXML.="         <codigo>2</codigo>\r";
                $strFacturasXML.="         <codigoPorcentaje>2</codigoPorcentaje>\r";
                $strFacturasXML.="         <baseImponible>".number_format($xSubTotalBaseIva,2)."</baseImponible>\r";
                $strFacturasXML.="         <valor>".number_format($xValorIvaBaseIva,2)."</valor>\r";
                $strFacturasXML.="     </totalImpuesto>\r";
-          
+
                $strFacturasXML.="   </totalConImpuestos>\r";
                $strFacturasXML.="   <propina>0</propina>\r";
                $strFacturasXML.="   <importeTotal>".number_format($regFacturasXML['Total'],2)."</importeTotal>\r";
                $strFacturasXML.="   <moneda>DOLAR</moneda>\r";
-               $strFacturasXML.="   <pagos>\r"; 
+               $strFacturasXML.="   <pagos>\r";
            ####################################
            #   Detalle de formas de pago      #
            ####################################
-           $sqlFormasPago   = "SELECT formapagofactura.IdFormaPago as IdFormaPago,formapagofactura.Valor as valorFormaPago ".
-                              " FROM formapagofactura,movta where movta.IdMov = formapagofactura.IdMovta ".
-                              " and movta.IdMov = $IdMov";
-           $rsFormaPago     = mysqli_query($conexion,$sqlFormasPago);
+            $stmt = $conexion->prepare("SELECT formapagofactura.IdFormaPago as IdFormaPago,formapagofactura.Valor as valorFormaPago FROM formapagofactura,movta where movta.IdMov = formapagofactura.IdMovta and movta.IdMov = ?");
+            $stmt->bind_param("i", $IdMov);
+            $stmt->execute();
+            $rsFormaPago = $stmt->get_result();
            while($regFormasPago= mysqli_fetch_array($rsFormaPago))
            {
               switch($regFormasPago['IdFormaPago'])
@@ -161,23 +166,20 @@
                   $xCodigoFormaPago="19";
                   break;
               }
-              $strFacturasXML.="      <pago>\r";    
+              $strFacturasXML.="      <pago>\r";
               $strFacturasXML.="         <formaPago>$xCodigoFormaPago</formaPago>\r";
               $strFacturasXML.="         <total>".number_format($regFormasPago['valorFormaPago'],2)."</total>\r";
-              $strFacturasXML.="      </pago>\r";                        
+              $strFacturasXML.="      </pago>\r";
            }
            $strFacturasXML.="   </pagos>\r";
            $strFacturasXML.="</infoFactura>\r";
            #------------------------------------------------------------------------------------------------#
            #                  Generacion del detalle                                                        #
            #------------------------------------------------------------------------------------------------#
-           $strSQLDetalle       = "select movref.IdReferencia as codigoPrincipal,CargaIva as cargaIva,
-           								  referencias.Isbn as codigoAuxiliar,DescripcionReferencia as descripcion,
-           								  Cantidad as cantidad,Precio as precioUnitario, Precio as precioSinSusidio, 
-           								  movref.Descuento as descuento,ValorImpto as valorImpuesto,movref.Descuento as descuento,
-           								  (TotalBruto-movref.Descuento) as precioTotalSinImpuesto  from movref, referencias 
-           						   where IdMov = $IdMov and movref.IdReferencia= referencias.IdReferencia";
-           $rsDetalle            =   mysqli_query($conexion,$strSQLDetalle);
+           $stmt = $conexion->prepare("select movref.IdReferencia as codigoPrincipal,CargaIva as cargaIva, referencias.Isbn as codigoAuxiliar,DescripcionReferencia as descripcion, Cantidad as cantidad,Precio as precioUnitario, Precio as precioSinSusidio, movref.Descuento as descuento,ValorImpto as valorImpuesto,movref.Descuento as descuento, (TotalBruto-movref.Descuento) as precioTotalSinImpuesto from movref, referencias where IdMov = ? and movref.IdReferencia= referencias.IdReferencia");
+           $stmt->bind_param("i", $IdMov);
+           $stmt->execute();
+           $rsDetalle = $stmt->get_result();
            $strFacturasXML      .=   "<detalles>\r";
            $xBaseImponible       =   0;
            $xValorImpuesto       =   0;
@@ -194,7 +196,7 @@
            	    }
            	    else
            	    {
-           	        $xBaseImponible 		  = $regDetalleXML['precioTotalSinImpuesto'];	
+           	        $xBaseImponible 		  = $regDetalleXML['precioTotalSinImpuesto'];
            	        $xValorImpuesto 		  = 0;
            	        $xcodigoPorcentajeDet ='0';
                     $xTarifaImpuesto      = 0;
@@ -210,7 +212,7 @@
                     $strFacturasXML.="    <precioTotalSinImpuesto>".number_format($regDetalleXML['precioTotalSinImpuesto'],2)."</precioTotalSinImpuesto>\r";
                     $strFacturasXML.="    <impuestos>\r";
                         $strFacturasXML.="        <impuesto>\r";
-                            $strFacturasXML.="        <codigo>2</codigo>\r";       
+                            $strFacturasXML.="        <codigo>2</codigo>\r";
                             $strFacturasXML.="        <codigoPorcentaje>".$xcodigoPorcentajeDet."</codigoPorcentaje>\r";
                             $strFacturasXML.="        <tarifa>".number_format($xTarifaImpuesto,2)."</tarifa>\r";
                             $strFacturasXML.="        <baseImponible>".number_format($xBaseImponible,2)."</baseImponible>\r";
@@ -219,7 +221,7 @@
                     $strFacturasXML.="    </impuestos>\r";
                 $strFacturasXML.="    </detalle>\r";
            }
-      
+
            $strFacturasXML.="</detalles>\r";
            $strFacturasXML.="<infoAdicional>\r";
            $strFacturasXML.="     <campoAdicional nombre=\"Email:\">".$eMail."</campoAdicional>\r";
@@ -231,28 +233,28 @@
            $rutaArchivo = "../xml/01-01-00".$IdMov."_".$SecSRI.".XML";
            $archivo = fopen($rutaArchivo, "w");
            fwrite($archivo,$archivoXML);
-           fclose($archivo);	
+           fclose($archivo);
            $archivoXML="";
            $strFacturasXML="";
            $archivo=null;
            $contadorArchivos++;
-        
+
            //$array_archivos[$contadorArchivos-1]=$puroarchivo; //$arr [$contadorArchivos-1]=$rutaArchivo;
            //$array_archivos
-        
+
            /*for($j=0;$j<$contadorArchivos;$j++)
            {
               //echo $array_archivos[$j];
               header("Content-disposition: attachment; filename=".$array_archivos[$j]);
               header("Content-type: MIME");
-              readfile($array_archivos[$j]);   
+              readfile($array_archivos[$j]);
 
            }
 
          // header('Location:Mensajes.php?mensaje=XML generados exitosamente&Destino=../inicio/menu.php' );*/
   }
 
-  
+
 ?>
 <!DOCTYPE html>
 <html>

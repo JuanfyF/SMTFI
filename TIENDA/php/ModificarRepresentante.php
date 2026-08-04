@@ -1,5 +1,5 @@
 <?php
-    SESSION_START();
+    session_start();
 
     if(!isset($_SESSION['user']))
     {
@@ -7,15 +7,17 @@
     }
     else
     {
-       
-       include("Conexion.php");    
+
+       include("Conexion.php");
 
        #btener datos de los tickets
        $v_IdRepresentante=$_REQUEST['IdRepresentante'];
        //echo $v_usuario;
        #Obtengo informacion del usuario
-       $Sql="Select * from representantes where IdRepresentante=$v_IdRepresentante";
-       $rs=  mysqli_query($conexion,$Sql);
+       $stmt=$conexion->prepare("Select * from representantes where IdRepresentante=?");
+       $stmt->bind_param("i",$v_IdRepresentante);
+       $stmt->execute();
+       $rs=$stmt->get_result();
        $regRepresentante=mysqli_fetch_assoc($rs);
        //Datos alumnos para mostrar
             $v_descEstado='';
@@ -30,13 +32,14 @@
             $v_Estado=$regRepresentante['estado'];
             $ListaEstado='';
             if($v_Estado=='A'){ $v_descEstado='Activo';}else{$v_descEstado='Inctivo';}
-            $ListaEstado.="<option value='".$v_Estado."' Selected>".$v_descEstado."</option>";
+            $ListaEstado.="<option value='".htmlspecialchars($v_Estado)."' Selected>".htmlspecialchars($v_descEstado)."</option>";
             $ListaEstado.="<option value='A' >ACTIVO</option>";
             $ListaEstado.="<option value='I' >INACTIVO</option>";
 
     }
  ?>
-       
+
+
 
 
 <head>
@@ -59,7 +62,7 @@
        <section   style="color:#0080FF; background-color: #FFBF00; font-family:Verdana ;" />
             <h2 align=left>&nbspMODIFICAR REPRESENTANTE
                <?php echo "<button class='btn btn-primary btn-lg' title='Regresar' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none' onClick='window.location=\"ConsultaRepresentantes.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
-               <?php          
+               <?php
                echo "<button id='btn_grabar' class='btn btn-primary btn-lg' title='Grabar' onclick='' type='submit' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none'><span class='glyphicon glyphicon-floppy-save'></span></button>";
                ?>
             </h2>
@@ -67,45 +70,45 @@
         <div class="form-row">
           <div class="form-group col-md-12">
             <label style='color:#0080FF' for="f_cedula">&nbsp&nbspId Representante:&nbsp&nbsp</label>
-            <input style='color:#0080FF' type="text" class="form-control" id="IdRepresentante" name='IdRepresentante' value='<?php echo $v_IdRepresentante;?> ' readonly > 
+            <input style='color:#0080FF' type="text" class="form-control" id="IdRepresentante" name='IdRepresentante' value='<?php echo htmlspecialchars($v_IdRepresentante);?> ' readonly >
           </div>
         </div>
        <div class="form-row">
           <div class="form-group col-md-12">
             <label style='color:#0080FF' for="f_cedula">&nbsp&nbspCédula:&nbsp&nbsp</label>
-            <input style='color:#0080FF' type="text" class="form-control" id="Cedula" name='Cedula' placeholder="Cédula" value='<?php echo $v_Cedula;?> '>
+            <input style='color:#0080FF' type="text" class="form-control" id="Cedula" name='Cedula' placeholder="Cédula" value='<?php echo htmlspecialchars($v_Cedula);?> '>
           </div>
         </div>
         <div class="form-row">
           <div class="form-group col-md-6">
             <label style='color:#0080FF'  for="f_apellidos">&nbsp&nbspApellidos: </label>
-            <input style='color:#0080FF' type="text" class="form-control" id="Apellidos" name='Apellidos' placeholder="Apellidos" value='<?php echo $v_Apellidos;?> '>
+            <input style='color:#0080FF' type="text" class="form-control" id="Apellidos" name='Apellidos' placeholder="Apellidos" value='<?php echo htmlspecialchars($v_Apellidos);?> '>
           </div>
         </div>
         <div class="form-row">
           <div class="form-group col-md-6">
             <label style='color:#0080FF'  for="f_nombres">&nbsp&nbspNombres:</label>
-            <input style='color:#0080FF' type="text" name='Nombres' class="form-control" id="Nombres" placeholder="Nombres" value='<?php echo $v_Nombres;?> '>
+            <input style='color:#0080FF' type="text" name='Nombres' class="form-control" id="Nombres" placeholder="Nombres" value='<?php echo htmlspecialchars($v_Nombres);?> '>
           </div>
         </div>
         <div class="form-row">
           <div class="form-group col-md-4">
             <label style='color:#0080FF' for="Celular">Celular:</label>
-            <input style='color:#0080FF' type='text' class="form-control" id="Celular" name='Celular' required value='<?php echo $v_Celular;?> '>
-          </div>          
+            <input style='color:#0080FF' type='text' class="form-control" id="Celular" name='Celular' required value='<?php echo htmlspecialchars($v_Celular);?> '>
+          </div>
           <div class="form-group col-md-8">
             <label style='color:#0080FF' for="Direccion">Direccion:</label>
-            <input style='color:#0080FF' type='text' class="form-control" id="Direccion" name='Direccion' required value='<?php echo $v_Direccion;?> '>
+            <input style='color:#0080FF' type='text' class="form-control" id="Direccion" name='Direccion' required value='<?php echo htmlspecialchars($v_Direccion);?> '>
           </div>
-        </div>  
+        </div>
         <div class="form-row">
           <div class="form-group col-md-4">
             <label style='color:#0080FF' for="inputState">Telefonos :</label>
-            <input style='color:#0080FF' type='text' class="form-control" id="Telefonos" name='Telefonos' required value='<?php echo $v_Telefonos;?> '>
+            <input style='color:#0080FF' type='text' class="form-control" id="Telefonos" name='Telefonos' required value='<?php echo htmlspecialchars($v_Telefonos);?> '>
           </div>
           <div class="form-group col-md-4">
             <label style='color:#0080FF' for="Representante">Email:</label>
-            <input style='color:#0080FF' type='text' class="form-control" id='Email' name='Email' value='<?php echo $v_Email;?> '>
+            <input style='color:#0080FF' type='text' class="form-control" id='Email' name='Email' value='<?php echo htmlspecialchars($v_Email);?> '>
           </div>
           <div class="form-group col-md-4">
               <label  style='color:#0080FF' for="estado">Estado:</label>
@@ -113,7 +116,7 @@
                   <?php echo $ListaEstado;?>
               </select>
             </div>
-        </div> 
+        </div>
     </form>
    </div>
  </section>

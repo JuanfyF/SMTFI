@@ -1,6 +1,6 @@
 <?php
 
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
@@ -14,22 +14,16 @@
        $Estado         = $_POST['estadocategoria'];
        $v_usuarioGraba = $_SESSION['user'];
 
-        $SqlUpdate="update categorias set DescripcionCategoria                    =       '$DescCategoria',
-                                            EstadoCategoria         =       '$Estado',
-                                            aud_usuario_proc        =       '$v_usuarioGraba',
-                                            aud_fecha_proc          =        now()
-                                where IdCategoria = $IdCategoria ";
+        $stmt=$conexion->prepare("update categorias set DescripcionCategoria=?,EstadoCategoria=?,aud_usuario_proc=?,aud_fecha_proc=now() where IdCategoria=?");
+        $stmt->bind_param("sssi",$DescCategoria,$Estado,$v_usuarioGraba,$IdCategoria);
 
-
-
-            if ($conexion->query($SqlUpdate)==TRUE)
+            if ($stmt->execute())
             {
               header('Location:Mensajes.php?mensaje=Categoria actualizado exitosamente&Destino=ConsultaCategorias.php' );
             }
             else
             {
-                echo "Error: ".$SqlUpdate."<br>".$conexion->error;
+                echo "Error: ".$conexion->error;
             }
             $conexion->close();
         }
-       

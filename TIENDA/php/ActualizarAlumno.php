@@ -1,6 +1,6 @@
 <?php
 
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
@@ -9,7 +9,7 @@
     {
 
             include("Conexion.php");
- 
+
             $v_IdAlumno                 = $_POST['IdAlumno'];
             $v_Cedula                   = $_POST['Cedula'];
             $v_Apellidos                = $_POST['Apellidos'];
@@ -30,35 +30,18 @@
             $v_Enfermedad               = $_POST['Enfermedad'];
             $v_Estado                   = $_POST['Estado'];
             $v_Beca                     = $_POST['beca'];
-            
-            $SqlUpdateAlumnos="update alumnos set   Apellidos              = '$v_Apellidos',
-                                                    Nombres                = '$v_Nombres',
-                                                    LugarNacimiento        = '$v_LugarNacimiento',
-                                                    FechaNacimiento        = '$v_FechaNacimiento',
-                                                    IdRepresentante        = $v_IdRepresentante,
-                                                    IdParentesco           = $v_IdParentesco,
-                                                    Sexo                   = '$v_Sexo',
-                                                    direccion1             = '$v_Direccion',
-                                                    TelefonoConvencional1  = '$v_Telefono',
-                                                    TelefonoMovil          = '$v_TelefonoMovil',
-                                                    PersonaContacto        = '$v_PersonaContacto',
-                                                    PersonaContactoTelefono= '$v_PersonaContactoTelefono',
-                                                    Mail                   = '$v_Email',
-                                                    idEtnia                =  $v_Etnia,
-                                                    Enfermedades           = '$v_Enfermedad',
-                                                    Estado                 = '$v_Estado',
-                                                    IdBeca                 =  $v_Beca
-                                                      where IdAlumno       =  $v_IdAlumno " ;
-                    
-            if ($conexion->query($SqlUpdateAlumnos)==TRUE)
-            {    
+
+            $stmt=$conexion->prepare("update alumnos set Apellidos=?,Nombres=?,LugarNacimiento=?,FechaNacimiento=?,IdRepresentante=?,IdParentesco=?,Sexo=?,direccion1=?,TelefonoConvencional1=?,TelefonoMovil=?,PersonaContacto=?,PersonaContactoTelefono=?,Mail=?,idEtnia=?,Enfermedades=?,Estado=?,IdBeca=? where IdAlumno=?");
+            $stmt->bind_param("sssssiissssssisssi",$v_Apellidos,$v_Nombres,$v_LugarNacimiento,$v_FechaNacimiento,$v_IdRepresentante,$v_IdParentesco,$v_Sexo,$v_Direccion,$v_Telefono,$v_TelefonoMovil,$v_PersonaContacto,$v_PersonaContactoTelefono,$v_Email,$v_Etnia,$v_Enfermedad,$v_Estado,$v_Beca,$v_IdAlumno);
+
+            if ($stmt->execute())
+            {
                  header('Location:Mensajes.php?mensaje=Alumno grabado exitosamente&Destino=ConsultaAlumnos.php' );
             }
             else
             {
-                echo "Error: ".$SqlUpdateAlumnos."<br>".$conexion->error;
+                echo "Error: ".$conexion->error;
             }
-            
+
             $conexion->close();
         }
-       

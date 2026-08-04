@@ -1,0 +1,36 @@
+# Dependencias
+/vendor/
+/node_modules/
+TIENDA/inicio/vendors/
+
+# Variables de entorno (credenciales)
+.env
+.env.local
+.env.production
+TIENDA/.env
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+/.idea/
+/.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Archivos comprimidos
+*.rar
+*.zip
+*.tar.gz
+
+# Logs
+*.log
+npm-debug.log*
+
+# PHPUnit
+.phpunit.result.cache
+.phpunit.cache/

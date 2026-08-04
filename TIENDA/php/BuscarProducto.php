@@ -1,36 +1,38 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $v_numCedula='';
         $v_nombres='';
         $v_valor='';
-        
+
 
 
         $x_usuario    =   $_SESSION['user'];
         $x_IdAlmacen  =   $_SESSION['idalmacen'];
-        $sql="SELECT * from systemprofile where IdEmpresa=$x_IdAlmacen";        
-        $rs       =  mysqli_query($conexion, $sql);
-        $registro =  mysqli_fetch_assoc($rs);
+        $stmt = $conexion->prepare("SELECT * FROM systemprofile WHERE IdEmpresa=?");
+        $stmt->bind_param("i", $x_IdAlmacen);
+        $stmt->execute();
+        $rs = $stmt->get_result();
+        $registro = $rs->fetch_assoc();
+        $stmt->close();
         $cobraIva =  $registro['CobraIva'];
-        $ivaActual=  $registro['VigenteIva']; 
+        $ivaActual=  $registro['VigenteIva'];
 
         $IconoCrear='';
         $IconoModificar='';
         $PermisoCrear='';
         $PermisoModificar='';
         $PermisoEliminar='';
-        $sqlattrib="select * from admusuarios a,admtipousuario b,admpermisosprogramas c
-                    where a.UserName = '$x_usuario' 
-                      and a.IdTipoUsuario = b.IdTipoUsuario
-                      and b.IdTipoUsuario = c.IdTipoUsuario";
-        $rsAttrib= mysqli_query($conexion,$sqlattrib);
+        $stmt = $conexion->prepare("SELECT * FROM admusuarios a, admtipousuario b, admpermisosprogramas c WHERE a.UserName = ? AND a.IdTipoUsuario = b.IdTipoUsuario AND b.IdTipoUsuario = c.IdTipoUsuario");
+        $stmt->bind_param("s", $x_usuario);
+        $stmt->execute();
+        $rsAttrib = $stmt->get_result();
         $reg = mysqli_fetch_assoc($rsAttrib);
         if($reg['Crear']=='S')
         {
@@ -55,11 +57,11 @@
           $rsIcono=mysqli_query($conexion,$sqlIconos);
           $regIcono= mysqli_fetch_assoc($rsIcono);
           $IconoEliminar=$regIcono['IconAtributo'];
-        }        
+        }
 
       }
-      header('Content-Type: text/html; charset=UTF-8');  
-  
+      header('Content-Type: text/html; charset=UTF-8');
+
 ?>
 <!DOCTYPE html>
 <html>
@@ -70,7 +72,7 @@
     <style type="text/css">
         .sinborde   { border: 0;   }
         body,select { font-family: arial, 'Times New Roman',Times, serif;
-                      font-size: 12px;} 
+                      font-size: 12px;}
 
     </style>
     <link href="https://fonts.googleapis.com/css?family=Poppins" rel="stylesheet">
@@ -82,7 +84,7 @@
 
 <section>
 
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' >  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' >
       <div class='container'>
         <div class='panel panel-default'>
                     <?php include('headmsg.php'); ?>
@@ -90,11 +92,11 @@
               <?php echo "<button class='btn btn-primary btn-sm' title='Regresar' style='font-size:12px;color:#0080FF;background-color:    #FFFF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
                   <div class="form-row"  >
                     <div class="form-group col-md-5">
                       <label style='color:#0080FF' for='buscar' class=''>Buscar por: </label>
-                      <select style='color:#0080FF' id='BuscarPor' name='BuscarPor' class='form-control'  required >         
+                      <select style='color:#0080FF' id='BuscarPor' name='BuscarPor' class='form-control'  required >
                         <option value='' >Seleccionar</option>
                         <option value='C'>Codigo Barra</option>
                         <option value='N'>Descripción</option>
@@ -105,11 +107,11 @@
                          <input style='color:#0080FF' id='query' type='text' name='query' size='25' class='form-control' onkeyup="buscarRegistros();" >
                      </div>
                      <input type='hidden' id='NumeroFilas' name='NumeroFilas' value='0'/>
-                   </div>            
-               </div>          
-          </div>              
-       </div>            
-    </div>   
+                   </div>
+               </div>
+          </div>
+       </div>
+    </div>
 
   <div class="container">
     <div class='panel panel-default'>
@@ -121,24 +123,23 @@
                            border-collapse: collapse;
                            width: 80%;
                            font-size: 12px;}
-            </style>   
+            </style>
 
             <thead class='fixedHeader' >
               <tr>
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='4%' align="center"><b><center>#</center></b></th>
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='5%'><b><center>Id</center></b></th>
-                <th bgcolor='#FFFF00' style='color: #0080FF' width='9%'><b><center>Barras</center></b></th>                
+                <th bgcolor='#FFFF00' style='color: #0080FF' width='9%'><b><center>Barras</center></b></th>
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='40%'><b><center>Descripción</center></b></th>
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='7%'><b><center>P.V.Pdd.</center></b></th>
                 <th bgcolor='#FFFF00' style='color: #0080FF' width='12%'><b><center>Marca</center></b></th>
 
                 <?php
-                    //$strsql     =  "select * from almacenes where EstadoAlmacen='A'"; 
-                    echo $strsql;
+                    //$strsql     =  "select * from almacenes where EstadoAlmacen='A'";
                     $rs         =  mysqli_query($conexion,$strsql);
                     while ($regBodegas =  mysqli_fetch_array($rs))
                     {
-                      echo "<th bgcolor='#FFFF00' style='color: #0080FF' width='7%'><b><center>Stock ".$regBodegas['IdBodega']."</center></b></th>";
+                      echo "<th bgcolor='#FFFF00' style='color: #0080FF' width='7%'><b><center>Stock ".htmlspecialchars($regBodegas['IdBodega'], ENT_QUOTES, 'UTF-8')."</center></b></th>";
                     }
 
                  ?>
@@ -149,7 +150,7 @@
             </thead>
             <tbody id='respuesta'>
             </tbody>
-        </table>    
+        </table>
      </div>
   </div>
 </div>
@@ -167,7 +168,7 @@
 
      var j=0;
     // alert(numFilas);
-      //    
+      //
     // alert('hola');
     // alert(numFilas);
     //alert(numFilas);
@@ -179,7 +180,7 @@
 
      }
      //buscarRegistros();
-                
+
    }
    function buscarRegistros(){
      // alert('presiona');
@@ -192,7 +193,7 @@
       //alert('buscandio refosotros');
    //   alert('presiono00');
 
-     if(longitud > 3) 
+     if(longitud > 3)
      {
 
 
@@ -223,13 +224,13 @@
                           "<td style='color:#000000'>"+data.CodigoBarra[i]+"</td>"+
                           "<td style='color:#000000'>"+data.Descripcion[i]+"</td>"+
                           "<td style='color:#000000'>"+data.Pvp[i]+"</td>"+
-                          "<td style='color:#000000'>"+data.Marca[i]+"</td>"+     
-                          "<td style='color:#000000'>"+data.SaldoLocal1[i]+"</td>"+                          
+                          "<td style='color:#000000'>"+data.Marca[i]+"</td>"+
+                          "<td style='color:#000000'>"+data.SaldoLocal1[i]+"</td>"+
                           "<td style='color:#000000'>"+data.SaldoLocal2[i]+"</td>"+
                           "<td style='color:#000000'><a href=ModificarProducto.php?IdReferencia="+data.IdReferencia[i]+"><span title='Modificar'><img src='../img/editar.gif'></span></a><a href='#' onClick=popup_detalle('"+data.IdReferencia[i]+"') ><span title='Detalle del Prodcuto'><img src='../img/detallepro.png'></span></a></td></tr> ";
                          $('#respuesta').append(html);
                    }
-                  }                  
+                  }
                 })
                 .done(function() {
                   console.log("success");
@@ -239,17 +240,17 @@
                 })
                 .always(function() {
                   console.log("complete");
-                });                        
+                });
      }
     }
     /*$(document).ready(function() {
 
        // $('#query').keydown(buscarRegistros);
          //$('#query').onchange(buscarRegistros);
-         //$('#query').keypress(buscarRegistros); 
+         //$('#query').keypress(buscarRegistros);
          //$('#query').keyup(buscarRegistros);
-       
-          
+
+
 
     })*/
 

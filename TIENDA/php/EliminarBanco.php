@@ -1,30 +1,30 @@
 <?php
 
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
     }
     else
     {
+        require_once __DIR__ . '/csrf.php';
+        verify_csrf();
         include("Conexion.php");
 
        $IdBanco    = $_REQUEST['IdBanco'];
-       $v_usuarioGraba = $_SESSION['user'];
 
-        $SqlUpdate="update bancos set   EstadoBanco         =       'X'
-                                where IdBanco = $IdBanco ";
+        $stmt = $conexion->prepare("UPDATE bancos SET EstadoBanco = 'X' WHERE IdBanco = ?");
+        $stmt->bind_param("i", $IdBanco);
 
-
-
-            if ($conexion->query($SqlUpdate)==TRUE)
+            if ($stmt->execute())
             {
               header('Location:Mensajes.php?mensaje=Banco eliminado exitosamente&Destino=ConsultaBancos.php' );
             }
             else
             {
-                echo "Error: ".$SqlUpdate."<br>".$conexion->error;
+                echo "Error: ".$stmt->error;
             }
+            $stmt->close();
             $conexion->close();
         }
-       
+

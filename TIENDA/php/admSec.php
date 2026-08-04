@@ -1,12 +1,12 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $xIdAlmacen = $_SESSION['idalmacen'];
         $v_usuario =  $_SESSION['user'];
 
@@ -16,11 +16,10 @@
         $PermisoCrear='';
         $PermisoModificar='';
         $PermisoEliminar='';
-        $sqlattrib="select * from admusuarios a,admtipousuario b,admpermisosprogramas c
-                    where a.UserName = '$v_usuario' 
-                      and a.IdTipoUsuario = b.IdTipoUsuario
-                      and b.IdTipoUsuario = c.IdTipoUsuario";
-        $rsAttrib= mysqli_query($conexion,$sqlattrib);
+        $stmt = $conexion->prepare("SELECT * FROM admusuarios a, admtipousuario b, admpermisosprogramas c WHERE a.UserName = ? AND a.IdTipoUsuario = b.IdTipoUsuario AND b.IdTipoUsuario = c.IdTipoUsuario");
+        $stmt->bind_param("s", $v_usuario);
+        $stmt->execute();
+        $rsAttrib = $stmt->get_result();
         $reg = mysqli_fetch_assoc($rsAttrib);
         if($reg['Crear']=='S')
         {
@@ -45,16 +44,16 @@
           $rsIcono=mysqli_query($conexion,$sqlIconos);
           $regIcono= mysqli_fetch_assoc($rsIcono);
           $IconoEliminar=$regIcono['IconAtributo'];
-        }        
-        
+        }
+
         $sql="SELECT * from systemprofile ";
         $rs       =  mysqli_query($conexion, $sql);
         $registro =  mysqli_fetch_assoc($rs);
         $cobraIva =  $registro['CobraIva'];
-        $ivaActual=  $registro['VigenteIva']; 
+        $ivaActual=  $registro['VigenteIva'];
         $periodoLectivo = $registro['PeriodoLectivoActual'];
 
- 
+
       }
 
 
@@ -69,7 +68,7 @@
 <body >
 
 <section>
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'>
       <div class='container'>
         <div class='panel panel-default'>
                               <?php include('headmsg.php'); ?>
@@ -82,7 +81,7 @@
                   <button class='btn btn-primary btn-sm' title='Buscar Producto' style='font-size:18px;color:#0080FF;background-color:    #FFBF00;border:none' onClick="window.location='BuscarProducto.php'" type='button'> <span class='fa fa-search'></span> </button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
         <div id='tableContainer' class='tablaContainer'>
             <style>
                 table {
@@ -100,15 +99,15 @@
                     <th  bgcolor='#FFFF00' style='color: #0080FF' width='25%'><b><center>Razón Social</center></b></th>
                     <th  bgcolor='#FFFF00' style='color: #0080FF' width='13%'><b><center>R.U.C.</center></b></th>
                     <th  bgcolor='#FFFF00' style='color: #0080FF' width='14%'><b><center>Tipo Documento</center></b></th>
-                    <th  bgcolor='#FFFF00' style='color: #0080FF' width='10%'><b><center>No Interno</center></b></th>     
+                    <th  bgcolor='#FFFF00' style='color: #0080FF' width='10%'><b><center>No Interno</center></b></th>
                     <th  bgcolor='#FFFF00' style='color: #0080FF' width='10%'><b><center>Secuencial SRI</center></b></th>
-                    <th  bgcolor='#FFFF00' style='color: #0080FF' width='10%'><b><center>Estado</center></b></th>                                        
+                    <th  bgcolor='#FFFF00' style='color: #0080FF' width='10%'><b><center>Estado</center></b></th>
                     <th  bgcolor='#FFFF00' style='color: #0080FF' width='14%'><b><center>Acciones</center></b></th>
-                                            
+
                 </tr>
             </thead>
             <tbody class='scrollContent'  >
-                <?php 
+                <?php
                     $contador=0;
                     $StrSql="Select almacenes.IdAlmacen IdAlmacen,srisecuencial.IdTipoDocumento IdTipDoc,DescripcionAlmacen,RUC,DescripcionTipoDocumento, ".
                             " IdMovInterno,SecuencialSRI,'A' Estado,NombreEmpresa ".
@@ -117,7 +116,7 @@
                             "   and srisecuencial.IdAlmacen =  almacenes.IdAlmacen ".
                             "   and tipodocumento.IdTipoDocumento= srisecuencial.IdTipoDocumento order by almacenes.IdAlmacen,srisecuencial.IdTipoDocumento";
 
-               
+
                     $ResultSet=  mysqli_query($conexion, $StrSql);
                     while($registro=  mysqli_fetch_array($ResultSet))
                     {
@@ -126,60 +125,60 @@
                       $SqlEstados="SELECT * FROM admestados WHERE IdEstado='$v_Estado'";
                       $rsestados= mysqli_query($conexion,$SqlEstados);
                       $regEstados = mysqli_fetch_assoc($rsestados);
-                      $descEstado = $regEstados['DescripcionEstado'];
-                      if ($v_usuario=='admin')
-                      {   
-                           echo  
+                       $descEstado = $regEstados['DescripcionEstado'];
+                       if ($v_usuario=='admin')
+                       {
+                           echo
                             "<tr>".
-                              "<td style='color: #045FB4'>".utf8_encode($registro['DescripcionAlmacen'])."</td>". 
-                              "<td style='color: #045FB4'>".utf8_encode($registro['NombreEmpresa'])."</td>".
-                              "<td style='color: #045FB4'>".$registro['RUC']."</td>".                          
-                              "<td style='color: #045FB4'>".$registro['DescripcionTipoDocumento']."</td>".
-                              "<td style='color: #045FB4'>".$registro['IdMovInterno']."</td>".  
-                              "<td style='color: #045FB4'><input type='hidden' id='idalmacen".$contador."' value='".$registro['IdAlmacen']."'><input type='hidden' id='idtipdoc".$contador."' value='".$registro['IdTipDoc']."'><input type='number' id='Secuencial".$contador."'  value='".$registro['SecuencialSRI']."'  disabled='yes'></td>".   
+                              "<td style='color: #045FB4'>".htmlspecialchars(utf8_encode($registro['DescripcionAlmacen']))."</td>".
+                              "<td style='color: #045FB4'>".htmlspecialchars(utf8_encode($registro['NombreEmpresa']))."</td>".
+                              "<td style='color: #045FB4'>".htmlspecialchars($registro['RUC'])."</td>".
+                              "<td style='color: #045FB4'>".htmlspecialchars($registro['DescripcionTipoDocumento'])."</td>".
+                              "<td style='color: #045FB4'>".htmlspecialchars($registro['IdMovInterno'])."</td>".
+                              "<td style='color: #045FB4'><input type='hidden' id='idalmacen".$contador."' value='".htmlspecialchars($registro['IdAlmacen'])."'><input type='hidden' id='idtipdoc".$contador."' value='".htmlspecialchars($registro['IdTipDoc'])."'><input type='number' id='Secuencial".$contador."'  value='".htmlspecialchars($registro['SecuencialSRI'])."'  disabled='yes'></td>".
 
-                              "<td style='color: #045FB4'>".$descEstado."</td>".
+                              "<td style='color: #045FB4'>".htmlspecialchars($descEstado)."</td>".
 
                               "<td ><a ><span  style='color: #01DF01' class='glyphicon glyphicon-edit' onClick='habilitaControl(".$contador.")' ></span></a>
-                   
-                             
+
+
                                 &nbsp&nbsp
-                             
+
                                 <a ><span  style='color: #FF0040' class='glyphicon glyphicon-floppy-disk' onClick='actualizaSecuencial(".$contador.")' type='button'></span></a>";
                             "</center></td></tr>";
                     }
                     else
                     {
-                           echo  
+                           echo
                             "<tr>".
-                              "<td style='color: #045FB4'>".utf8_encode($registro['DescripcionAlmacen'])."</td>". 
-                              "<td style='color: #045FB4'>".utf8_encode($registro['NombreEmpresa'])."</td>".
-                              "<td style='color: #045FB4'>".$registro['RUC']."</td>".                          
-                              "<td style='color: #045FB4'>".$registro['DescripcionTipoDocumento']."</td>".
-                              "<td style='color: #045FB4'>".$registro['IdMovInterno']."</td>".  
-                              "<td style='color: #045FB4'><input type='hidden' id='idalmacen".$contador."' value='".$registro['IdAlmacen']."'><input type='hidden' id='idtipdoc".$contador."' value='".$registro['IdTipDoc']."'><input type='number' id='Secuencial".$contador."'  value='".$registro['SecuencialSRI']."'  disabled='yes'></td>".   
+                              "<td style='color: #045FB4'>".htmlspecialchars(utf8_encode($registro['DescripcionAlmacen']))."</td>".
+                              "<td style='color: #045FB4'>".htmlspecialchars(utf8_encode($registro['NombreEmpresa']))."</td>".
+                              "<td style='color: #045FB4'>".htmlspecialchars($registro['RUC'])."</td>".
+                              "<td style='color: #045FB4'>".htmlspecialchars($registro['DescripcionTipoDocumento'])."</td>".
+                              "<td style='color: #045FB4'>".htmlspecialchars($registro['IdMovInterno'])."</td>".
+                              "<td style='color: #045FB4'><input type='hidden' id='idalmacen".$contador."' value='".htmlspecialchars($registro['IdAlmacen'])."'><input type='hidden' id='idtipdoc".$contador."' value='".htmlspecialchars($registro['IdTipDoc'])."'><input type='number' id='Secuencial".$contador."'  value='".htmlspecialchars($registro['SecuencialSRI'])."'  disabled='yes'></td>".
 
-                              "<td style='color: #045FB4'>".$descEstado."</td>".
+                              "<td style='color: #045FB4'>".htmlspecialchars($descEstado)."</td>".
 
                               "<td ><a ><span  style='color: #01DF01' class='glyphicon glyphicon-edit'  ></span></a>
-                   
-                             
+
+
                                 &nbsp&nbsp
-                             
+
                                 <a ><span  style='color: #FF0040' class='glyphicon glyphicon-floppy-disk'  type='button'></span></a>";
-                            "</center></td></tr>";                      
+                            "</center></td></tr>";
                     }
 
                     }
                     if($contador==0)
                     {
-                        echo "<h2>No existen Productos</h2>";   
+                        echo "<h2>No existen Productos</h2>";
                     }?>
-                </tbody>               
+                </tbody>
             </table>
               </div>
-          </div>            
-        </div>   
+          </div>
+        </div>
      </div>
  </form>
 </section>
@@ -192,11 +191,11 @@
   {
      var elemento_1 = "Secuencial"+numero_fila;
 
-    
+
      //document.getElementById(elemento_1).disabled=false;
    //  document.getElementByName(isabled = false;
-     document.getElementById(elemento_1).disabled= false; 
-  //    document.getElementById(elemento_1).disabled= false; 
+     document.getElementById(elemento_1).disabled= false;
+  //    document.getElementById(elemento_1).disabled= false;
 
   }
    function actualizaSecuencial(numero_fila)
@@ -232,15 +231,15 @@
         .always(function() {
           console.log("complete");
         });
-       
-      
+
+
 
 
 
      //document.getElementById(elemento_1).disabled=false;
    //  document.getElementByName(isabled = false;
-     document.getElementById(elemento_1).disabled= true; 
-  //    document.getElementById(elemento_1).disabled= false; 
+     document.getElementById(elemento_1).disabled= true;
+  //    document.getElementById(elemento_1).disabled= false;
 
-  } 
+  }
 </script>

@@ -1,16 +1,16 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       
-       include("Conexion.php");    
+
+       include("Conexion.php");
        $CodigoHtml='' ;
        #btener datos de los tickets
-       
+
 
 
        #Obtener datos de los roles
@@ -22,8 +22,8 @@
            $TipoRol=$reg_Roles['IdTipoUsuario'];
            $NombreRol=$reg_Roles['DescripcionTipoUsuario'];
            $ListaRoles=$ListaRoles.
-              "<option value='".$TipoRol."'>".$NombreRol."</option>";
-       }  
+               "<option value='".htmlspecialchars($TipoRol)."'>".htmlspecialchars($NombreRol)."</option>";
+       }
        $ListaCC='';
        $SqlCC="Select * from admcentrocosto";
        $ResultCC=  mysqli_query($conexion, $SqlCC);
@@ -32,8 +32,8 @@
            $TipoCC=$reg_CC['IdCentroCosto'];
            $NombreCC=$reg_CC['DescripcionCentroCosto'];
            $ListaCC=$ListaCC.
-              "<option value='".$TipoCC."'>".$NombreCC."</option>";
-       }   
+               "<option value='".htmlspecialchars($TipoCC)."'>".htmlspecialchars($NombreCC)."</option>";
+       }
        $ListaEstados='';
        $SqlEstados="SELECT * FROM admestados ";
        $rsestados= mysqli_query($conexion,$SqlEstados);
@@ -43,12 +43,12 @@
            $IdEstado=$regEstados['IdEstado'];
            $DescripcionEstado=$regEstados['DescripcionEstado'];
            $ListaEstados.=
-              "<option value='".$IdEstado."'>".$DescripcionEstado."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdEstado)."'>".htmlspecialchars($DescripcionEstado)."</option>";
+       }
 
-     } 
+     }
  ?>
-       
+
 
 <head>
 			<title> SISTEMA IMPORTBOOKS</title>
@@ -65,16 +65,17 @@
 <!---   <body onload='return inicio(\"\")'>    -->
 <body>
 <section>
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarUsuario.php'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarUsuario.php'>
+      <?php echo csrf_field(); ?>
       <div class='container'>
         <div class='panel panel-default'>
             <?php echo"<div class='panel-heading' style='font-size: 20px;color:#0080FF;font-weight:bold;'>Nuevo Usuario
               <button class='btn btn-primary btn-sm' title='Regresar' style='font-size:16px;color:#0080FF;background-color:    #FFBF00;border:none' onClick='window.location=\"ConsultaUsuarios.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span></button>";?>
             <?php echo"<button class='btn btn-primary btn-sm' title='Grabar' style='font-size:16px;color:#0080FF;background-color:    #FFBF00;border:none' type='submit'> <span class='glyphicon glyphicon-floppy-disk'></span> </button>";?>
-              <button class='btn btn-primary btn-sm' title='Limpiar' style='font-size:16px;color:#0080FF;background-color:#FFBF00;border:none' type='button'><span class='glyphicon glyphicon-refresh'></span> </button>                 
+              <button class='btn btn-primary btn-sm' title='Limpiar' style='font-size:16px;color:#0080FF;background-color:#FFBF00;border:none' type='button'><span class='glyphicon glyphicon-refresh'></span> </button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:75%; float:left; display:block;"> 
+              <div class="panel-body" style="width:75%; float:left; display:block;">
                 <div class="form-row">
                   <div class="form-group col-md-6">
                     <label style='color:#0080FF' for="f_usuario">&nbsp&nbspUsuario:&nbsp&nbsp</label>
@@ -102,7 +103,7 @@
                     <label style='color:#0080FF'  for="f_nombres">&nbsp&nbspCédula:</label>
                     <input style='color:#0080FF' type="text" name='Cedula' class="form-control" id="Cedula" placeholder="No. Cédula">
                   </div>
-                </div>       
+                </div>
                 <div class="form-row">
                   <div class="form-group col-md-6">
                     <label style='color:#0080FF'  for="f_nombres">&nbsp&nbspCentro Costo:</label>
@@ -111,9 +112,9 @@
                         <?php
                            echo $ListaCC;
                          ?>
-                    </select> 
+                    </select>
                   </div>
-                </div>                           
+                </div>
                 <div class="form-row">
                   <div class="form-group col-md-6">
                     <label style='color:#0080FF' for="f_mail">&nbsp&nbsp@Mail:&nbsp&nbsp</label>
@@ -126,7 +127,7 @@
                         <?php
                            echo $ListaRoles;
                          ?>
-                    </select>              
+                    </select>
                   </div>
                 </div>
                 <div class="form-row">
@@ -134,19 +135,19 @@
                     <label style='color:#0080FF'  for="f_telefonos">Teléfonos:</label>
                     <input style='color:#0080FF' type="text" class="form-control" id="Telefonos" name="Telefonos" placeholder="Teléfonos">
                   </div>
-                </div>   
+                </div>
                 <div class="form-row">
                   <div class="form-group col-md-4">
                     <label style='color:#0080FF'  for="f_LugarNacimiento">Lugar Nacimiento:</label>
                     <input style='color:#0080FF' type="text" class="form-control" id="LugarNacimiento" name="LugarNacimiento" placeholder="Lugar Nacimiento">
                   </div>
-                </div>  
+                </div>
                 <div class="form-row">
                   <div class="form-group col-md-4">
                     <label style='color:#0080FF'  for="f_fechaNac">Fecha Nacimiento:</label>
                     <input style='color:#0080FF' type="date" class="form-control" id="fechaNac" name="fechaNac">
                   </div>
-                </div>  
+                </div>
                 <div class="form-row">
                   <div class="form-group col-md-6">
                     <label style='color:#0080FF' for="estado">&nbsp&nbspEstado:</label>
@@ -155,17 +156,16 @@
                         <?php
                            echo $ListaEstados;
                          ?>
-                      </select>          
+                      </select>
                   </div>
                 </div>
-              </div>            
-          </div>   
+              </div>
+          </div>
         </div>
-  
+
  </form>
 </section>
 
 <p style='font-size:16pt;color:red' id='mi_mensaje' name='mi_mensaje'>  </p>
 </body>
 </html>
-   

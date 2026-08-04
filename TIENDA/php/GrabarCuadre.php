@@ -1,11 +1,13 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
     }
     else
     {
+        require_once __DIR__ . '/csrf.php';
+        verify_csrf();
 
         include("Conexion.php");
         #---- Datos del sistema --------------------------#
@@ -27,12 +29,13 @@
 
         if($AsignarCajero=='S')
         {
-          $SqlAsignacion="select IdAsignacion, IdCaja,Base from controlcaja 
-                           where IdAsignacion = '$xIdAsignacion' ";
-          $rsAsignacion=mysqli_query($conexion,$SqlAsignacion);
-          $regAsig=mysqli_fetch_assoc($rsAsignacion);
+          $stmtAsig = $conexion->prepare("SELECT IdAsignacion, IdCaja, Base FROM controlcaja WHERE IdAsignacion = ?");
+          $stmtAsig->bind_param("s", $xIdAsignacion);
+          $stmtAsig->execute();
+          $regAsig = $stmtAsig->get_result()->fetch_assoc();
           $xIdCaja = $reg['IdCaja'];
           $xBase=$reg['Base'];
+          $stmtAsig->close();
           #----------------------------------------------------------------------
           $TipDoc                                 = '1';
           #----------------------------------------------------------------------
@@ -55,54 +58,46 @@
           $xTotal                                = $_POST['Total'];
           $xBase                                 = $_POST['Base'];
 
-          
+
           #########################################################################
-          #---------Inicia la transaccion ----------------------------------------#        
+          #---------Inicia la transaccion ----------------------------------------#
           #########################################################################
           $flagError=0;
           //$conexion->autocommit(FALSE);
           #---Arma sqlInsert para grabar cuadre-----------------------------------#
-          $sqlInsertCuadreManual="INSERT INTO cuadrescaja VALUES($xIdAsignacion,'M',now(),$xValorVentasEfectivo,
-                                  $xCantidadVentasCheques,$xValorVentasCheques,$xCantidadVentasTC,
-                                  $xValorVentasTC,$xCantidadVentasCredito,$xValorVentasCredito,
-                                  $xCantidadVentasVales,$xCantidadVentasVales,$contadorNV,$xTotalNV,$contadorNC,0,
-                                  $xTotal,'$xUsuario',now())";
-                                  echo $sqlInsertCuadreManual;
-          if($conexion->query($sqlInsertCuadreManual)==FALSE)
+          $stmtCuadreM = $conexion->prepare("INSERT INTO cuadrescaja VALUES(?, 'M', now(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, now())");
+          $stmtCuadreM->bind_param("iddddddddddddis", $xIdAsignacion, $xValorVentasEfectivo, $xCantidadVentasCheques, $xValorVentasCheques, $xCantidadVentasTC, $xValorVentasTC, $xCantidadVentasCredito, $xValorVentasCredito, $xCantidadVentasVales, $xValorVentasVales, $contadorNV, $xTotalNV, $contadorNC, $xTotal, $xUsuario);
+          if($stmtCuadreM->execute()==FALSE)
           {
              $flagError=1;
-             $msgError.= "Error al grabar cuadre manual .<br>".$conexion->error;  
-             echo $msgError;            
+             $msgError.= "Error al grabar cuadre manual .<br>".$conexion->error;
           }
-          else
-          { 
+          $stmtCuadreM->close();
+          if($flagError==0)
+          {
             #------Cuadre por sistema------------------------------------#
-            $xSigno             =1;   
-            $xTotalEfectivo     =0;    
-            $xTotalCheque       =0;            
-            $xTotalTC           =0; 
-            $xTotalCredito      =0;           
-            $xTotalVales        =0;       
-            $xSubtotalSistema   =0;        
+            $xSigno             =1;
+            $xTotalEfectivo     =0;
+            $xTotalCheque       =0;
+            $xTotalTC           =0;
+            $xTotalCredito      =0;
+            $xTotalVales        =0;
+            $xSubtotalSistema   =0;
             $xDescuentoSistema  =0;
-            $xImpuestoSistema   =0;        
-            $xTotalSistema      =0;     
-            $xCantidadCheques   =0;        
+            $xImpuestoSistema   =0;
+            $xTotalSistema      =0;
+            $xCantidadCheques   =0;
             $xCantidadTC        =0;
-            $xCantidadCreditos  =0;       
-            $xCantidadVales     =0;    
-            $contadorFA         =0;             
-            $contadorNC         =0; 
+            $xCantidadCreditos  =0;
+            $xCantidadVales     =0;
+            $contadorFA         =0;
+            $contadorNC         =0;
             $contadorNV         =0;
 
-            $strCuadreSistema="SELECT movta.TipDoc as TipDoc,movta.SubTotal as SubTotal,".
-                                   "  movta.Descuento as Descuento,movta.Impuesto as Impto,".
-                                   "  movta.Total as Total,formapagofactura.IdFormaPago as FormaPago,".
-                                   "  formapagofactura.valor as ValorFormaPago ".
-                               " FROM movta, formapagofactura ".
-                               " WHERE movta.IdAsignacion = ".$xIdAsignacion.
-                                " AND formapagofactura.IdMovta = movta.IdMov ";
-              $rsCuadreSistema = mysqli_query($conexion,$strCuadreSistema);     
+            $stmtCuadre = $conexion->prepare("SELECT movta.TipDoc as TipDoc, movta.SubTotal as SubTotal, movta.Descuento as Descuento, movta.Impuesto as Impto, movta.Total as Total, formapagofactura.IdFormaPago as FormaPago, formapagofactura.valor as ValorFormaPago FROM movta, formapagofactura WHERE movta.IdAsignacion = ? AND formapagofactura.IdMovta = movta.IdMov");
+            $stmtCuadre->bind_param("s", $xIdAsignacion);
+            $stmtCuadre->execute();
+            $rsCuadreSistema = $stmtCuadre->get_result();
               while($regCuadreSistema= mysqli_fetch_array($rsCuadreSistema))
               {
                  if($regCuadreSistema['TipDoc']==3){ $contadorNC++; $xSigno=-1;}
@@ -111,28 +106,28 @@
 
                    #---Efectivo------#
                    if($regCuadreSistema['TipDoc']==1 OR $regCuadreSistema['TipDoc']==3)
-                   { 
+                   {
                      if($regCuadreSistema['FormaPago']==1)
                      {
                        $xTotalEfectivo=$xTotalEfectivo+($regCuadreSistema['ValorFormaPago']*$xSigno);
                        $xTotalSistema= $xTotalSistema+($regCuadreSistema['ValorFormaPago']*$xSigno);
-                     }  
+                     }
                    }
                    #----- efectivo NV ------#
                    if($regCuadreSistema['TipDoc']==2)
-                   { 
+                   {
                      if($regCuadreSistema['FormaPago']==1)
                      {
                        $xTotalNV=$xTotalNV+($regCuadreSistema['ValorFormaPago']*$xSigno);
-                     }  
-                   }                   
+                     }
+                   }
                    #---TC------#
                    if($regCuadreSistema['FormaPago']==4)
                    {
                      $xTotalTC=$xTotalTC+($regCuadreSistema['ValorFormaPago']*$xSigno);
                      $xTotalSistema= $xTotalSistema+($regCuadreSistema['ValorFormaPago']*$xSigno);
                      $xCantidadTC++;
-                   }  
+                   }
                    #---Cheques------#
                    if($regCuadreSistema['FormaPago']==5)
                    {
@@ -145,40 +140,37 @@
                      $xTotalCredito=$xTotalCredito+($regCuadreSistema['ValorFormaPago']*$xSigno);
                      $xTotalSistema= $xTotalSistema+($regCuadreSistema['ValorFormaPago']*$xSigno);
                      $xCantidadCreditos++;
-                   }  
-                   $xSigno=1;                              
-               } 
+                   }
+                   $xSigno=1;
+               }
+               $stmtCuadre->close();
                $xTotal=$xTotalEfectivo+$xTotalCheque+$xTotalTC+$xTotalCredito+$xTotalVales+$xBase;
-               $sqlInsertCuadreSistemas="INSERT INTO cuadrescaja VALUES($xIdAsignacion,'S',now(),
-                        $xTotalEfectivo,$xCantidadCheques,$xTotalCheque,$xCantidadTC,
-                                  $xTotalTC,$xCantidadCreditos,$xTotalCredito,
-                                  $xCantidadVales,$xTotalVales,$contadorNV,$xTotalNV,$contadorNC,0,$xTotal,'$xUsuario',now())";
-                                  echo $sqlInsertCuadreSistemas;
-                      if($conexion->query($sqlInsertCuadreSistemas)==TRUE)
+               $stmtCuadreS = $conexion->prepare("INSERT INTO cuadrescaja VALUES(?, 'S', now(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, now())");
+               $stmtCuadreS->bind_param("iddddddddddddis", $xIdAsignacion, $xTotalEfectivo, $xCantidadCheques, $xTotalCheque, $xCantidadTC, $xTotalTC, $xCantidadCreditos, $xTotalCredito, $xCantidadVales, $xTotalVales, $contadorNV, $xTotalNV, $contadorNC, $xTotal, $xUsuario);
+                      if($stmtCuadreS->execute()==TRUE)
                       {
-                          $sqlUpdateControlCaja="UPDATE controlcaja SET EstadoAsignacion='C' 
-                                       WHERE  IdAsignacion=$xIdAsignacion ";
-                          if($conexion->query($sqlUpdateControlCaja)==TRUE)
-                          {  //echo 'grabafo';
-                             //   header('Location:Mensajes.php?mensaje=Cuadre de Caja Generado Exitosamente&Destino=ImpresionCuadre.php?IdAsignacion='.$xIdAsignacion);
+                          $stmtCuadreS->close();
+                          $stmtUpdCaja = $conexion->prepare("UPDATE controlcaja SET EstadoAsignacion = 'C' WHERE IdAsignacion = ?");
+                          $stmtUpdCaja->bind_param("s", $xIdAsignacion);
+                          if($stmtUpdCaja->execute()==TRUE)
+                          {
                              header('Location:MensajesFP.php?mensaje=Cuadre generado exitosamente&Destino=../inicio/menu.php&Destino2=ImpresionCuadre.php?IdAsignacion='.$xIdAsignacion.'&CantFa='.$contadorFA."&CantNc=".$contadorNC."&CantNv=".$contadorNV);
                           }
                           else
                           {
                              $flagError=1;
-                             $msgError= "Error al grabar cuadre caja Automático: .<br>".$sqlUpdateControlCaja." ".$conexion->error;  
-                             echo $msgError;
+                             $msgError= "Error al grabar cuadre caja Automático: .<br>".$conexion->error;
                           }
-  
+                          $stmtUpdCaja->close();
                       }
                       else
                       {
                          $flagError=1;
-                         $msgError= "Error al grabar cuadre caja Automático: .<br>".$sqlInsertCuadreSistemas." ".$conexion->error;  
-                         echo $msgError;            
-                      }                                             
+                         $msgError= "Error al grabar cuadre caja Automático: .<br>".$conexion->error;
+                         $stmtCuadreS->close();
+                      }
               }
-        }    
+        }
 
         else
         {
@@ -194,4 +186,3 @@
            $conexion->commit();
         }
 }
-                                                   

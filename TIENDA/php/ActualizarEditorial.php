@@ -1,12 +1,14 @@
 <?php
 
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
     }
     else
     {
+        require_once __DIR__ . '/csrf.php';
+        verify_csrf();
         include("Conexion.php");
 
        $IdEditorial    = $_POST['IdEditorial'];
@@ -14,22 +16,17 @@
      //  $Estado         = $_POST['Estado'];
        $v_usuarioGraba = $_SESSION['user'];
         #       EstadoEditorial         =       '$Estado',
-        $SqlUpdate="update editorial set DescripcionEditorial                    =       '$DescEditorial',
-                                     
-                                            aud_usuario_proc        =       '$v_usuarioGraba',
-                                            aud_fecha_proc          =        now()
-                                where IdEditorial = $IdEditorial ";
+        $stmt = $conexion->prepare("UPDATE editorial SET DescripcionEditorial = ?, aud_usuario_proc = ?, aud_fecha_proc = now() WHERE IdEditorial = ?");
+        $stmt->bind_param("ssi", $DescEditorial, $v_usuarioGraba, $IdEditorial);
 
-
-
-            if ($conexion->query($SqlUpdate)==TRUE)
+            if ($stmt->execute())
             {
               header('Location:Mensajes.php?mensaje=Editorial actualizado exitosamente&Destino=ConsultaEditoriales.php' );
             }
             else
             {
-                echo "Error: ".$SqlUpdate."<br>".$conexion->error;
+                echo "Error: ".$conexion->error;
             }
+            $stmt->close();
             $conexion->close();
         }
-       

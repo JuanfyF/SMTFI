@@ -1,18 +1,18 @@
 <?php
-    SESSION_START();
-    
+    session_start();
+
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
     }
     else
     {
-       include("Conexion.php");  
+       include("Conexion.php");
        $_usuario=$_SESSION['user'];
     }
 ?>
 <!DOCTYPE html>
-<html lang='es'>            
+<html lang='es'>
     <head>
         <title> SISTEMA ACADEMICO </title>
         <script type='text/javascript' src='../js/funciones.js'>                    </script>
@@ -24,11 +24,11 @@
         <link rel='stylesheet' href='../css/bootstrap.min.css'>
         <link rel='stylesheet' href='../js/alertifyjs/css/alertify.css' />
     </head>
-    <body>   
+    <body>
     <section   style='color:#0080FF; background-color: #FFBF00'>
         <center><h2>CONSULTA DE PERIODOS LECTIVOS
            <?php echo "<button class='btn btn-primary btn-lg' title='Regresar' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
-           <?php          
+           <?php
            echo "<button class='btn btn-primary btn-lg' title='Nuevo' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none' onclick='window.location=\"NuevoPeriodoLectivo.php\"' type='reset' ><span class='glyphicon glyphicon-file'></span></button> ";
            ?>
         </h2></center>
@@ -57,12 +57,12 @@
                 </tr>
             </thead>
             <tbody class='scrollContent'>
-              <?php 
+              <?php
                 $contador=0;
                 $StrSql="SELECT * FROM periodoslectivo";
-          
-          
-           
+
+
+
                 $ResultSet=  mysqli_query($conexion, $StrSql);
                 while($registro=  mysqli_fetch_array($ResultSet))
                 {
@@ -71,22 +71,22 @@
                     $v_DescEstado='CERRADO';
                   }
                   echo "<tr>
-                    <td><center>".$registro['IdPeriodoLectivo']."</center></td>
-                    <td>".$registro['AnioInicial']."</td>
-                    <td>".$registro['AnioFinal']."</td>
-                    <td>".$v_DescEstado."</td>   
-                    <td><center><a href='ModificarPeriodoLectivo.php?IdPeriodoLectivo=".$registro['IdPeriodoLectivo']."'><img src='../img/usuarios.png'></a></center></td>                   
+                    <td><center>".htmlspecialchars($registro['IdPeriodoLectivo'], ENT_QUOTES, 'UTF-8')."</center></td>
+                    <td>".htmlspecialchars($registro['AnioInicial'], ENT_QUOTES, 'UTF-8')."</td>
+                    <td>".htmlspecialchars($registro['AnioFinal'], ENT_QUOTES, 'UTF-8')."</td>
+                    <td>".htmlspecialchars($v_DescEstado, ENT_QUOTES, 'UTF-8')."</td>
+                    <td><center><a href='ModificarPeriodoLectivo.php?IdPeriodoLectivo=".htmlspecialchars($registro['IdPeriodoLectivo'], ENT_QUOTES, 'UTF-8')."'><img src='../img/usuarios.png'></a></center></td>
                   </tr>";
                 }
                 if($contador==0)
                 {
-                    echo "<h2>No existen periodos lectivos</h2>";   
+                    echo "<h2>No existen periodos lectivos</h2>";
                 }
                 echo "</tbody>";
                 ?>
             </table>
            </div>
-           </section>    
+           </section>
         <p style='font-size:16pt;color:red' id='mi_mensaje' name='mi_mensaje'>  </p>
     </body>
 </html>

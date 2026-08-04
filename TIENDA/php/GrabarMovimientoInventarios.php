@@ -1,19 +1,17 @@
-
-<!DOCTYPE html>
-
-
 <?php
 
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
     }
     else
     {
-            include("Conexion.php");  
+            require_once __DIR__ . '/csrf.php';
+            verify_csrf();
+            include("Conexion.php");
             $flagError=0;
-            $conexion->autocommit(FALSE);       
+            $conexion->autocommit(FALSE);
             $x_usuario                  = $_SESSION['user'];
             $x_IdAlmacen                = $_SESSION['idalmacen'];
             $x_NumeroFilas              = $_POST['NumeroFilas'];
@@ -22,172 +20,159 @@
             $x_IdBodegaOrigen           = $_POST['IdBodegaOrigen'];
             $x_IdBodegaDestino          = $_POST['IdBodegaDestino'];
             $x_Observacion              = $_POST['observacion'];
-            $x_Estado                   = 'A';   
+            $x_Estado                   = 'A';
             $x_cantTrx                  = 0;
             $x_cantTrxStock             = 0;
             $x_Costo                    = 0;
-            $sqlTipoMovimiento  = "select * from traslados where IdCodigoTraslado='$x_IdCodigoTraslado'";
-            $rsTipoMovimiento   = mysqli_query($conexion,$sqlTipoMovimiento);
-            $regTipoMovimiento  = mysqli_fetch_assoc($rsTipoMovimiento);
+            $stmtTrasl = $conexion->prepare("SELECT * FROM traslados WHERE IdCodigoTraslado = ?");
+            $stmtTrasl->bind_param("s", $x_IdCodigoTraslado);
+            $stmtTrasl->execute();
+            $regTipoMovimiento = $stmtTrasl->get_result()->fetch_assoc();
+            $stmtTrasl->close();
             #-------GRABA TRASLADO DE SALIDA ------------------------------#
             $xSigno             = $regTipoMovimiento['Signo'];
-            $sqlInsert = "INSERT INTO movimientosinventarios VALUES(0,'$x_IdCodigoTraslado','$x_fecMov', 
-                                                        $x_IdAlmacen,$x_IdBodegaOrigen,$x_IdBodegaOrigen,$x_IdBodegaDestino,
-                                                        '$x_Observacion','$x_Estado',
-                                                        '$x_usuario',DATE_SUB(NOW(), INTERVAL 5 HOUR))"; 
+            $stmt = $conexion->prepare("INSERT INTO movimientosinventarios VALUES(0, ?, ?, ?, ?, ?, ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 5 HOUR))");
+            $stmt->bind_param("ssiiissss", $x_IdCodigoTraslado, $x_fecMov, $x_IdAlmacen, $x_IdBodegaOrigen, $x_IdBodegaOrigen, $x_IdBodegaDestino, $x_Observacion, $x_Estado, $x_usuario);
 
-            if($conexion->query($sqlInsert)==TRUE)
+            if($stmt->execute())
             {
-               $last_id=$conexion->insert_id; 
+               $last_id=$conexion->insert_id;
                $x_IdMovimiento   = $last_id;
-               ############################
-               # Graba detalle            #
-               ############################
 
                $SqlInsertDetalle='';
                $i=0;
 
-               #---------------------------------------------
                for($i=1 ; $i<=$x_NumeroFilas; $i++)
-               {       
+               {
                          $x_Secuencial           = $i;
-                         $x_IdReferencia         = "IdReferencia".$i; 
+                         $x_IdReferencia         = "IdReferencia".$i;
                          $x_Cantidad             = "Cantidad".$i;
 
-                         if (isset($_POST[$x_IdReferencia])) 
+                         if (isset($_POST[$x_IdReferencia]))
                           {
                                  $v_IdReferencia         = $_POST[$x_IdReferencia];
-                                 $v_Cantidad             = $_POST[$x_Cantidad];                            
-                                  
-                                 $x_Saldo                = 0;  // para las 2 tablas referencias y stock
-                                 $x_cantRefe             = 0;  // cantidad de la tabla referencia
-                                 $x_cantStock            = 0;  // cantidad de la tabla stock
+                                 $v_Cantidad             = $_POST[$x_Cantidad];
+
+                                 $x_Saldo                = 0;
+                                 $x_cantRefe             = 0;
+                                 $x_cantStock            = 0;
                                  $x_Costo                = 0;
 
                                  #--------obtengo el costo-------------------------
-                                 $sqlRef     =  "select * from referencias where IdReferencia=$v_IdReferencia";
-                                 $rsRef      =  mysqli_query($conexion, $sqlRef) ;
-                                 $rRef       =  mysqli_fetch_assoc($rsRef);
+                                 $stmtRef = $conexion->prepare("SELECT * FROM referencias WHERE IdReferencia = ?");
+                                 $stmtRef->bind_param("i", $v_IdReferencia);
+                                 $stmtRef->execute();
+                                 $rRef = $stmtRef->get_result()->fetch_assoc();
                                  $x_Costo    =  $rRef['Costo1'];
+                                 $stmtRef->close();
                                  if ($x_Costo ==NULL)
-                                    $x_Costo=0;   
-                                #---------------------------------------------------------------                       
+                                    $x_Costo=0;
+                                #---------------------------------------------------------------
                                 if($v_IdReferencia!=null && $v_Cantidad!=null)
-                                {     
-                                            $sqlStock         =   "SELECT * FROM stock where IdReferencia = $v_IdReferencia and IdAlmacen=$x_IdAlmacen";
-                                            $rs               =   mysqli_query($conexion,$sqlStock);
-                                            $regStock         =   mysqli_fetch_assoc($rs);
-                                            $xIdCodigo        =   $regStock['IdReferencia'];
-                                            $x_cantStock      =   $regStock['Stock']; if($x_cantStock==null){ $x_cantStock=0;}
-                                            $x_cantTrxStock   =   0;
-                                            $x_SaldoStock     =   0;
-                                        
-                                            #---------------------------------------------------------------------------------------------------#
-                                            #  Graba la transaccion en el detalle                   # 
-                                            #---------------------------------------------------------------------------------------------------#
-                                            $SqlInsertDetalle="INSERT INTO movimientosinventariosdetalle VALUES($x_IdMovimiento,
-                                                                           $x_Secuencial,$v_IdReferencia,$v_Cantidad,$x_Costo)"; 
-                                                                           echo       $SqlInsertDetalle;             
-                                              if($conexion->query($SqlInsertDetalle)==TRUE)
+                                {
+                                            $stmtStock = $conexion->prepare("SELECT * FROM stock WHERE IdReferencia = ? AND IdAlmacen = ?");
+                                            $stmtStock->bind_param("ii", $v_IdReferencia, $x_IdAlmacen);
+                                            $stmtStock->execute();
+                                            $rs = $stmtStock->get_result();
+                                            $regStock = mysqli_fetch_assoc($rs);
+                                            $xIdCodigo = $regStock['IdReferencia'];
+                                            $x_cantStock = $regStock['Stock']; if($x_cantStock==null){ $x_cantStock=0;}
+                                            $x_cantTrxStock = 0;
+                                            $x_SaldoStock = 0;
+                                            $stmtStock->close();
+
+                                            $stmtDet = $conexion->prepare("INSERT INTO movimientosinventariosdetalle VALUES(?, ?, ?, ?, ?)");
+                                            $stmtDet->bind_param("iiidd", $x_IdMovimiento, $x_Secuencial, $v_IdReferencia, $v_Cantidad, $x_Costo);
+                                              if($stmtDet->execute())
                                               {
-                                                    # ----- Graba o actualiza en tabla Stock  -----#
-                                                          $x_SaldoStock =   $x_cantStock + ($v_Cantidad * $xSigno);
-                                                          #--------  Graba en tabla stock  
+                                                    $x_SaldoStock = $x_cantStock + ($v_Cantidad * $xSigno);
 
+                                                    $stmtUpdStock = $conexion->prepare("UPDATE stock SET Stock = ? WHERE IdReferencia = ? AND IdAlmacen = ?");
+                                                    $stmtUpdStock->bind_param("dii", $x_SaldoStock, $v_IdReferencia, $x_IdAlmacen);
 
-                                                          $sql="UPDATE stock SET Stock = $x_SaldoStock WHERE IdReferencia=$v_IdReferencia ".
-                                                                 " and IdAlmacen = $x_IdAlmacen";
-                                                          
-                                                          if($conexion->query($sql)==FALSE)
-                                                          {   
-                                                             $flagError=1;
-                                                             $msgError= "Error al actualizar stock: .<br>".$sql." ".$conexion->error;
-                                                          }  
+                                                    if($stmtUpdStock->execute()==FALSE)
+                                                    {
+                                                       $flagError=1;
+                                                       $msgError= "Error al actualizar stock: .<br>".$conexion->error;
+                                                    }
+                                                    $stmtUpdStock->close();
 
-                                                      $sqlInsertHistrx= "INSERT INTO histrx VALUES(0,DATE_SUB(NOW(), INTERVAL 5 HOUR),$v_IdReferencia,".
-                                                                        "$x_IdAlmacen,$x_IdBodegaDestino,$x_IdMovimiento,'$x_IdCodigoTraslado',".
-                                                                        "$v_Cantidad,$x_Costo,$x_IdAlmacen,$x_Costo)";
-                                                      if($conexion->query($sqlInsertHistrx)==FALSE)
-                                                      {
-                                                             $flagError=1;
-                                                             $msgError= "Error al grabar tabla histrx: .<br>".$sqlInsertHistrx.' '.$conexion->error;
-                                                      }
+                                                    $stmtHistrx = $conexion->prepare("INSERT INTO histrx VALUES(0, DATE_SUB(NOW(), INTERVAL 5 HOUR), ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                                                    $stmtHistrx->bind_param("iiiisidii", $v_IdReferencia, $x_IdAlmacen, $x_IdBodegaDestino, $x_IdMovimiento, $x_IdCodigoTraslado, $v_Cantidad, $x_Costo, $x_IdAlmacen, $x_Costo);
+                                                    if($stmtHistrx->execute()==FALSE)
+                                                    {
+                                                           $flagError=1;
+                                                           $msgError= "Error al grabar tabla histrx: .<br>".$conexion->error;
+                                                    }
+                                                    $stmtHistrx->close();
                                               }
                                               else
                                               {
                                                   $flagError=1;
-                                                  $msgError= "Error al grabar movimientosinventariosdetalle: .<br>".$SqlInsertDetalle." ".$conexion->error;
+                                                  $msgError= "Error al grabar movimientosinventariosdetalle: .<br>".$conexion->error;
                                               }
+                                              $stmtDet->close();
                                 }
                           }
 
                }
-               #------------------------------------------------------
             }
             else
             {
                  $flagError=1;
-                 $msgError= "Error al grabar: .<br>".$sqlInsert." ".$conexion->error;
+                 $msgError= "Error al grabar: .<br>".$conexion->error;
             }
-            #-------------graba Traslado de Entrada en bodega destino----------------# 
+            $stmt->close();
+            #-------------graba Traslado de Entrada en bodega destino----------------#
 
             if ($x_IdCodigoTraslado=='TS')
             {
                 $x_IdAlmacenDestino= $x_IdBodegaDestino;
                 $x_Estado = 'P';
                 $x_IdCodigoTrasladoDestino = 'TE';
-                $sqlInsert = "INSERT INTO movimientosinventarios VALUES(0,'$x_IdCodigoTrasladoDestino','$x_fecMov', 
-                                                            $x_IdAlmacenDestino,$x_IdBodegaOrigen,$x_IdBodegaOrigen,$x_IdBodegaDestino,
-                                                            '$x_Observacion','$x_Estado',
-                                                            '$x_usuario',NOW())"; 
-                                                            //     '$x_usuario',DATE_SUB(NOW(), INTERVAL 5 HOUR))"; 
-                                                            echo $sqlInsert;
-                if($conexion->query($sqlInsert)==TRUE)
+                $stmtDest = $conexion->prepare("INSERT INTO movimientosinventarios VALUES(0, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+                $stmtDest->bind_param("ssiiissss", $x_IdCodigoTrasladoDestino, $x_fecMov, $x_IdAlmacenDestino, $x_IdBodegaOrigen, $x_IdBodegaOrigen, $x_IdBodegaDestino, $x_Observacion, $x_Estado, $x_usuario);
+                if($stmtDest->execute())
                 {
-                   $last_idDestino=$conexion->insert_id; 
+                   $last_idDestino=$conexion->insert_id;
                    $x_IdMovimiento2   = $last_idDestino;
-                   ############################
-                   # Graba detalle            #
-                   ############################
                    $SqlInsertDetalle='';
                    $i=0;
                    for($i=1 ; $i<=$x_NumeroFilas; $i++)
-                   {      
+                   {
                        $x_Secuencial           = $i;
-                       $x_IdReferencia         = "IdReferencia".$i; 
+                       $x_IdReferencia         = "IdReferencia".$i;
                        $x_Cantidad             = "Cantidad".$i;
                        $v_IdReferencia         = $_POST[$x_IdReferencia];
                        $v_Cantidad             = $_POST[$x_Cantidad];
-                       $x_Saldo                = 0;  // para las 2 tablas referencias y stock
-                       $x_cantRefe             = 0;  // cantidad de la tabla referencia
-                       $x_cantStock            = 0;  // cantidad de la tabla stock
+                       $x_Saldo                = 0;
+                       $x_cantRefe             = 0;
+                       $x_cantStock            = 0;
                        #--------obtengo el costo-------------------------
-                       $sqlRef     =  "select * from referencias where IdReferencia=$v_IdReferencia";
-                       echo $sqlRef;
-                       $rsRef      =  mysqli_query($conexion, $sqlRef) ;
-                       $rRef       =  mysqli_fetch_assoc($rsRef);
+                       $stmtRef = $conexion->prepare("SELECT * FROM referencias WHERE IdReferencia = ?");
+                       $stmtRef->bind_param("i", $v_IdReferencia);
+                       $stmtRef->execute();
+                       $rRef = $stmtRef->get_result()->fetch_assoc();
+                       $stmtRef->close();
                        $x_Costo    =  $rRef['Costo1'];
 
                        if ($x_Costo ==NULL)
-                          $x_Costo=0;   
+                          $x_Costo=0;
                         #-------------------------------------------------
                        if($v_IdReferencia!=null)
-                       {     
-                            #---------------------------------------------------------------------------------------------------#
-                            #  Graba la transaccion en el detalle                   # 
-                            #---------------------------------------------------------------------------------------------------#
-                            $SqlInsertDetalle="INSERT INTO movimientosinventariosdetalle VALUES($x_IdMovimiento2,
-                                                           $x_Secuencial,$v_IdReferencia,$v_Cantidad,$x_Costo)";                    
-                              if($conexion->query($SqlInsertDetalle)==TRUE)
+                       {
+                            $stmtDet2 = $conexion->prepare("INSERT INTO movimientosinventariosdetalle VALUES(?, ?, ?, ?, ?)");
+                            $stmtDet2->bind_param("iiidd", $x_IdMovimiento2, $x_Secuencial, $v_IdReferencia, $v_Cantidad, $x_Costo);
+                              if($stmtDet2->execute())
                               {
 
                               }
                               else
                               {
                                   $flagError=1;
-                                  $msgError= "Error al grabar movimientosinventariosdetalle: .<br>".$SqlInsertDetalle." ".$conexion->error;
+                                  $msgError= "Error al grabar movimientosinventariosdetalle: .<br>".$conexion->error;
                               }
-
+                              $stmtDet2->close();
                        }
 
                    }
@@ -195,20 +180,21 @@
                 else
                 {
                      $flagError=1;
-                     $msgError= "Error al grabar: .<br>".$sqlInsert." ".$conexion->error;
+                     $msgError= "Error al grabar: .<br>".$conexion->error;
                 }
+                $stmtDest->close();
             }
             #-----FIN DE GRABAR EN EL DESTIBO
 
             if($flagError==0)
             {
-                header('Location:MensajesFP.php?mensaje=Movimiento No. '.$x_IdMovimiento.' ingresada exitosamente&Destino=MovimientosInventarios.php&Destino2=ImpresionMovimiento.php?IdMovimiento='.$x_IdMovimiento);   
+                header('Location:MensajesFP.php?mensaje=Movimiento No. '.$x_IdMovimiento.' ingresada exitosamente&Destino=MovimientosInventarios.php&Destino2=ImpresionMovimiento.php?IdMovimiento='.$x_IdMovimiento);
                   $conexion->commit();
             }
             else
             {
                 echo $msgError;
-                $conexion->rollback(); 
+                $conexion->rollback();
             }
 
 

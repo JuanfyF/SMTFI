@@ -1,24 +1,21 @@
-
-
-
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $v_numCedula='';
         $v_nombres='';
         $v_valor='';
-        
+
         $sql="SELECT * from systemprofile ";
         $rs       =  mysqli_query($conexion, $sql);
         $registro =  mysqli_fetch_assoc($rs);
         $cobraIva =  $registro['CobraIva'];
-        $ivaActual=  $registro['VigenteIva']; 
+        $ivaActual=  $registro['VigenteIva'];
         $periodoLectivo = $registro['PeriodoLectivoActual'];
 
        $ListaColegio='';
@@ -29,13 +26,13 @@
            $IdColegio=$reg_Colegios['IdColegio'];
            $DescColegio=$reg_Colegios['DescripcionColegio'];
            $ListaColegio.=
-              "<option value='".$IdColegio."'>".$DescColegio."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdColegio)."'>".htmlspecialchars($DescColegio)."</option>";
+       }
 
 
       }
-      header('Content-Type: text/html; charset=UTF-8');  
-  
+      header('Content-Type: text/html; charset=UTF-8');
+
 ?>
 <!DOCTYPE html>
 <html>
@@ -53,7 +50,7 @@
     <style type="text/css">
         .sinborde   { border: 0;   }
         body,select { font-family: arial, 'Times New Roman',Times, serif;
-                      font-size: 12px;} 
+                      font-size: 12px;}
 
     </style>
     <link href="https://fonts.googleapis.com/css?family=Poppins" rel="stylesheet">
@@ -65,7 +62,7 @@
 
 <section>
 
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'  action='DescargarXML.php'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data'  action='DescargarXML.php'>
       <div class='container'>
         <div class='panel panel-default'>
             <div class="panel-heading" style="font-size: 20px;color:#0080FF;font-weight:bold;">GENERACION DE ARCHIVOS XML PARA LA FACTURACION ELECTRONICA
@@ -73,7 +70,7 @@
               <button type="submit" class="btn btn-primary btn-sm" title='Descargar Archivo XML' action='DescargarXML.php' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-save'></span></button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
                   <div class="form-row"  >
                     <div class="form-group col-md-5">
                       <label style='color:#0080FF' for='inicio' class=''>Fecha Inicio: </label>
@@ -82,15 +79,15 @@
                     <div class="form-group col-md-5">
                       <label style='color:#0080FF' for='fin' class=''>Fecha Fin: </label>
                       <input style='color:#0080FF' type="date" onkeypress="return pulsar(event)" class="form-control" id="FechaFin" name='FechaFin' required="yes">
-                    </div>   
+                    </div>
                     <div class="form-group col-md-1">
                        <label style='color:#FFFFFF' for="f_buscar">Bus</label>
-                       <button class='btn btn-primary btn-md' name='btnBuscar' id='btnBuscar'  type='button' title='Buscar' onClick='buscarFacturas();' style='color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-search'></span></button>                       
-                    </div>                           
-               </div>          
-          </div>              
-       </div>            
-    </div>   
+                       <button class='btn btn-primary btn-md' name='btnBuscar' id='btnBuscar'  type='button' title='Buscar' onClick='buscarFacturas();' style='color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-search'></span></button>
+                    </div>
+               </div>
+          </div>
+       </div>
+    </div>
   </div>
   <div class="container">
     <div class='panel panel-default'>
@@ -102,7 +99,7 @@
                            border-collapse: collapse;
                            width: 80%;
                            font-size: 12px;}
-            </style>   
+            </style>
 
             <thead class='fixedHeader' >
               <tr>
@@ -117,7 +114,7 @@
             </thead>
             <tbody id='respuesta'>
             </tbody>
-        </table>    
+        </table>
      </div>
   </div>
 </div>
@@ -173,7 +170,7 @@
                    }
                   }
 
-                    
+
                 })
                 .done(function() {
                   console.log("success");
@@ -184,10 +181,10 @@
                 .always(function() {
                   console.log("complete");
                 });
-                        
+
     }
 
-  
+
     $(document).ready(function() {
         $('#btnBuscar').click((setearTabla));
 

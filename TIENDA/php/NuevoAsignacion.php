@@ -1,13 +1,13 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       
-       include("Conexion.php");    
+
+       include("Conexion.php");
        $ListaUsuario='';
        $SqlUsuario="Select * from admusuarios where EstadoUsuario='A'";
        $rs=  mysqli_query($conexion, $SqlUsuario);
@@ -15,8 +15,8 @@
        {
            $IdUsuario=$regUsuario['IdUsuario'];
            $NombreUsuario=$regUsuario['ApellidosUsuario'].' '.$regUsuario['NombresUsuario'];
-           $ListaUsuario.="<option value='".$IdUsuario."'>".$NombreUsuario."</option>";
-       }    
+           $ListaUsuario.="<option value='".htmlspecialchars($IdUsuario)."'>".htmlspecialchars($NombreUsuario)."</option>";
+       }
        $ListaCajas='';
        $SqlCajas="Select * from cajas where EstadoCaja='A'";
        $rs=  mysqli_query($conexion, $SqlCajas);
@@ -24,8 +24,8 @@
        {
            $IdCaja=$regCajas['IdCaja'];
            $DescCaja=$regCajas['DescripcionCaja'];
-           $ListaCajas.="<option value='".$IdCaja."'>".$DescCaja."</option>";
-       } 
+           $ListaCajas.="<option value='".htmlspecialchars($IdCaja)."'>".htmlspecialchars($DescCaja)."</option>";
+       }
        $ListaTurnos='';
        $SqlTurnos="Select * from turnos where EstadoTurno='A'";
        $rs=  mysqli_query($conexion, $SqlTurnos);
@@ -33,8 +33,8 @@
        {
            $IdTurno=$regTurnos['IdTurno'];
            $DescTurno=$regTurnos['HoraInicio'].'-'.$regTurnos['HoraFin'];
-           $ListaTurnos.="<option value='".$IdTurno."'>".$DescTurno."</option>";
-       } 
+           $ListaTurnos.="<option value='".htmlspecialchars($IdTurno)."'>".htmlspecialchars($DescTurno)."</option>";
+       }
 
        $ListaEstados='';
        $SqlEstados="SELECT * FROM admestados ";
@@ -45,12 +45,12 @@
            $IdEstado=$regEstados['IdEstado'];
            $DescripcionEstado=$regEstados['DescripcionEstado'];
            $ListaEstados.=
-              "<option value='".$IdEstado."'>".$DescripcionEstado."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdEstado)."'>".htmlspecialchars($DescripcionEstado)."</option>";
+       }
 
-     } 
+     }
  ?>
-       
+
 
 <head>
 			<title> SISTEMA IMPORTBOOKS</title>
@@ -67,16 +67,16 @@
 <!---   <body onload='return inicio(\"\")'>    -->
 <body>
 <section>
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarAsignacion.php'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarAsignacion.php'>
       <div class='container'>
         <div class='panel panel-default'>
             <?php echo"<div class='panel-heading' style='font-size: 20px;color:#0080FF;font-weight:bold;'>Nuevo Asignación de Cajas
               <button class='btn btn-primary btn-sm' title='Regresar' style='font-size:16px;color:#0080FF;background-color:    #FFBF00;border:none' onClick='window.location=\"ConsultaAsignacion.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span></button>";?>
             <?php echo"<button class='btn btn-primary btn-sm' title='Grabar' style='font-size:16px;color:#0080FF;background-color:    #FFBF00;border:none' type='submit'> <span class='glyphicon glyphicon-floppy-disk'></span> </button>";?>
-              <button class='btn btn-primary btn-sm' title='Limpiar' style='font-size:16px;color:#0080FF;background-color:#FFBF00;border:none' type='button'><span class='glyphicon glyphicon-refresh'></span> </button>                 
+              <button class='btn btn-primary btn-sm' title='Limpiar' style='font-size:16px;color:#0080FF;background-color:#FFBF00;border:none' type='button'><span class='glyphicon glyphicon-refresh'></span> </button>
             </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:75%; float:left; display:block;"> 
+              <div class="panel-body" style="width:75%; float:left; display:block;">
                 <div class="form-row">
                   <div class="form-group col-md-8">
                     <label style='color:#0080FF' for="f_ruc">Caja</label>
@@ -85,7 +85,7 @@
                         <?php
                            echo $ListaCajas;
                          ?>
-                    </select> 
+                    </select>
                   </div>
                   <div class="form-group col-md-8">
                     <label style='color:#0080FF' for="inputPassword4">Cajero:</label>
@@ -94,23 +94,23 @@
                         <?php
                            echo $ListaUsuario;
                          ?>
-                    </select> 
+                    </select>
                   </div>
                 </div>
                 <div class="form-row">
-                  <div class="form-group col-md-6">	
+                  <div class="form-group col-md-6">
                     <label style='color:#0080FF' for="Turno">Turno:</label>
                     <select style='color:#0080FF' id='IdTurno' name='IdTurno' class="form-control" id="cc" required>
                         <option value=''>Seleccionar</option>
                         <?php
                            echo $ListaTurnos;
                          ?>
-                    </select> 
+                    </select>
                   </div>
-                  <div class="form-group col-md-6">	
+                  <div class="form-group col-md-6">
                     <label style='color:#0080FF' for="Turno">Fecha Asignación:</label>
                     <input style='color:#0080FF' type="date" class="form-control" id="FechaAsignacion" name="FechaAsignacion" placeholder="Fecha Asignación">
-                  </div>                  
+                  </div>
                 </div>
 
 
@@ -118,16 +118,15 @@
                   <div class="form-group col-md-6">
                     <label style='color:#0080FF' for="f_mail">Base:</label>
                     <input style='color:#0080FF' type="number" step="0.01" class="form-control" id="base" name="base" placeholder="Base">
-                  </div>                  
+                  </div>
                 </div>
-              </div>            
-          </div>   
+              </div>
+          </div>
         </div>
-  
+
  </form>
 </section>
 
 <p style='font-size:16pt;color:red' id='mi_mensaje' name='mi_mensaje'>  </p>
 </body>
 </html>
-   

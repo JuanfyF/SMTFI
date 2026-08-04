@@ -1,18 +1,20 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       include("Conexion.php");    
+       include("Conexion.php");
        $html ='';
        $xIdMov     =   $_REQUEST['IdMov'];
        $xUsuario   =   $_SESSION["user"];
 
-       $sql="Select * from movta where IdMov=$xIdMov ";
-       $rs = mysqli_query($conexion,$sql);
+       $stmt = $conexion->prepare("Select * from movta where IdMov=?");
+       $stmt->bind_param("i", $xIdMov);
+       $stmt->execute();
+       $rs = $stmt->get_result();
        $regMovta= mysqli_fetch_assoc($rs);
        $xIdCliente = $regMovta['IdCliente'];
        $xIdCaja =  $regMovta['IdCaja'];
@@ -27,18 +29,24 @@
        $xSri= $regMovta['FactSri'];
        $xUsuario= $regMovta['aud_usuario_proc'];
 
-       $sql="Select * from colegios where IdColegio=$xIdEmpresa ";
-       $rs1 = mysqli_query($conexion,$sql);
+       $stmt2 = $conexion->prepare("Select * from colegios where IdColegio=?");
+       $stmt2->bind_param("i", $xIdEmpresa);
+       $stmt2->execute();
+       $rs1 = $stmt2->get_result();
        $regColegio= mysqli_fetch_assoc($rs1);
        $xNombreColegio = $regColegio['DescripcionColegio'];
-      
-       $sql="Select * from clientes where IdCliente=$xIdCliente ";
-       $rs2 = mysqli_query($conexion,$sql);
+
+       $stmt3 = $conexion->prepare("Select * from clientes where IdCliente=?");
+       $stmt3->bind_param("i", $xIdCliente);
+       $stmt3->execute();
+       $rs2 = $stmt3->get_result();
        $regCliente= mysqli_fetch_assoc($rs2);
        $xNombreCliente = $regCliente['Apellidos'].' '.$regCliente['Nombres'];
 
-       $sql="Select * from movref where IdMov=$xIdMov ";
-       $rs3 = mysqli_query($conexion,$sql);
+       $stmt4 = $conexion->prepare("Select * from movref where IdMov=?");
+       $stmt4->bind_param("i", $xIdMov);
+       $stmt4->execute();
+       $rs3 = $stmt4->get_result();
        while($regDetalle= mysqli_fetch_array($rs3))
        {
           $xItem = $regDetalle['IdReferencia'];
@@ -48,16 +56,23 @@
           $xDescuento = $regDetalle['Descuento'];
           $xImpuesto = $regDetalle['ValorImpto'];
           $xTotal = $regDetalle['TotalLinea'];
-            $sql="Select * from referencias where IdReferencia=$xItem ";
-            $rs4 = mysqli_query($conexion,$sql);
+            $stmt5 = $conexion->prepare("Select * from referencias where IdReferencia=?");
+            $stmt5->bind_param("i", $xItem);
+            $stmt5->execute();
+            $rs4 = $stmt5->get_result();
             $regProductos= mysqli_fetch_assoc($rs4);
             $xNombreItem = $regProductos['DescripcionReferencia'];
-            $html.="<tr><td>$xItem</td><td>$xNombreItem</td><td>$xPrecio</td><td>$xCantidad</td><td>$xSubTotal</td><td>$xDescuento</td><td>$xImpuesto</td><td>$xTotal</td></tr>";
+            $html.="<tr><td>".htmlspecialchars($xItem)."</td><td>".htmlspecialchars($xNombreItem)."</td><td>".htmlspecialchars($xPrecio)."</td><td>".htmlspecialchars($xCantidad)."</td><td>".htmlspecialchars($xSubTotal)."</td><td>".htmlspecialchars($xDescuento)."</td><td>".htmlspecialchars($xImpuesto)."</td><td>".htmlspecialchars($xTotal)."</td></tr>";
+            $stmt5->close();
        }
+       $stmt->close();
+       $stmt2->close();
+       $stmt3->close();
+       $stmt4->close();
       }
 ?>
 
-       
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -75,66 +90,66 @@
 <!---   <body onload='return inicio(\"\")'>    -->
 <body>
 <section>
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='#'>  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='#'>
       <div class='container'>
           <div class='panel panel-default'>
-            <?php echo "<div class='panel-heading' style='font-size: 12px;color:#0080FF;font-weight:bold;'>CONSULTA DE FACTURA [DETALLE] ";?>  
+            <?php echo "<div class='panel-heading' style='font-size: 12px;color:#0080FF;font-weight:bold;'>CONSULTA DE FACTURA [DETALLE] ";?>
           </div>
           <div class="panel-body">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
                 <div class="form-row">
                   <div class="form-group col-md-4">
                     <label style='color:#0080FF;font-size: 12px' for="IdProducto">No. Mov</label>
-                    <input style='color:#0080FF;font-size: 12px' type="text" class="form-control" id="IdProducto" name="IdProducto" readonly="yes" value='<?php echo $xIdMov;?>' >
+                    <input style='color:#0080FF;font-size: 12px' type="text" class="form-control" id="IdProducto" name="IdProducto" readonly="yes" value='<?php echo htmlspecialchars($xIdMov);?>' >
                   </div>
                   <div class="form-group col-md-4">
                     <label style='color:#0080FF;font-size: 12px' for="codigoBarra">Fecha:</label>
-                    <input style='color:#0080FF;font-size: 12px' type="text" name='codigoBarra' class="form-control" id="codigoBarra"  value='<?php echo $xFecha;?>' readonly="yes">
+                    <input style='color:#0080FF;font-size: 12px' type="text" name='codigoBarra' class="form-control" id="codigoBarra"  value='<?php echo htmlspecialchars($xFecha);?>' readonly="yes">
                   </div>
                 </div>
                 <div class="form-row">
                   <div class="form-group col-md-4">
                     <label style='color:#0080FF;font-size: 12px'  for="f_apellidos">Sec. SRI: </label>
-                    <input style='color:#0080FF;font-size: 12px' type="text" onkeypress="return pulsar(event)" class="form-control" id="nombreProducto" name='nombreProducto' value='<?php echo $xSri;?>' readonly="yes">
+                    <input style='color:#0080FF;font-size: 12px' type="text" onkeypress="return pulsar(event)" class="form-control" id="nombreProducto" name='nombreProducto' value='<?php echo htmlspecialchars($xSri);?>' readonly="yes">
                   </div>
-                </div> 
+                </div>
                 <div class="form-row">
                   <div class="form-group col-md-4">
                     <label style='color:#0080FF;font-size: 12px'  for="f_ISBN">Cliente: </label>
-                    <input style='color:#0080FF;font-size: 12px' type="text" class="form-control" id="isbn" name='isbn' readonly="yes" value='<?php echo $xNombreCliente;?>' >
+                    <input style='color:#0080FF;font-size: 12px' type="text" class="form-control" id="isbn" name='isbn' readonly="yes" value='<?php echo htmlspecialchars($xNombreCliente);?>' >
                   </div>
                 </div>
                 <div class="form-row">
                   <div class="form-group col-md-4">
                     <label style='color:#0080FF;font-size: 12px' for="estado">Colegio:</label>
-                    <input style='color:#0080FF;font-size: 12px' type="text" class="form-control" id="isbn" name='isbn' readonly="yes" value='<?php echo $xNombreColegio;?>' >       
+                    <input style='color:#0080FF;font-size: 12px' type="text" class="form-control" id="isbn" name='isbn' readonly="yes" value='<?php echo htmlspecialchars($xNombreColegio);?>' >
                   </div>
                 </div>
                 <div class="form-row">
                   <div class="form-group col-md-4">
                     <label style='color:#0080FF;font-size: 12px' for="estado">SubTotal:</label>
-                    <input style='color:#0080FF;font-size: 12px' type="text" class="form-control" id="isbn" name='isbn' readonly="yes" value='<?php echo $xSubTotalCab;?>' >       
+                    <input style='color:#0080FF;font-size: 12px' type="text" class="form-control" id="isbn" name='isbn' readonly="yes" value='<?php echo htmlspecialchars($xSubTotalCab);?>' >
                   </div>
-                </div>               
+                </div>
                 <div class="form-row">
                   <div class="form-group col-md-4">
                     <label style='color:#0080FF;font-size: 12px' for="estado">Descuento:</label>
-                    <input style='color:#0080FF;font-size: 12px' type="text" class="form-control" id="isbn" name='isbn' readonly="yes" value='<?php echo $xDescuentoCab;?>' >       
+                    <input style='color:#0080FF;font-size: 12px' type="text" class="form-control" id="isbn" name='isbn' readonly="yes" value='<?php echo htmlspecialchars($xDescuentoCab);?>' >
                   </div>
-                </div>                  
+                </div>
                 <div class="form-row">
                   <div class="form-group col-md-4">
                     <label style='color:#0080FF;font-size: 12px' for="estado">Impuesto:</label>
-                    <input style='color:#0080FF;font-size: 12px' type="text" class="form-control" id="isbn" name='isbn' readonly="yes" value='<?php echo $xImpuestoCab;?>' >       
+                    <input style='color:#0080FF;font-size: 12px' type="text" class="form-control" id="isbn" name='isbn' readonly="yes" value='<?php echo htmlspecialchars($xImpuestoCab);?>' >
                   </div>
                 </div>
                 <div class="form-row">
                   <div class="form-group col-md-4">
                     <label style='color:#0080FF;font-size: 12px' for="estado">Total:</label>
-                    <input style='color:#0080FF;font-size: 12px' type="text" class="form-control" id="isbn" name='isbn' readonly="yes" value='<?php echo $xTotalCab;?>' >       
+                    <input style='color:#0080FF;font-size: 12px' type="text" class="form-control" id="isbn" name='isbn' readonly="yes" value='<?php echo htmlspecialchars($xTotalCab);?>' >
                   </div>
-                </div> 
-              </div>                      
+                </div>
+              </div>
               <div class="form-group col-md-12">
                     <table class='table table-bordered table-hover' style='font-size: 12px' >
                       <thead class='fixedHeader' >
@@ -150,7 +165,7 @@
                           </tr>
                        </thead>
                           <?php echo $html;?>
-                    </table>                        
+                    </table>
               </div>
           </div>
         </div>
@@ -161,4 +176,3 @@
 <p style='font-size:16pt;color:red' id='mi_mensaje' name='mi_mensaje'>  </p>
 </body>
 </html>
-   

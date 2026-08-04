@@ -1,15 +1,14 @@
-
-
-
 <?php
 
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
     }
     else
     {
+        require_once __DIR__ . '/csrf.php';
+        verify_csrf();
         include("Conexion.php");
         include('generaXML.php');
         #---- Datos del sistema --------------------------#
@@ -18,30 +17,37 @@
         $Flag_Error       = '';
         $xIdAsignacion    = 0;
         $xIdCaja          = 1;
-        $sqlProfileSistema= "select * from systemprofile where IdEmpresa=$xIdAlmacen";
-        $rs             = mysqli_query($conexion,$sqlProfileSistema);
-        $reg            = mysqli_fetch_assoc($rs);
+        $stmtProfile = $conexion->prepare("SELECT * FROM systemprofile WHERE IdEmpresa = ?");
+        $stmtProfile->bind_param("i", $xIdAlmacen);
+        $stmtProfile->execute();
+        $reg = $stmtProfile->get_result()->fetch_assoc();
         $IvaActual      = $reg['Iva'];
         $RucEmpresa     = $reg['RUC'];
         $Telefonos      = $reg['Telefonos'];
         $Direccion      = $reg['Direccion'];
         $AsignarCajero  = $reg['AsignarCajero'];
-        $sqlSecSRI      = "select * from srisecuencial where IdAlmacen=$xIdAlmacen and IdTipoDocumento=2 ";
-        $rssri          = mysqli_query($conexion,$sqlSecSRI);
-        $regsri         = mysqli_fetch_assoc($rssri);        
+        $stmtProfile->close();
+        $stmtSri = $conexion->prepare("SELECT * FROM srisecuencial WHERE IdAlmacen = ? AND IdTipoDocumento = 2");
+        $stmtSri->bind_param("i", $xIdAlmacen);
+        $stmtSri->execute();
+        $regsri = $stmtSri->get_result()->fetch_assoc();
         $xSriSecuencial  = $regsri['SecuencialSRI'];
-        $sqlUsuarios    = "select * from admusuarios where username = '$xUsuario'";
-        $rsUsuarios     = mysqli_query($conexion,$sqlUsuarios);
-        $regUsuarios    = mysqli_fetch_assoc($rsUsuarios);
+        $stmtSri->close();
+        $stmtUsuarios = $conexion->prepare("SELECT * FROM admusuarios WHERE username = ?");
+        $stmtUsuarios->bind_param("s", $xUsuario);
+        $stmtUsuarios->execute();
+        $regUsuarios = $stmtUsuarios->get_result()->fetch_assoc();
         $xIdUsuario     = $regUsuarios['IdUsuario'];
+        $stmtUsuarios->close();
         if($AsignarCajero=='S')
         {
-          $SqlAsignacion="select IdAsignacion, IdCaja from controlcaja ".
-                        " where  IdCajero = '$xIdUsuario' and EstadoAsignacion='A' ";
-          $rsAsignacion   = mysqli_query($conexion,$SqlAsignacion);
-          $regAsignacion  = mysqli_fetch_assoc($rsAsignacion);
+          $stmtAsig = $conexion->prepare("SELECT IdAsignacion, IdCaja FROM controlcaja WHERE IdCajero = ? AND EstadoAsignacion = 'A'");
+          $stmtAsig->bind_param("i", $xIdUsuario);
+          $stmtAsig->execute();
+          $regAsignacion = $stmtAsig->get_result()->fetch_assoc();
           $xIdAsignacion  = $regAsignacion['IdAsignacion'];
           $xIdCaja        = $regAsignacion['IdCaja'];
+          $stmtAsig->close();
         }
         else
         {
@@ -87,9 +93,11 @@
         $flagError=0;
         $conexion->autocommit(FALSE);
         #-----------------Graba Cabercera ----------------------------------#
-        $sqlInsert="INSERT INTO movta VALUES($TipDoc,$xIdCaja,0,now(),$xSubtotal,$xDescuento,$xIva,$xTotalFactura,$xIdAsignacion,$xIdAlmacen,$xIdCliente,$xIdEmpresa,$xSriSecuencial,'A','$xUsuario',now())";
-        if($conexion->query($sqlInsert)==TRUE)
+        $stmtMovta = $conexion->prepare("INSERT INTO movta VALUES(?, ?, 0, now(), ?, ?, ?, ?, ?, ?, ?, ?, ?, 'A', ?, now())");
+        $stmtMovta->bind_param("siidddiiiiis", $TipDoc, $xIdCaja, $xSubtotal, $xDescuento, $xIva, $xTotalFactura, $xIdAsignacion, $xIdAlmacen, $xIdCliente, $xIdEmpresa, $xSriSecuencial, $xUsuario);
+        if($stmtMovta->execute())
         {
+          $stmtMovta->close();
           $last_id=$conexion->insert_id;
           #----------Graba detalle------------------
           $sqlInsertDetalle='';
@@ -101,57 +109,60 @@
           {
                 $j++;
                 #------Tabla referencias -------#
-                $sqlReferencias     = "select * from referencias where IdReferencia=".$xReferencias[$i];
-                $rs                 = mysqli_query($conexion,$sqlReferencias);
-                $reg                = mysqli_fetch_assoc($rs);
+                $stmtRef = $conexion->prepare("SELECT * FROM referencias WHERE IdReferencia = ?");
+                $stmtRef->bind_param("i", $xReferencias[$i]);
+                $stmtRef->execute();
+                $reg = $stmtRef->get_result()->fetch_assoc();
                 $xCostoVenta        = $reg['CostoPromedio'];
                 $xStockReferencia   = $reg['Stock'];
                 $IdMov              = $last_id;
                 $stockReferencias   = $reg['Stock']-$xCantidades[$i];
+                $stmtRef->close();
                 #-----------------Tabla Stock ------------------------#
-                $sqlStock     = "select * from stock where IdAlmacen=$xIdAlmacen AND IdBodega=$xIdAlmacen AND IdReferencia=$xReferencias[$i]";
-                $rsStock      = mysqli_query($conexion,$sqlStock);
-                $regStock     = mysqli_fetch_assoc($rsStock);                
-                $stock        = $regStock['stock']-$xCantidades[$i];
-                $sqlInsertDetalle   = "INSERT INTO movref VALUES($xIdAlmacen,'$TipDoc',$xIdCaja,$IdMov,$j,$xReferencias[$i],$xCantidades[$i],$xPrecios[$i],$xTotalBrutoLinea[$i],$xDescuentoLinea[$i],$xSubtotalLinea[$i],$xIvaLinea,$xTotalLinea[$i],$IvaActual,0,$xCostoVenta)";
-                  
-                    if($conexion->query($sqlInsertDetalle)==TRUE)
+                $stmtStock = $conexion->prepare("SELECT * FROM stock WHERE IdAlmacen = ? AND IdBodega = ? AND IdReferencia = ?");
+                $stmtStock->bind_param("iii", $xIdAlmacen, $xIdAlmacen, $xReferencias[$i]);
+                $stmtStock->execute();
+                $regStock = $stmtStock->get_result()->fetch_assoc();
+                $stock = $regStock['stock']-$xCantidades[$i];
+                $stmtStock->close();
+
+                $stmtDet = $conexion->prepare("INSERT INTO movref VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)");
+                $stmtDet->bind_param("isiiiiddddddddd", $xIdAlmacen, $TipDoc, $xIdCaja, $IdMov, $j, $xReferencias[$i], $xCantidades[$i], $xPrecios[$i], $xTotalBrutoLinea[$i], $xDescuentoLinea[$i], $xSubtotalLinea[$i], $xIvaLinea, $xTotalLinea[$i], $IvaActual, $xCostoVenta);
+
+                    if($stmtDet->execute())
                     {
-                        $sqlUpdateStock="UPDATE stock SET stock=$stock WHERE IdAlmacen='1' AND IdBodega='1' AND IdReferencia=$xReferencias[$i]"; 
-                        if($conexion->query($sqlUpdateStock)==TRUE)
+                        $stmtDet->close();
+                        $stmtUpdStock = $conexion->prepare("UPDATE stock SET stock = ? WHERE IdAlmacen = '1' AND IdBodega = '1' AND IdReferencia = ?");
+                        $stmtUpdStock->bind_param("di", $stock, $xReferencias[$i]);
+                        if($stmtUpdStock->execute()==TRUE)
                         {
-                        }   
+                        }
                         else
                         {
                              $flagError=1;
                              $msgError.= "Error al grabar stock: .<br>".$conexion->error;
                         }
+                        $stmtUpdStock->close();
 
 
                         #---------Graba en histrx -----------------------------
-                        $sqlInsertHistrx= "INSERT INTO histrx VALUES('0',now(),$xReferencias[$i],$xIdAlmacen,$xIdAlmacen,$IdMov,'NV',$xCantidades[$i],$xCostoVenta,$xIdAlmacen,$xCostoVenta)";
-                        if($conexion->query($sqlInsertHistrx)==TRUE)
+                        $stmtHistrx = $conexion->prepare("INSERT INTO histrx VALUES(0, now(), ?, ?, ?, ?, 'NV', ?, ?, ?, ?)");
+                        $stmtHistrx->bind_param("iiiididii", $xReferencias[$i], $xIdAlmacen, $xIdAlmacen, $IdMov, $xCantidades[$i], $xCostoVenta, $xIdAlmacen, $xCostoVenta);
+                        if($stmtHistrx->execute()==TRUE)
                         {
-                           $sqlUpdateSecSRI="UPDATE srisecuencial SET SecuencialSRI=$xSriSecuencial+1,IdMovInterno=$IdMov  where IdTipoDocumento=2 and IdAlmacen=$xIdAlmacen";
-                            if($conexion->query($sqlUpdateSecSRI)==TRUE)
+                           $stmtHistrx->close();
+                           $stmtUpdSri = $conexion->prepare("UPDATE srisecuencial SET SecuencialSRI = ?+1, IdMovInterno = ? WHERE IdTipoDocumento = 2 AND IdAlmacen = ?");
+                            $stmtUpdSri->bind_param("iii", $xSriSecuencial, $IdMov, $xIdAlmacen);
+                            if($stmtUpdSri->execute()==TRUE)
                             {
                               $msgError='';
-                            }   
+                            }
                             else
                             {
                                  $flagError=1;
                                  $msgError.= "Error al actualizar serial SRI: .<br>".$conexion->error;
                             }
-
-                          /* $sqlUpdateSecSRI="UPDATE SriSecuencial SET SecuencialSRI=$xSriSecuencial+1,IdMovInterno=$IdMov";
-                            if($conexion->query($sqlUpdateSecSRI)==TRUE)
-                            {
-                            }   
-                            else
-                            {
-                                 $flagError=1;
-                                 $msgError.= "Error al actualizar serial SRI: .<br>".$conexion->error;
-                            }*/
+                            $stmtUpdSri->close();
 
                         }
                         else
@@ -165,6 +176,7 @@
                     {
                         $flagError=1;
                         $msgError="Error al grabar detalle de factura";
+                        $stmtDet->close();
                     }
           }
           ####################################################################
@@ -177,42 +189,37 @@
                 $j++;
                 $sqlInsertFormasPago='';
                 $sqlInsertCtasxCobrar='';
+                $okFormaPago = FALSE;
                 switch ($xFormasPago[$i])
                 {
                   case '1':
-                    $sqlInsertFormasPago="INSERT INTO formapagofactura (IdAlmacen,TipDoc,IdMovta,IdSecuencial,IdFormaPago,
-                                                                Valor,aud_usuario_proc,aud_fecha_proc,Estado)
-                                        VALUES($xIdAlmacen,'$TipDoc',$IdMov,$j,$xFormasPago[$i],
-                                            $xValoresFormasPago[$i],'$xUsuario',now(),'A')";
+                    $stmtFP = $conexion->prepare("INSERT INTO formapagofactura (IdAlmacen,TipDoc,IdMovta,IdSecuencial,IdFormaPago, Valor,aud_usuario_proc,aud_fecha_proc,Estado) VALUES(?, ?, ?, ?, ?, ?, ?, now(), 'A')");
+                    $stmtFP->bind_param("isiiids", $xIdAlmacen, $TipDoc, $IdMov, $j, $xFormasPago[$i], $xValoresFormasPago[$i], $xUsuario);
+                    $okFormaPago = TRUE;
                     break;
-                  case '4':   #---
-                       $sqlInsertFormasPago="INSERT INTO formapagofactura(IdAlmacen,TipDoc,IdMovta,IdSecuencial,IdFormaPago,
-                                                  IdBanco,Numero,Valor,aud_usuario_proc,aud_fecha_proc,Estado)
-                                        VALUES($xIdAlmacen,'$TipDoc',$IdMov,$j,$xFormasPago[$i],$xBancos[$i],
-                                                $xNumerosTarjetas[$i],$xValoresFormasPago[$i],'$xUsuario',now(),'A')";
+                  case '4':
+                    $stmtFP = $conexion->prepare("INSERT INTO formapagofactura(IdAlmacen,TipDoc,IdMovta,IdSecuencial,IdFormaPago, IdBanco,Numero,Valor,aud_usuario_proc,aud_fecha_proc,Estado) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, now(), 'A')");
+                    $stmtFP->bind_param("isiiiisds", $xIdAlmacen, $TipDoc, $IdMov, $j, $xFormasPago[$i], $xBancos[$i], $xNumerosTarjetas[$i], $xValoresFormasPago[$i], $xUsuario);
+                    $okFormaPago = TRUE;
                     break;
                   case '5':
-                       $sqlInsertFormasPago="INSERT INTO formapagofactura VALUES($xIdAlmacen,'$TipDoc',$IdMov,$j,$xFormasPago[$i],
-                                    $xBancos[$i],$xTarjetas[$i],$xNumerosTarjetas[$i],$xValoresFormasPago[$i],
-                                    '$xUsuario',now(),'A')";  
+                    $stmtFP = $conexion->prepare("INSERT INTO formapagofactura VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now(), 'A')");
+                    $stmtFP->bind_param("isiiiisids", $xIdAlmacen, $TipDoc, $IdMov, $j, $xFormasPago[$i], $xBancos[$i], $xTarjetas[$i], $xNumerosTarjetas[$i], $xValoresFormasPago[$i], $xUsuario);
+                    $okFormaPago = TRUE;
                     break;
                   case '7':
-                       $sqlInsertFormasPago="INSERT INTO formapagofactura(IdAlmacen,TipDoc,IdMovta,IdSecuencial,IdFormaPago,
-                                                  Valor,aud_usuario_proc,aud_fecha_proc,Estado)
-                                        VALUES($xIdAlmacen,'$TipDoc',$IdMov,$j,$xFormasPago[$i],
-                                                $xValoresFormasPago[$i],'$xUsuario',now(),'A')";      
-                        $sqlInsertCtasxCobrar="INSERT INTO ctasxcobrar(
-                          IdMov,TipDoc,IdEmpresa,IdCliente,IdAlmacen,FechaMov,ValorFactura,Estado,aud_usuario_proc,aud_fecha_proc)
-                                        VALUES(
-                          $IdMov,'$TipDoc',$xIdEmpresa,$xIdCliente,$xIdAlmacen,now(),$xTotalFactura,'P','$xUsuario',now())";
-
+                    $stmtFP = $conexion->prepare("INSERT INTO formapagofactura(IdAlmacen,TipDoc,IdMovta,IdSecuencial,IdFormaPago, Valor,aud_usuario_proc,aud_fecha_proc,Estado) VALUES(?, ?, ?, ?, ?, ?, ?, now(), 'A')");
+                    $stmtFP->bind_param("isiiids", $xIdAlmacen, $TipDoc, $IdMov, $j, $xFormasPago[$i], $xValoresFormasPago[$i], $xUsuario);
+                    $okFormaPago = TRUE;
+                    $stmtCxC = $conexion->prepare("INSERT INTO ctasxcobrar(IdMov,TipDoc,IdEmpresa,IdCliente,IdAlmacen,FechaMov,ValorFactura,Estado,aud_usuario_proc,aud_fecha_proc) VALUES(?, ?, ?, ?, ?, now(), ?, 'P', ?, now())");
+                    $stmtCxC->bind_param("isiiids", $IdMov, $TipDoc, $xIdEmpresa, $xIdCliente, $xIdAlmacen, $xTotalFactura, $xUsuario);
                    break;
                 }
-                if ($conexion->query($sqlInsertFormasPago)==TRUE)
-                {  //if($j==$xNumeroFormasPago)
+                if ($okFormaPago && $stmtFP->execute()==TRUE)
+                {
                     if($xFormasPago[$i]=='7')
                     {
-                      if ($conexion->query($sqlInsertCtasxCobrar)==TRUE)
+                      if ($stmtCxC->execute()==TRUE)
                       {
                       }
                       else
@@ -220,37 +227,39 @@
                         $flagError=1;
                         $msgError=$conexion->error;
                       }
+                      $stmtCxC->close();
                     }
-                }   
+                    $stmtFP->close();
+                }
                 else
                 {   $flagError=1;
-                    $msgError= "cuantas formas de pago ".$xNumeroFormasPago." Error al grabar formas de Pago: .<br>".$sqlInsertFormasPago.' '.$conexion->error;
-                }  
-          } 
+                    $msgError= "cuantas formas de pago ".$xNumeroFormasPago." Error al grabar formas de Pago: .<br>".$conexion->error;
+                }
+          }
           #-------------- F i n   d e   F o r m a s   d e   P a g o   -------#
-          
-          #-------------graba numeros de serie -------------------------------------
-          
-          $sqlInsertNumerosSerie=" INSERT INTO ventasitemsseries SELECT $IdMov,IdAlmacen,IdReferencia,NumeroSerie,UserName,DATE_SUB(NOW(), INTERVAL 5 HOUR) from tmp_numeros_serie".
-                                  " WHERE IdAlmacen = $xIdAlmacen ".
-                                  "   AND UserName = '$xUsuario' ";
-                if ($conexion->query($sqlInsertNumerosSerie)==TRUE)
-                {  //if($j==$xNumeroFormasPago)
 
-                }   
+          #-------------graba numeros de serie -------------------------------------
+
+          $stmtSeries = $conexion->prepare("INSERT INTO ventasitemsseries SELECT ?, IdAlmacen, IdReferencia, NumeroSerie, UserName, DATE_SUB(NOW(), INTERVAL 5 HOUR) FROM tmp_numeros_serie WHERE IdAlmacen = ? AND UserName = ?");
+          $stmtSeries->bind_param("iis", $IdMov, $xIdAlmacen, $xUsuario);
+                if ($stmtSeries->execute()==TRUE)
+                {
+
+                }
                 else
-                {   
+                {
                   $flagError=1;
-                    echo $sqlInsertNumerosSerie;
-                    $msgError= "Error al grabar los numeros de Serie ".$sqlInsertNumerosSerie." Error al grabar números de Serie: ".$sqlInsertNumerosSerie.' '.$conexion->error;
-                }                   
-          #-------------------------------------------------------------------------               
+                    $msgError= "Error al grabar los numeros de Serie ".$conexion->error;
+                }
+                $stmtSeries->close();
+          #-------------------------------------------------------------------------
           #-------------------------------------------------------------------
-        } 
+        }
         else
-        { 
+        {
           $flagError=1;
-          $msgError.= $xSriSecuencial.' '.$sqlSecSRI." Error al grabar movta de Pago: .<br>". $sqlInsert. '  '.$conexion->error;
+          $msgError.= $xSriSecuencial.' '." Error al grabar movta de Pago: .<br>". $conexion->error;
+          $stmtMovta->close();
         }
         if($msgError==null)
         {
@@ -267,4 +276,3 @@
         }
         echo $msgError;
     }
-    

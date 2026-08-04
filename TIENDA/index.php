@@ -1,17 +1,21 @@
 <?php
+session_start();
+include('./php/Security/SecurityHeaders.php');
+$securityHeaders = new \Security\SecurityHeaders();
+$securityHeaders->sendAll();
+include('./php/Conexion.php');
+include('./php/csrf.php');
+
 if(!isset($_SESSION['user']))
 {
-  @session_start();
-  include('./php/Conexion.php');
   $sqlAlmacen='select * from almacenes';
   $rs = mysqli_query($conexion,$sqlAlmacen);
   $listaAlmacenes ='';
   while($reg = mysqli_fetch_array($rs))
   {
-    $listaAlmacenes.="<option value='".$reg['IdAlmacen']."'>".$reg['DescripcionAlmacen']."</option>";
+    $listaAlmacenes.="<option value='".htmlspecialchars($reg['IdAlmacen'], ENT_QUOTES, 'UTF-8')."'>".htmlspecialchars($reg['DescripcionAlmacen'], ENT_QUOTES, 'UTF-8')."</option>";
   }
 }
-?>
 <!doctype html>
 <html lang="en">
   <head>
@@ -31,6 +35,7 @@ if(!isset($_SESSION['user']))
 
   <body class="text-center">
     <form class="form-signin" method="post" action="./php/validarUsuario.php">
+      <?php echo csrf_field(); ?>
       <img class="mb-4" src="./assets/img/ATICUSLOGO01.PNG" alt="" width="120" height="120">
       <img class="mb-4" src="./assets/img/alabahia.jpeg" alt="" width="120" height="120">      
       <h1 class="h3 mb-4 font-weight-normal">Bienvenido</h1>

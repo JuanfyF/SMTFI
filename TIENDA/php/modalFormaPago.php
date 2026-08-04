@@ -1,13 +1,13 @@
 ﻿<?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       
-       include("Conexion.php");    
+
+       include("Conexion.php");
        $ListaFormaPago='';
        $SqlFormaPago="Select * from formapago where EstadoFormaPago='A'";
        $ResultFormaPago=  mysqli_query($conexion, $SqlFormaPago);
@@ -17,8 +17,8 @@
            $DescFormaPago=$reg_FormaPago['DescripcionFormaPago'];
            $Icono=$reg_FormaPago['Icono'];
            $ListaFormaPago.=
-              "<option value='".$IdFormaPago."'>".$DescFormaPago."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdFormaPago, ENT_QUOTES, 'UTF-8')."'>".htmlspecialchars($DescFormaPago, ENT_QUOTES, 'UTF-8')."</option>";
+       }
        $ListaBancos='';
        $SqlBancos="Select * from bancos where EstadoBanco='A'";
        $ResultBancos=  mysqli_query($conexion, $SqlBancos);
@@ -27,8 +27,8 @@
            $IdBanco=$reg_Bancos['IdBanco'];
            $DescBanco=$reg_Bancos['DescripcionBanco'];
            $ListaBancos.=
-              "<option value='".$IdBanco."'>".$DescBanco."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdBanco, ENT_QUOTES, 'UTF-8')."'>".htmlspecialchars($DescBanco, ENT_QUOTES, 'UTF-8')."</option>";
+       }
        $ListaTarjetas='';
        $SqlTarjetas="Select * from tarjetas where EstadoTarjeta='A'";
        $ResultTarjetas=  mysqli_query($conexion, $SqlTarjetas);
@@ -37,9 +37,9 @@
            $IdTarjeta=$reg_Tarjetas['IdTarjeta'];
            $DescTarjeta=$reg_Tarjetas['DescripcionTarjeta'];
            $ListaTarjetas.=
-              "<option value='".$IdTarjeta."'>".$DescTarjeta."</option>";
-       }         
-     } 
+               "<option value='".htmlspecialchars($IdTarjeta, ENT_QUOTES, 'UTF-8')."'>".htmlspecialchars($DescTarjeta, ENT_QUOTES, 'UTF-8')."</option>";
+       }
+     }
  ?>
 
 
@@ -54,7 +54,7 @@
 	<link href="https://fonts.googleapis.com/css?family=Poppins" rel="stylesheet">
 	    <link rel='stylesheet' href='../css/bootstrap.css'>
       <link rel='stylesheet' href='../css2/bootstrap.css'>
-         
+
 </head>
 <body onload="copiaValores();">
 
@@ -75,7 +75,7 @@
 	                        <?php
 	                           echo $ListaFormaPago;
 	                         ?>
-	                       </select> 
+	                       </select>
                 	   </div>
                      <div class="form-group col-md-4">
                         <label style='color:#0080FF' >Tarjeta:</label>
@@ -84,7 +84,7 @@
                             <?php
                                echo $ListaTarjetas;
                              ?>
-                        </select> 
+                        </select>
                      </div>
                      <div class="form-group col-md-4">
                         <label style='color:#0080FF' for="Bancos">Banco:</label>
@@ -93,32 +93,32 @@
                             <?php
                                echo $ListaBancos;
                              ?>
-                        </select> 
+                        </select>
                      </div>
 	              </div>
                 <div class="form-row">
                       <div class="form-group col-md-6">
                           <label style='color:#0080FF' for="Bancos">Número:</label>
                           <input type="text" id='numeroTarjeta' name='numeroTarjeta' class="form-control" required size="16">
-                      </div>                 
+                      </div>
                       <div class="form-group col-md-4">
                       	  <label style='color:#0080FF' for="Recibidor">Valor Recibido:</label>
   	                      <input type="number" id='valorRecibido' name='valorRecibido' class="form-control" step="0.01"  >
-  	                  </div>  
+  	                  </div>
   	                  <div class="form-group col-md-2">
 	                       <label style='color:#FFFFFF' for="f_add">add</label>
 	                       <input type='button' name='addFormaPago' id='addFormaPago' class='btn btn-primary btn-sm' value='Add' onclick="addsFormaPago();calculaSaldos();" >
-	                    </div>  	                  
-                </div>    	 
-                <div class="form-row">  
+	                    </div>
+                </div>
+                <div class="form-row">
                       <div class="form-group col-md-4">
                     	   <label style='color:#0080FF' for="Valor">Total a Pagar:</label>
 	                       <input type="number" id='ValorPagar' name='ValorPagar' class="form-control" readonly="yes" >
-	                    </div>	                  	
+	                    </div>
                       <div class="form-group col-md-4">
                       	   <label style='color:#0080FF' for="Cambio">Cambio:</label>
   	                       <input type="number" id='Cambio' name='Cambio' class="form-control" readonly="yes" value='0'>
-  	                  </div>	
+  	                  </div>
                       <div class="form-group col-md-4">
                       	   <label style='color:#0080FF' for="Cambio">Saldo Pendiente:</label>
   	                       <input type="number" id='saldoPendiente' name='saldoPendiente' class="form-control" readonly="yes">
@@ -134,8 +134,8 @@
                         <td width="75%"  style='padding: 5px;'><center> <b>Formas Pago</b></center></td>
                         <td width="20%" style='padding: 5px;'><center>  <b>Valor</b></center></td>
                         <td width="5%" style='padding: 5px;'><center><?php echo $codigoHtml;?></center></td>
-                      </tr>                    
-                    </table>             
+                      </tr>
+                    </table>
                   </div>
 		          <div class="modal-footer">
 		                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
@@ -154,7 +154,7 @@
     var arrNumeroTarjeta=new Array();
     var nfilasFormasPago;
     var IdCliente     = null;
-    var IdEmpresa;  
+    var IdEmpresa;
     var Cedula        = null;
     var nFilasFactura;
     var subTotal ;
@@ -178,7 +178,7 @@
   }
 
   function saveFactura()
-  { 
+  {
      var SaldoPendiente = 0;
      var ValoraPagar    = 0;
      SaldoPendiente  = $('#SaldoPendiente').val();
@@ -228,26 +228,26 @@
 
 
         if(document.getElementById(elementoIdFormaPago))
-        {    
+        {
              nFilasFormaPagoFinal++;
               arrTiposFormaPago.push(document.getElementById(elementoIdFormaPago).value);
         }
          if(document.getElementById(elementoIdBanco))
-        {   
+        {
             arrIdBanco.push(document.getElementById(elementoIdBanco).value);
         }
         if(document.getElementById(elementoIdTarjeta))
-        {      
+        {
             arrIdTarjeta.push(document.getElementById(elementoIdTarjeta).value);
         }
         if(document.getElementById(elementoNumeroTarjeta))
-        {      
+        {
             arrNumeroTarjeta.push(document.getElementById(elementoNumeroTarjeta).value);
         }
         if(document.getElementById(elementoValorFormaPago))
-        {      
+        {
             arrValorFormaPago.push(document.getElementById(elementoValorFormaPago).value);
-        }      
+        }
 
         j++;
     	}
@@ -267,15 +267,15 @@
             arr_elementoIdReferencia.push(document.getElementById(elementoIdReferencia).value);
         }
         if(document.getElementById(elementoPrecio))
-        {      
+        {
             arr_elementoPrecio.push(document.getElementById(elementoPrecio).value);
         }
         if(document.getElementById(elementoCantidad))
-        {      
+        {
             arr_elementoCantidad.push(document.getElementById(elementoCantidad).value);
         }
         if(document.getElementById(elementoTotalBruto))
-        {      
+        {
             arr_elementoTotalBruto.push(document.getElementById(elementoTotalBruto).value);
         }
         if(document.getElementById(elementoDescuento))
@@ -283,11 +283,11 @@
             arr_elementoDescuento.push( document.getElementById(elementoDescuento).value);
         }
         if(document.getElementById(elementoSubtotal))
-        {      
+        {
             arr_elementoSubtotal.push(  document.getElementById(elementoSubtotal).value);
         }
         if(document.getElementById(elementoIva))
-        {      
+        {
             arr_elementoIva.push(document.getElementById(elementoIva).value);
         }
         if(document.getElementById(elementoTotalLinea))
@@ -333,9 +333,9 @@
          if(xhr.readyState==4)
             {
               if(xhr.status==200)
-                { 
+                {
                    datosString    =   this.responseText;
-                   datosArray     =   datosString.split('_;_');  
+                   datosArray     =   datosString.split('_;_');
                    IdCliente      =   datosArray[0];
                    Cedula         =   datosArray[1];
                    //alert("datos string "+ datosString);
@@ -350,7 +350,7 @@
   function grabarFactura(){
         $.ajax({
         type: 'POST',
-        dataType:'html',  
+        dataType:'html',
         url: 'GrabarFactura.php',
         data: { 'formasPago':arrTiposFormaPago,'Bancos': arrIdBanco,'Tarjetas':arrIdTarjeta,
                 'NumerosTarjetas':arrNumeroTarjeta,'ValoresFormasPago':arrValorFormaPago,
@@ -360,12 +360,12 @@
                 'Precios': arr_elementoPrecio,'Cantidad':arr_elementoCantidad,'TotalBruto':arr_elementoTotalBruto,
                 'Descuento': arr_elementoDescuento,'Subtotal':arr_elementoSubtotal,'Iva': arr_elementoIva,
                 'TotalLinea':arr_elementoTotalLinea},
-        success: function(resp){  
+        success: function(resp){
             $("#forma-pago").modal('hide');//ocultamos el modal
             $('body').removeClass('modal-open');
             $('.modal-backdrop').remove();
             alert("La Factura "+resp+" se ha generado con éxito");
-            //window.location="http://www.google.es"; 
+            //window.location="http://www.google.es";
             window.open("ImpresionFactura.php?IdMov="+resp);
             location.reload();
         }

@@ -1,5 +1,5 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
@@ -7,11 +7,14 @@
     else
     {
         $v_usuario=$_SESSION['user'];
-        include("Conexion.php");  
+        include("Conexion.php");
         $xIdFactProv    = $_REQUEST['IdFact'];
         #---- Datos Factura ------------------------------
-        $StrSql="select * from factprov where  IdFacturaProveedor=".$xIdFactProv;
-        $ResultSet= mysqli_query($conexion,$StrSql);
+        $StrSql="select * from factprov where  IdFacturaProveedor=?";
+        $stmt = $conexion->prepare($StrSql);
+        $stmt->bind_param("i", $xIdFactProv);
+        $stmt->execute();
+        $ResultSet= $stmt->get_result();
         $regFactProv= mysqli_fetch_assoc($ResultSet);
         $xIdFactProvSRI                  = $regFactProv['IdFacturaProveedorSRI'];
         $xFechaFactura                   = $regFactProv['Fecha'];
@@ -27,8 +30,11 @@
         $xAuditUsuario           = $regFactProv['aud_usuario_proc'];
         $xAuditFecha             = $regFactProv['aud_fecha_proc'];
         #------- Informacion del proveedor ------------------
-        $StrSql="select * from proveedores where IdProveedor=$xIdProveedor";
-        $ResultSet= mysqli_query($conexion,$StrSql);
+        $StrSql="select * from proveedores where IdProveedor=?";
+        $stmt = $conexion->prepare($StrSql);
+        $stmt->bind_param("i", $xIdProveedor);
+        $stmt->execute();
+        $ResultSet= $stmt->get_result();
         $regProv  = mysqli_fetch_assoc($ResultSet);
         $xRUC               = $regProv['RUC'];
         $xNombreProveedor   = $regProv['DescripcionProveedor'];
@@ -46,7 +52,7 @@
         $xTelefonoEmpresa = $regProfile['Telefonos'];
 
         $CodigoHtml="";
-        $CodigoHtml.="            
+        $CodigoHtml.="
         <!DOCTYPE html>
         <html>
             <head>
@@ -60,7 +66,7 @@
                     #footer .page:after { content: counter(page, upper-arial); }
                     </style>
                     <link href='https://fonts.googleapis.com/css?family=Poppins' rel='stylesheet'>
-                    
+
             </head>
             <body>
                 <div id='header' >
@@ -85,8 +91,11 @@
                             <td><b>Valor</b></td>
                         </tr>";
                              #----- Detalle Factura --------------------------------
-                             $StrSql = "SELECT * FROM factprovdetalle WHERE IdFacturaProveedor = $xIdFactProv";
-                             $rs     = mysqli_query($conexion,$StrSql);
+                             $StrSql = "SELECT * FROM factprovdetalle WHERE IdFacturaProveedor = ?";
+                             $stmt = $conexion->prepare($StrSql);
+                             $stmt->bind_param("i", $xIdFactProv);
+                             $stmt->execute();
+                             $rs = $stmt->get_result();
                              while($regDetalle= mysqli_fetch_array($rs))
                              {
                                 $xSecuencial    = $regDetalle['Secuencial'];
@@ -98,51 +107,34 @@
                                 $xSubtotald     = $regDetalle['Subtotal'];
                                 $xIvad          = $regDetalle['Iva'];
                                 $xTotalLinea    = $regDetalle['TotalLinea'];
-                              
-                                $StrSql = "SELECT DescripcionReferencia FROM referencias WHERE IdReferencia = $xIdReferencia";
-                                $rsRefe             = mysqli_query($conexion,$StrSql);
+
+                                $StrSql = "SELECT DescripcionReferencia FROM referencias WHERE IdReferencia = ?";
+                                $stmtRefe = $conexion->prepare($StrSql);
+                                $stmtRefe->bind_param("i", $xIdReferencia);
+                                $stmtRefe->execute();
+                                $rsRefe             = $stmtRefe->get_result();
                                 $regReferencia      = mysqli_fetch_assoc($rsRefe);
                                 $xDescripcionItem   = $regReferencia['DescripcionReferencia'];
                                 $CodigoHtml.="<tr><td>$xIdReferencia</td><td>$xDescripcionItem</td><td>$xCantidad</td><td>$xPrecioCompra</td><td>$xTotalLinea</td></tr>";
-                                    // impresion de las series
-                                   /* $strSeries="select * from comprasitemsseries where IdMov=$xIdFactProv".
-                                                " and IdReferencia=$xIdReferencia";
-                                    $rsseries = mysqli_query($conexion,$strSeries);
-                                    $CodigoHtml.="<tr><td colspan='5'></td></tr>";
-                                    $CodigoHtml.="<tr><td colspan='5'>Numeros de Serie</td></tr>";
-                                    while($regcomseries= mysqli_fetch_array($rsseries))
-                                    {
-                                        $CodigoHtml.="<tr><td colspan='5'>".$regcomseries['IdNumeroSerie']."</td></tr>";
-                                    }*/
 
-
-                                    $strSeries="select * from comprasitemsseries where IdMov=$xIdFactProv".
-                                                " and IdReferencia=$xIdReferencia";
-                                    $rsseries = mysqli_query($conexion,$strSeries);
+                                    $strSeries="select * from comprasitemsseries where IdMov=? and IdReferencia=?";
+                                    $stmtSeries = $conexion->prepare($strSeries);
+                                    $stmtSeries->bind_param("ii", $xIdFactProv, $xIdReferencia);
+                                    $stmtSeries->execute();
+                                    $rsseries = $stmtSeries->get_result();
                                     $CodigoHtml.="<tr style='font-size: 10px;'><td colspan='5'><b>Números de Serie : </b>";
-                                    // $CodigoHtml.="<tr style='font-size: 10px;'><td colspan='5'>";
                                     $contador=0;
-                                    //$contadorRegistros=0;
                                     $cantidadRegistros = $rsseries->num_rows;
                                     while($regcomseries= mysqli_fetch_array($rsseries))
                                     {
-                                        // $contadorRegistros++;
                                         $contador++;
                                         if($contador<$cantidadRegistros)
                                             $CodigoHtml.=$regcomseries['IdNumeroSerie']." - ";
                                         else
-                                        
+
                                             $CodigoHtml.=$regcomseries['IdNumeroSerie'];
-                                        // $contador=0;
-                                        // $CodigoHtml.="<tr style='font-size: 10px;'><td colspan='5'>";
-                                        
-                                        
                                     }
                                     $CodigoHtml.="</td></tr>";
-
-
-
-
 
                              }
                              $CodigoHtml.="</table>";
@@ -150,20 +142,23 @@
                              $CodigoHtml.="<table width='100%' cellspacing='0' style='font-size: 11px;'>";
                              $CodigoHtml.="<tr><td colspan='4'>Subtotal:  </td><td>$xSubTotal  </td></tr>";
                              $CodigoHtml.="<tr><td colspan='4'>Descuento: </td><td>$xDescuento </td></tr>";
-                             $CodigoHtml.="<tr><td colspan='4'>Impuesto:  </td><td>$xImpuesto  </td></tr>"; 
-                             $CodigoHtml.="<tr><td colspan='4'>Total:     </td><td>$xTotal     </td></tr>"; 
+                             $CodigoHtml.="<tr><td colspan='4'>Impuesto:  </td><td>$xImpuesto  </td></tr>";
+                             $CodigoHtml.="<tr><td colspan='4'>Total:     </td><td>$xTotal     </td></tr>";
                              $CodigoHtml.="</table>";
                              $CodigoHtml.="<br>";
                              $CodigoHtml.="<center>Forma de Pago<center>";
                              $CodigoHtml.="<table width='100%' cellspacing='0' style='font-size: 11px;'>";
                              #------ Formas de Pago----------------
-                             $StrSql = "SELECT * FROM formapagoproveedores WHERE IdFormaPagoProveedor = $xIdFormaPago";
-                             $rsFormaPago    = mysqli_query($conexion,$StrSql);
+                             $StrSql = "SELECT * FROM formapagoproveedores WHERE IdFormaPagoProveedor = ?";
+                             $stmtFormaPago = $conexion->prepare($StrSql);
+                             $stmtFormaPago->bind_param("i", $xIdFormaPago);
+                             $stmtFormaPago->execute();
+                             $rsFormaPago = $stmtFormaPago->get_result();
                              while ($regFormaPagos= mysqli_fetch_array($rsFormaPago))
                              {
                                 $xNombreFormaPago = $regFormaPagos['DescripcionFormaPago'];
                                 $CodigoHtml.="<tr><td>FormaPago</td><td>$xNombreFormaPago</td></tr>";
-                            } 
+                            }
                             $CodigoHtml.="</table>";
                             $CodigoHtml.="<br>";
                             $CodigoHtml.="<table width='100%' cellspacing='0' style='font-size: 11px;>";
@@ -174,8 +169,8 @@
                             $CodigoHtml.="<tr><td >No. Factura Proveedor:</td><td colspan='2'>".$xIdFactProvSRI ."</td></tr>";
                             $CodigoHtml.="<tr><td >No. Ingreso Compra:</td><td colspan='2'>".$xIdFactProv."</td></tr>";
                             $CodigoHtml.="</table>";
-                            $CodigoHtml.="</div></body></html>";   
- 
+                            $CodigoHtml.="</div></body></html>";
+
 
           }
 
@@ -193,11 +188,11 @@
                              $documentopdf->render();
                              //$documentopdf->stream("ComprobanteFactProv_".$xIdFactProv.".pdf");
                              $documentopdf->stream("ComprobanteFact.pdf");
-                            // $documentopdf->stream("ComprobanteFactProv_".$xIdFactProv.".pdf",array("Attachment"=>false)); 
+                            // $documentopdf->stream("ComprobanteFactProv_".$xIdFactProv.".pdf",array("Attachment"=>false));
     /*require_once("dompdf/autoload.inc.php");
         use Dompdf\Dompdf;
     $documentopdf= new DOMPDF();
-    
+
     //$documentopdf->loadHtml($purocodigo);
     $documentopdf->loadHtml(ob_get_clean());
     $documentopdf->loadHtml($CodigoHtml);
@@ -205,5 +200,5 @@
     	  //  ini_set("memory_limit","128M");
     	    $documentopdf->render();
     	 //   $documentopdf->stream("Li.pdf",array("Attachment"=>0));
-    $documentopdf->stream("ComprobanteFactProv_".$xIdFactProv.".pdf",array("Attachment"=>false)); 
+    $documentopdf->stream("ComprobanteFactProv_".$xIdFactProv.".pdf",array("Attachment"=>false));
    */

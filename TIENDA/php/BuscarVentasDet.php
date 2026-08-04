@@ -1,14 +1,15 @@
-
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       header('Content-Type: text/html; charset=UTF-8');  
-       include("Conexion.php");  
+       require_once __DIR__ . '/csrf.php';
+       verify_csrf();
+       header('Content-Type: text/html; charset=UTF-8');
+       include("Conexion.php");
        $_usuario=$_SESSION['user'];
        $xFechaInicio = $_POST['fechaInicio'];
        $xFechaFin    = $_POST['fechaFin'];
@@ -20,27 +21,28 @@
                         "Cantidad,Precio,CostoVenta FROM movta, movref,tipodocumento ,referencias, almacenes".
                   " WHERE movta.TipDoc = tipodocumento.IdTipoDocumento and  movta.IdMov = movref.IdMov ".
                   "  and movref.IdReferencia = referencias.IdReferencia ".
-                    " and  Fecha >='$xFechaInicio' AND Fecha <='$xFechaFin'  ".
+                    " and  Fecha >=? AND Fecha <=?  ".
                    " AND movta.IdAlmacen = almacenes.IdAlmacen ".
                    " order by fecha ";
-                    //echo $strSQl;
-          $rs =  mysqli_query($conexion,$strSQl);
-          while ($reg= mysqli_fetch_assoc($rs) ) 
+          $stmt = $conexion->prepare($strSQl);
+          $stmt->bind_param("ss", $xFechaInicio, $xFechaFin);
+          $stmt->execute();
+          $rs = $stmt->get_result();
+          while ($reg= mysqli_fetch_assoc($rs) )
           {
 
-            $arreglo['DescripcionAlmacen'][]=$reg['DescripcionAlmacen'];   
-            $arreglo['fecha'][]=$reg['aud_fecha_proc'];      
-            $arreglo['DescripcionTipoDocumento'][]=$reg['DescripcionTipoDocumento'];      
-            $arreglo['FactSri'][]=$reg['FactSri'];      
-            $arreglo['IdReferencia'][]=$reg['IdReferencia'];      
-            $arreglo['DescripcionReferencia'][]=$reg['DescripcionReferencia'];      
-            $arreglo['Cantidad'][]=$reg['Cantidad'];      
-            $arreglo['Precio'][]=$reg['Precio'];      
-            $arreglo['CostoVenta'][]=$reg['CostoVenta'];      
+            $arreglo['DescripcionAlmacen'][]=$reg['DescripcionAlmacen'];
+            $arreglo['fecha'][]=$reg['aud_fecha_proc'];
+            $arreglo['DescripcionTipoDocumento'][]=$reg['DescripcionTipoDocumento'];
+            $arreglo['FactSri'][]=$reg['FactSri'];
+            $arreglo['IdReferencia'][]=$reg['IdReferencia'];
+            $arreglo['DescripcionReferencia'][]=$reg['DescripcionReferencia'];
+            $arreglo['Cantidad'][]=$reg['Cantidad'];
+            $arreglo['Precio'][]=$reg['Precio'];
+            $arreglo['CostoVenta'][]=$reg['CostoVenta'];
 
            }
           echo json_encode($arreglo);
 
       }
-
 

@@ -1,13 +1,13 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       
-       include("Conexion.php");    
+
+       include("Conexion.php");
        ###############################################################################
        #Obtener datos de las Etnia                                                   #
        ###############################################################################
@@ -15,9 +15,8 @@
        $rs = mysqli_query($conexion,$sql);
        while($reg =mysqli_fetch_array($rs))
        {
-          $sql="update referencias set Pvp=".$reg['PVP']." where Isbn='".$reg['ISBN']."'";
-          echo $sql;
-          mysqli_query($conexion,$sql);
+           $sql="update referencias set Pvp=".$reg['PVP']." where Isbn='".$reg['ISBN']."'";
+           mysqli_query($conexion,$sql);
           echo ' graba exitosamete ';
        }
 

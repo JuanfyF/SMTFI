@@ -1,18 +1,18 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-       
-       include("Conexion.php");    
+
+       include("Conexion.php");
        ###############################################################################
        #Obtener datos de las Etnia                                                   #
        ###############################################################################
        $ListaCursos='';
- 
+
 
        $Sql="Select c.IdCurso as IdCurso,n.NivelDescripcion as NombreNivel,f.descripcionFormacion as DescFormacion, ".
        				 " c.IdParalelo as IdParalelo ".
@@ -25,14 +25,14 @@
        {
            $IdCurso=$reg['IdCurso'];
            $DescCurso=$reg['NombreNivel'].' '.$reg['IdParalelo'].' '.$reg['DescFormacion'];
-           $ListaCursos.= "<option value='".$IdCurso."' >".$DescCurso."</option>";
-              
-       }           
-      
+           $ListaCursos.= "<option value='".htmlspecialchars($IdCurso, ENT_QUOTES, 'UTF-8')."' >".htmlspecialchars($DescCurso, ENT_QUOTES, 'UTF-8')."</option>";
+
+       }
+
        ###############################################################################################
        #Obtener datos Sexo                                                                           #
        ###############################################################################################
-  
+
        $ListaSexo='';
        $SqlSexo="Select * from Sexo ";
        $ResultSexo=  mysqli_query($conexion, $SqlSexo);
@@ -40,10 +40,10 @@
        {
            $Sexo=$reg_Sexo['IdSexo'];
            $NombreSexo=$reg_Sexo['SexoDescripcion'];
-           $ListaSexo.= "<option value='".$Sexo."' >".$NombreSexo."</option>";
-              
-       }     
-  
+           $ListaSexo.= "<option value='".htmlspecialchars($Sexo, ENT_QUOTES, 'UTF-8')."' >".htmlspecialchars($NombreSexo, ENT_QUOTES, 'UTF-8')."</option>";
+
+       }
+
    }
   ?>
 <!DOCTYPE html>
@@ -63,15 +63,15 @@
 <body>
 
 <section>
-    <div class='container'>   
+    <div class='container'>
     <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action='GrabarRegistroMatricula.php'>
        <section   style='color:#0080FF; background-color: #FFBF00' ;font-family: Verdana' >
             <h2 align=left>&nbspREGISTRO MATRICULA
                <?php echo "<button class='btn btn-primary btn-lg' title='Regresar' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
-               <?php          
+               <?php
                echo "<button id='btn_grabar' class='btn btn-primary btn-lg' title='Grabar' onclick='' type='submit' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none'><span class='glyphicon glyphicon-floppy-save'></span></button>";
                ?>
-               <button class='btn btn-primary btn-lg' title='Limpiar btn-lg' onclick='' type='reset' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none'><span class='glyphicon glyphicon-refresh'></span></button> 
+               <button class='btn btn-primary btn-lg' title='Limpiar btn-lg' onclick='' type='reset' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none'><span class='glyphicon glyphicon-refresh'></span></button>
             </h2>
         </section >
         <input type='hidden' id='IdRepresentante' name='IdRepresentante' value=''/>
@@ -122,11 +122,11 @@
                 <option value=''>Seleccionar</option>
                    <?php echo $ListaCursos;?>
             </select>
-          </div>     
+          </div>
           <div class="form-group col-md-8">
             <label style='color:#0080FF'  for="f_PersonaMatricula">&nbsp&nbspPersona Matricula: </label>
             <input style='color:#0080FF' type="text" class="form-control" id="PersonaMatricula" name='PersonaMatricula' >
-          </div>            	
+          </div>
       </div>
 
     </form>

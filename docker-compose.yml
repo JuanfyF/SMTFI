@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sdfei-app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mysql
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=compuvargas
+      - DB_USERNAME=root
+      - DB_PASSWORD=secret
+      - CACHE_STORE=file
+      - SESSION_DRIVER=file
+      - QUEUE_CONNECTION=sync
+    networks:
+      - sdfei-network
+
+  mysql:
+    image: mariadb:10.11
+    container_name: sdfei-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: compuvargas
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - sdfei-network
+
+volumes:
+  mysql-data:
+
+networks:
+  sdfei-network:
+    driver: bridge

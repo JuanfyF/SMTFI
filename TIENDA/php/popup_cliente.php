@@ -1,9 +1,9 @@
 <?php
-	SESSION_START();
+	session_start();
 	if(!isset($_SESSION['user']))
 	{
 		header("location:../index.php");
-	} 
+	}
 
 ?>
 <html>
@@ -30,7 +30,7 @@
                     width: 100%;
                     font-size: 12px;
                 }
-              </style>	
+              </style>
 				<tr  style='color: #0040FF;background-color:#FFFF00;'>
 					<td width="4%"  style='padding: 5px;'><center> <b> Id </b></center></b> </td>
 					<td width="10%" style='padding: 5px;'><center>  <b> Cedula </b></center></td>
@@ -39,17 +39,21 @@
 				    <td width="20%" style='padding: 5px;'><center>  <b> Email </b></center></td>
 				    <td width="36%" style='padding: 5px;'><center>  <b> Dirección </b></center></td>
 				</tr>
-				<?php
+		<?php
 					if(isset($_GET['q']))
-					{ 
+					{
 					    if($_GET['q']<>"")
 					    {
 					    	$i=0;
 							include("Conexion.php");
-							$query = "SELECT * FROM clientes WHERE Apellidos LIKE '%".$_GET['q']."%' 
-										OR Nombres LIKE '%".$_GET['q']."%' ORDER BY Apellidos, Nombres";
-				
-							$r_query = mysqli_query($conexion,$query);
+							$busqueda = $_GET['q'];
+							$query = "SELECT * FROM clientes WHERE Apellidos LIKE ?
+										OR Nombres LIKE ? ORDER BY Apellidos, Nombres";
+							$stmt = $conexion->prepare($query);
+							$busquedaParam = "%".$busqueda."%";
+							$stmt->bind_param("ss", $busquedaParam, $busquedaParam);
+							$stmt->execute();
+							$r_query = $stmt->get_result();
 							while ($reg=mysqli_fetch_array($r_query) )
 					        {
 					           // $i++;
@@ -61,20 +65,21 @@
 					            $v_Direccion 	= $reg['Direccion'];
 					            $v_Nombres   = str_replace(" ","&nbsp;", $v_Nombres);
 					            //$id=$row{'id'};
-					            echo "<tr OnMouseOver='Resaltar_On(this);' 
-					                      OnMouseOut='Resaltar_Off(this);' 
-					                      OnClick=datos_clientes($v_Id,'$v_Cedula','$v_Nombres','$v_Telefonos','$v_Email','$Direccion')> 
-					                      <td style='color: #0040FF'> &nbsp $v_Id 		    &nbsp </td>
-					                      <td style='color: #0040FF'> &nbsp $v_Cedula 		&nbsp </td>
-					                      <td style='color: #0040FF'> &nbsp $v_Nombres 	&nbsp </td>
-					                      <td style='color: #0040FF'> &nbsp $v_Telefonos 	&nbsp </td>
-					                      <td style='color: #0040FF'> &nbsp $v_Email 	    &nbsp </td>
-					                      <td style='color: #0040FF'> &nbsp $v_Direccion 	&nbsp </td>
+					            echo "<tr OnMouseOver='Resaltar_On(this);'
+					                      OnMouseOut='Resaltar_Off(this);'
+					                      OnClick=datos_clientes(".htmlspecialchars($v_Id).",'".htmlspecialchars($v_Cedula)."','".htmlspecialchars($v_Nombres)."','".htmlspecialchars($v_Telefonos)."','".htmlspecialchars($v_Email)."','".htmlspecialchars($v_Direccion)."')>
+					                      <td style='color: #0040FF'> &nbsp ".htmlspecialchars($v_Id)." 		    &nbsp </td>
+					                      <td style='color: #0040FF'> &nbsp ".htmlspecialchars($v_Cedula)." 		&nbsp </td>
+					                      <td style='color: #0040FF'> &nbsp ".htmlspecialchars($v_Nombres)." 	&nbsp </td>
+					                      <td style='color: #0040FF'> &nbsp ".htmlspecialchars($v_Telefonos)." 	&nbsp </td>
+					                      <td style='color: #0040FF'> &nbsp ".htmlspecialchars($v_Email)." 	    &nbsp </td>
+					                      <td style='color: #0040FF'> &nbsp ".htmlspecialchars($v_Direccion)." 	&nbsp </td>
 					                   </tr>";
 					      	}
+							$stmt->close();
 					    }
-					  }  
-				?>
+					  }
+			?>
 			</table>
 		</form>
 	</body>

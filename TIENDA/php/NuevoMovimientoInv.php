@@ -1,62 +1,67 @@
 <?php
-    SESSION_START();
+    session_start();
     if(!isset($_SESSION['user']))
     {
         header("location:../index.php");
     }
     else
     {
-        include("Conexion.php");   
+        include("Conexion.php");
         $v_numCedula='';
         $v_nombres='';
         $v_valor='';
         $xIdAlmacen = $_SESSION['idalmacen'];
-        #--------datos del local ----------------------------------------
-        $sql="SELECT * from systemprofile where IdEmpresa = $xIdAlmacen";
-        $rs       =  mysqli_query($conexion, $sql);
-        $registro =  mysqli_fetch_assoc($rs);
-        #--------datos del la bodega ----------------------------------------
-        $sql="SELECT * from almacenes where IdAlmacen = $xIdAlmacen";
-        $rsAlmacen       =  mysqli_query($conexion, $sql);
-        $regAlmacen =  mysqli_fetch_assoc($rsAlmacen);      
-        $xIdBodega = $regAlmacen['IdBodega'];  
+        $stmt = $conexion->prepare("SELECT * FROM systemprofile WHERE IdEmpresa = ?");
+        $stmt->bind_param("i", $xIdAlmacen);
+        $stmt->execute();
+        $rs = $stmt->get_result();
+        $registro = $rs->fetch_assoc();
+        $stmt->close();
+        $stmt = $conexion->prepare("SELECT * FROM almacenes WHERE IdAlmacen = ?");
+        $stmt->bind_param("i", $xIdAlmacen);
+        $stmt->execute();
+        $rsAlmacen = $stmt->get_result();
+        $regAlmacen = $rsAlmacen->fetch_assoc();
+        $stmt->close();
+        $xIdBodega = $regAlmacen['IdBodega'];
 
-       #---------Movimientos de inventarios ---------#
-       $SqlTraslados="Select * from traslados where IdCodigoTraslado not in ('NC','CO','VM','TE') and Estado='A' ";       
+       $SqlTraslados="Select * from traslados where IdCodigoTraslado not in ('NC','CO','VM','TE') and Estado='A' ";
        $ResultTraslados=  mysqli_query($conexion, $SqlTraslados);
        while($reg_Traslados=  mysqli_fetch_array($ResultTraslados))
        {
            $IdCodigoTraslado=$reg_Traslados['IdCodigoTraslado'];
            $DescTraslado=$reg_Traslados['DescripcionTraslado'];
            $ListaTraslados.=
-              "<option value='".$IdCodigoTraslado."'>".$DescTraslado."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdCodigoTraslado)."'>".htmlspecialchars($DescTraslado)."</option>";
+       }
        #---------Bodegas de Origen  ---------#
        $ListaB0='';
        $ListaBD='';
-       $SqlBodegas="Select * from bodegas where IdBodega=$xIdBodega ";       
-       $rsBO=  mysqli_query($conexion, $SqlBodegas);
+       $stmt = $conexion->prepare("Select * from bodegas where IdBodega=?");
+       $stmt->bind_param("i", $xIdBodega);
+       $stmt->execute();
+       $rsBO = $stmt->get_result();
        while($rBO=  mysqli_fetch_array($rsBO))
        {
            $IdBodega=$rBO['IdBodega'];
            $DescBodega=$rBO['DescripcionBodega'];
-           $ListaB0.=
-              "<option value='".$IdBodega."'>".$DescBodega."</option>";
-       }  
+            $ListaB0.=
+               "<option value='".htmlspecialchars($IdBodega)."'>".htmlspecialchars($DescBodega)."</option>";
+       }
        #---------Bodegas de destino  ---------#
-       $SqlBodegas="Select * from bodegas "; //where IdBodega $xIdBodega ";       
+       $SqlBodegas="Select * from bodegas "; //where IdBodega $xIdBodega ";
        $rsBD=  mysqli_query($conexion, $SqlBodegas);
        while($rBD=  mysqli_fetch_array($rsBD))
        {
            $IdBodegaD=$rBD['IdBodega'];
            $DescBodegaD=$rBD['DescripcionBodega'];
            $ListaBD.=
-              "<option value='".$IdBodegaD."'>".$DescBodegaD."</option>";
-       }  
+               "<option value='".htmlspecialchars($IdBodegaD)."'>".htmlspecialchars($DescBodegaD)."</option>";
+       }
 
 
        #---------Bodegas de Origen y Destino ---------#
-/*       $SqlBodegas="Select * from bodegas where EstadoBodega='A' ";       
+/*       $SqlBodegas="Select * from bodegas where EstadoBodega='A' ";
        $ResultBodegas=  mysqli_query($conexion, $SqlBodegas);
        while($reg_Bodegas=  mysqli_fetch_array($ResultBodegas))
        {
@@ -64,11 +69,11 @@
            $DescBodega=$reg_Bodegas['DescripcionBodega'];
            $ListaBodegas.=
               "<option value='".$IdBodega."'>".$DescBodega."</option>";
-       }  
+       }
 */
 
       }
-  
+
 ?>
 <!DOCTYPE html>
 <html>
@@ -79,7 +84,7 @@
     <style type="text/css">
         .sinborde   { border: 0;   }
         body,select { font-family: arial, 'Times New Roman',Times, serif;
-                      font-size: 12px;} 
+                      font-size: 12px;}
         input{
           padding: 3px;
           margin: 3px;
@@ -113,7 +118,7 @@
                 width: 400px;
                 float: left;
         }
- 
+
         #sugerencias .suggest-element {
                 background-color: #EEEEEE;
                 border-top: 1px solid #d6d4d4;
@@ -135,17 +140,17 @@
 
 <section>
 
-  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action="GrabarMovimientoInventarios.php" >  
+  <form id='formulario' name='formulario'  role='form' method='POST' enctype='multipart/form-data' action="GrabarMovimientoInventarios.php" >
       <div class='container'>
         <div class='panel panel-default'>
         	          <?php include('headmsg.php'); ?>
             <div class="panel-heading" style="font-size:20px;color:#0080FF;font-weight:bold;">MOVIMIENTOS DE INVENTARIOS (NUEVO)
               <?php echo "<button class='btn btn-primary btn-sm' title='Regresar' style='font-size:12px;color:#0080FF;background-color:    #FFFF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
               <button type="submit" class="btn btn-primary btn-sm" title='Grabar' onClick='trampa();' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-floppy-save'></span></button>
-              <button class='btn btn-primary btn-sm' title='Limpiar btn-sm' onclick='' type='reset' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-refresh'></span></button> 
+              <button class='btn btn-primary btn-sm' title='Limpiar btn-sm' onclick='' type='reset' style='font-size:12px;color:#0080FF;background-color:#FFFF00;border:none'><span class='glyphicon glyphicon-refresh'></span></button>
             </div>
           <div class="panel-body" style="padding: 0px;">
-              <div class="panel-body" style="width:100%; float:left; display:block;"> 
+              <div class="panel-body" style="width:100%; float:left; display:block;">
                   <div class="form-row"  style="padding: 4px;margin: 0px;">
                       <input type='hidden' id='NumeroFilas' name='NumeroFilas' value='0'/>
 
@@ -156,13 +161,13 @@
                             <?php
                                echo $ListaTraslados;
                              ?>
-                        </select> 
+                        </select>
                       </div>
 
                       <div class="form-group col-md-3" style='padding: 4px;margin: 0px;'>
                               <label style='color:#0080FF'  for="FechaMov" >Fecha Movimiento: </label>
                               <input style='color:#0080FF' type="date" onkeypress="return pulsar(event)" class="form-control" id="fecMov" name='fecMov' required="yes">
-                      </div> 
+                      </div>
 
                       <div class="form-group col-md-3" style='padding: 4px;margin: 0px;'>
                         <label style='color:#0080FF'  for="TipoMov">Bodegas Origen:</label>
@@ -170,8 +175,8 @@
                             <?php
                                echo $ListaB0;
                              ?>
-                        </select> 
-                      </div>     
+                        </select>
+                      </div>
 
                       <div class="form-group col-md-3" style='padding: 4px;margin: 0px;'>
                         <label style='color:#0080FF'  for="TipoMov">Bodegas Destino:</label>
@@ -180,20 +185,20 @@
                             <?php
                                echo $ListaBD;
                              ?>
-                        </select> 
-                      </div>                                                                                                  
-                 </div> 
+                        </select>
+                      </div>
+                 </div>
                   <div class="form-row"  >
                       <div class="form-group col-md-12" style='padding: 2px;margin: 0px;'>
                           <label style='color:#0080FF'  for="TipoMov">Observación:</label>
                           <textarea  class="form-control" style="margin: 0px; width: 550px; " name="observacion" placeholder="Ingrese algu comentario u observación"></textarea>
-                      </div>     
+                      </div>
                   </div>
-              </div>        
+              </div>
 
-             </div>              
-          </div>            
-        </div>   
+             </div>
+          </div>
+        </div>
      </div>
 
   <div class="container">
@@ -205,8 +210,8 @@
                   <div class="form-group col-md-2">
                           <input type='hidden' id='IdReferencia' name='IdReferencia' value=''>
                           <input type='hidden' id='Existe' name='Existe' value=''>
-                          <input type='hidden' id='Precio' name='' value=''>    
-                          <input type='hidden' id='Iva' name='Iva' value=''>    
+                          <input type='hidden' id='Precio' name='' value=''>
+                          <input type='hidden' id='Iva' name='Iva' value=''>
                           <label style='color:#0080FF' for="f_codigo">Item:</label>
                           <input style='color:#0080FF' type="text" class="form-control" id="Codigo" name='Codigo' placeholder="Código Barra" required="yes" onkeypress='return pulsar(event)' onkeydown="capturaKey(event);">
                   </div>
@@ -227,13 +232,13 @@
                     <input type='button' name='btnAgregar' id='add' class='btn btn-primary btn-sm' value='Add' onclick="addFilasMovimientosInventarios();" >
                   </div>
                </div>
- 
+
            <table class='table table-bordered table-hover' id='tabla1'>
               <style> table {font-family: arial, 'Times New Roman', Times, serif;
                            border-collapse: collapse;
                            width: 80%;
                            font-size: 12px;}
-            </style>   
+            </style>
             <?php
                $iconoEliminar = 'glyphicon glyphicon-trash';
                $codigoHtml= "<span class='".$iconoEliminar."'></span>";
@@ -249,7 +254,7 @@
             </thead>
             <tbody id='respuesta'>
             </tbody>
-        </table>    
+        </table>
      </div>
   </div>
 </div>
@@ -267,7 +272,7 @@
       function VerificaProductoMov(){
 
       var datosString ='';
-      var datosArray ='';   
+      var datosArray ='';
       if(window.XMLHttpRequest){
           xhr= new XMLHttpRequest();
       }
@@ -292,14 +297,14 @@
                     //document.getElementById('Codigo').focus();
                   }
                   else
-                  { 
-                    datosArray  =  datosString.split('_;_');      
+                  {
+                    datosArray  =  datosString.split('_;_');
                     existeProducto = 1;
                     document.getElementById('IdReferencia').value   = datosArray[0];
                     document.getElementById('Codigo').value         = datosArray[1];
                     document.getElementById('NombreProducto').value = datosArray[2];
                   //alert('eciste por si'+document.getElementById('Existe').value);
-                  } 
+                  }
                 }
             }
       }
@@ -312,9 +317,9 @@
        VerificaProductoMov();
           if(existeProducto==1)
           { addFilasMovimientosInventarios();
-             //document.getElementById('add').focus();   
-             document.getElementById('Cantidad').value=1; 
-             
+             //document.getElementById('add').focus();
+             document.getElementById('Cantidad').value=1;
+
           }
           else
           {
@@ -324,8 +329,8 @@
           }
           existeProducto=0;
         }
-  
-   //  
+
+   //
      if(tecla==113){
        // addFilasMovimientosInventarios();
 document.getElementById('Codigo').focus();
@@ -334,11 +339,11 @@ document.getElementById('Codigo').focus();
    }
 
 
-function pulsar(e) { 
-  tecla = (document.all) ? e.keyCode :e.which; 
-  return (tecla!=13); 
+function pulsar(e) {
+  tecla = (document.all) ? e.keyCode :e.which;
+  return (tecla!=13);
 
-} 
+}
 
 var i=0;
 
@@ -363,9 +368,8 @@ function desabilita()
 }
 
 
-           
+
 
 </script>
-</html> 
+</html>
 
-   

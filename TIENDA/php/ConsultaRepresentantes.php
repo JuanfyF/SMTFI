@@ -1,19 +1,19 @@
 <?php
-    SESSION_START();
-    
+    session_start();
+
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
     }
     else
     {
-       include("Conexion.php");  
+       include("Conexion.php");
        $_usuario=$_SESSION['user'];
     }
   ?>
-       
+
 <!DOCTYPE html>
-<html lang='es'>            
+<html lang='es'>
     <head>
         <title> SISTEMA ACADEMICO </title>
         <script type='text/javascript' src='../js/funciones.js'> 					</script>
@@ -29,7 +29,7 @@
     <section style='color:#0080FF; background-color: #FFBF00'>
         <center><h2>CONSULTA DE REPRESENTANTES
            <?php echo "<button class='btn btn-primary btn-lg' title='Regresar' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none' onClick='window.location=\"../inicio/menu.php\"' type='button'> <span class='glyphicon glyphicon-backward'></span> </button>";?>
-           <?php          
+           <?php
            echo "<button class='btn btn-primary btn-lg' title='Nuevo' style='font-size:20px;color:#0080FF;background-color: #FFBF00;border:none' onclick='window.location=\"NuevoRepresentante.php\"' type='reset' ><span class='glyphicon glyphicon-file'></span></button> ";?>
         </h2></center>
     </section >
@@ -63,38 +63,38 @@
                 </tr>
             </thead>
                 <tbody class='scrollContent'>
-                    <?php 
+                    <?php
                         $contador=0;
                         $StrSql="SELECT * from representantes ORDER BY Apellidos,Nombres ";
-                                       
+
                         $ResultSet=  mysqli_query($conexion, $StrSql);
                         while($registro=  mysqli_fetch_array($ResultSet))
                         {
                           $contador++;
                           //$IdTicket=$registro['Ticket'];
-                          echo  
+                          echo
 
                           "<tr>
-                            <td><center>".$registro['IdRepresentante']."</center></td>       
-                            <td><center>".$registro['cedula']."</center></td>                
-                            <td>".$registro['apellidos']." ".$registro['nombres']."</td>
-                            <td>".$registro['direccion']."</td>
-                            <td>".$registro['telefonos']."</td>
-                            <td>".$registro['mail']."</td>
-                            <td>".$registro['estado']."</td>
-                            <td><center><a href=ModificarRepresentante.php?IdRepresentante=".$registro['IdRepresentante']."><img src='../img/usuarios.png'></a></center></td>
-                      
+                            <td><center>".htmlspecialchars($registro['IdRepresentante'], ENT_QUOTES, 'UTF-8')."</center></td>
+                            <td><center>".htmlspecialchars($registro['cedula'], ENT_QUOTES, 'UTF-8')."</center></td>
+                            <td>".htmlspecialchars($registro['apellidos'], ENT_QUOTES, 'UTF-8')." ".htmlspecialchars($registro['nombres'], ENT_QUOTES, 'UTF-8')."</td>
+                            <td>".htmlspecialchars($registro['direccion'], ENT_QUOTES, 'UTF-8')."</td>
+                            <td>".htmlspecialchars($registro['telefonos'], ENT_QUOTES, 'UTF-8')."</td>
+                            <td>".htmlspecialchars($registro['mail'], ENT_QUOTES, 'UTF-8')."</td>
+                            <td>".htmlspecialchars($registro['estado'], ENT_QUOTES, 'UTF-8')."</td>
+                            <td><center><a href=ModificarRepresentante.php?IdRepresentante=".htmlspecialchars($registro['IdRepresentante'], ENT_QUOTES, 'UTF-8')."><img src='../img/usuarios.png'></a></center></td>
+
                           </tr>";
                         }
                         if($contador==0)
                         {
-                            echo "<h2>No existen representantes</h2>";   
+                            echo "<h2>No existen representantes</h2>";
                         }
                         echo "</tbody>";
                         ?>
                 </tbody>
             </table>
-           </div>    
+           </div>
           </section>
         <p style='font-size:16pt;color:red' id='mi_mensaje' name='mi_mensaje'>  </p>
         </body>

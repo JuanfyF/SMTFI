@@ -1,6 +1,7 @@
 <?php
 
-    SESSION_START();
+    session_start();
+    require_once __DIR__ . '/csrf.php';
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
@@ -8,27 +9,27 @@
     else
     {
 
+            verify_csrf();
             include("Conexion.php");
-            
+
             $v_usuario                  = $_SESSION['user'];
             $v_NumeroFilas              = $_POST['numeroFilas'];
             $v_IdRepresentante          = $_POST['IdRepresentante'];
             $v_IdRegistroMatricula      = $_POST['IdRegistroMatricula'];
             $v_TotalBruto               = $_POST['subtotal'];
             $v_Iva                      = $_POST['iva'];
-            $v_TotalPago                = $_POST['total'];           
-            $v_IdCurso                  = $_POST['IdCurso'];     
+            $v_TotalPago                = $_POST['total'];
+            $v_IdCurso                  = $_POST['IdCurso'];
 
-            $sqlInsert="INSERT INTO pagos VALUES(0,$v_IdRegistroMatricula,$v_IdRepresentante,now(),now(),'$v_usuario',$v_TotalBruto,0,$v_Iva,$v_TotalPago)";
-            echo $sqlInsert;
-            if($conexion->query($sqlInsert)==TRUE)
+            $stmt=$conexion->prepare("INSERT INTO pagos VALUES(0,?,?,now(),now(),?,?,0,?,?)");
+            $stmt->bind_param("iisddd",$v_IdRegistroMatricula,$v_IdRepresentante,$v_usuario,$v_TotalBruto,$v_Iva,$v_TotalPago);
+            if($stmt->execute())
             {
 
                 $last_id=$conexion->insert_id;
                 /*#################
                 // Graba detalle
                 */#################
-                $SqlInsertDetalle='';
                 $i=0;
 
                 for($i=1;$i<=$v_NumeroFilas;$i++)
@@ -39,8 +40,8 @@
                     $valor          = "Valor".$i;
                     $campo          = 'chkbox'.$i;
 
-                    if(isset($_POST[$campo]) && 
-                       isset($_POST[$valor]) && 
+                    if(isset($_POST[$campo]) &&
+                       isset($_POST[$valor]) &&
                        isset($_POST[$secObligacion]) &&
                        isset($_POST[$tipoObligacion]))
                     {
@@ -51,24 +52,21 @@
                             $v_check = $_POST[$campo];
                             if($v_check==1)
                             {
-                              $SqlInsertDetalle=
-                              "INSERT INTO pagosdetalle VALUES($IdPago,$v_IdRegistroMatricula,'$x_tipoObligacion',$x_secObligacion,$x_valor)";
-                                if($conexion->query($SqlInsertDetalle)==TRUE)
+                              $stmtDet=$conexion->prepare("INSERT INTO pagosdetalle VALUES(?,?,?,?,?)");
+                              $stmtDet->bind_param("iisis",$IdPago,$v_IdRegistroMatricula,$x_tipoObligacion,$x_secObligacion,$x_valor);
+                                if($stmtDet->execute())
                                 {
-                                    $sqlUpdate="UPDATE registroobligaciones ".
-                                                 " SET ValorPagado=$x_valor,ValorPendiente=0,".
-                                                     " FechaRegistroPago=now(),Estado='C' ".
-                                               " WHERE IdRegistroMatricula = $v_IdRegistroMatricula ".
-                                               "   AND SecuencialObligacion = $x_secObligacion ";
+                                    $stmtUpd=$conexion->prepare("UPDATE registroobligaciones SET ValorPagado=?,ValorPendiente=0,FechaRegistroPago=now(),Estado='C' WHERE IdRegistroMatricula=? AND SecuencialObligacion=?");
+                                    $stmtUpd->bind_param("dii",$x_valor,$v_IdRegistroMatricula,$x_secObligacion);
 
-                                    if ($conexion->query($sqlUpdate)==TRUE)/////
-                                    { 
+                                    if ($stmtUpd->execute())
+                                    {
                                             header('Location:Mensajes.php?mensaje=Materia actualizada exitosamente&Destino=RegistroPagos.php' );
                                     }
                                     else
                                     {
                                          echo "Error al grabar: .<br>".$conexion->error;
-                                    }                                   
+                                    }
                                     header('Location:Mensajes.php?mensaje=Pagos Registrados correctamente&Destino=ImpresionRecibo.php?IdPago='.$IdPago);
 
                 header( $headerLink);
@@ -81,11 +79,11 @@
                             }
                         }
 
-                }          
+                }
             }
             else
             {
-               echo "Error al grabar: .<br>".$conexion->error; 
+               echo "Error al grabar: .<br>".$conexion->error;
             }
 
 

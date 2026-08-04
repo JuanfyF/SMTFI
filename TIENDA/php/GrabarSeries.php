@@ -1,16 +1,18 @@
 <?php
 
-    SESSION_START();
+    session_start();
+    require_once __DIR__ . '/csrf.php';
     if(!isset($_SESSION['user']))
     {
             header("location:../index.php");
     }
     else
     {
+        verify_csrf();
         include("Conexion.php");
        // include('generaXML.php');
         #---- Datos del sistema --------------------------#
-        $xUsuario         = $_SESSION['user'];    
+        $xUsuario         = $_SESSION['user'];
         $xIdAlmacen       = $_SESSION['idalmacen'];
         $xSeries          = $_POST['NumerosSerie'];
         $xCodigoItem      = $_POST['CodigoItem'];
@@ -22,18 +24,19 @@
         for($i=0;$i<$xCantFilas;$i++)
         {
           echo $i;
-          $sqlInsertSN="INSERT INTO tmp_numeros_serie VALUES($xIdAlmacen,$xIdCaja,'$xUsuario',$xCodigoItem,'$xSeries[$i]')";
-          echo  $sqlInsertSN;
+          $sqlInsertSN="INSERT INTO tmp_numeros_serie VALUES(?, ?, ?, ?, ?)";
+          $stmtSN=$conexion->prepare($sqlInsertSN);
+          $stmtSN->bind_param("iisss", $xIdAlmacen, $xIdCaja, $xUsuario, $xCodigoItem, $xSeries[$i]);
 
-                  
-                if($conexion->query($sqlInsertSN)==TRUE)
+                if($stmtSN->execute()==TRUE)
                     {
-                    }   
+                    }
                 else
                     {
                       $flagError=1;
-                      $msgError.= "Error al grabar numeros de serie: .<br> ".$sqlInsertSN.'--'.$conexion->error;
+                      $msgError.= "Error al grabar numeros de serie: .<br> ".$sqlInsertSN.'--'.$stmtSN->error;
                     }
+                $stmtSN->close();
         }
 
         if($flagError==1)
@@ -42,5 +45,5 @@
         }
         echo $msgError;
     }
-  
-    
+
+

@@ -12,9 +12,9 @@
         <title>Sistema Help Desk 1.0</title>
     </head>
   <body class="text-center">
-    
+
     <form class="form-signin" method="POST" action="ValidarUsuario.php">
- 
+
       <h1 class="h3 mb-3 font-weight-normal">Por favor inicie sesión</h1>
       <label for="Usuario" class="sr-only">Usuario</label>
       <input type="text" id="inputUsuario" class="form-control" name="usuario" placeholder="System User" required autofocus>
